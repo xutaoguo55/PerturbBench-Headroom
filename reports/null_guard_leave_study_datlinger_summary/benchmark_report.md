@@ -57,4 +57,21 @@ Headroom strata use oracle RMSE only as a diagnostic: `null_dominated` means no-
 | multi_study_real_smoke | near_null          |         2 |             282 |        0.007092 |              0.551006 |                0.548532 |                    0.002474 |                        0.004490 |                              0.000523 |                          0.000000 |
 | multi_study_real_smoke | null_dominated     |       280 |             282 |        0.992908 |              0.213539 |                0.213539 |                    0.000000 |                        0.000000 |                              0.063700 |                          0.000000 |
 
+## Headroom-Aware Decision Score
+
+This evaluation-only score rewards relative RMSE improvement over no-change only in `response_headroom` units. In `null_dominated` and `near_null` units, it assigns no reward for tiny gains and penalizes models that are worse than no-change.
+
+| model                 |   mean_headroom_aware_utility |   mean_response_gain |   mean_overreach_penalty |   mean_relative_delta_vs_null |   response_headroom_units |   evaluated_units |
+|:----------------------|------------------------------:|---------------------:|-------------------------:|------------------------------:|--------------------------:|------------------:|
+| additive              |                     -0.376934 |             0.000000 |                 0.376934 |                     -0.376921 |                         0 |               282 |
+| context_mean          |                     -0.385139 |             0.000000 |                 0.385139 |                     -0.385136 |                         0 |               282 |
+| context_residual      |                     -0.355683 |             0.000000 |                 0.355683 |                     -0.355681 |                         0 |               282 |
+| global_mean           |                     -0.385139 |             0.000000 |                 0.385139 |                     -0.385136 |                         0 |               282 |
+| low_rank              |                     -0.389079 |             0.000000 |                 0.389079 |                     -0.389068 |                         0 |               282 |
+| no_change             |                      0.000000 |             0.000000 |                 0.000000 |                      0.000000 |                         0 |               282 |
+| null_guarded_residual |                      0.000000 |             0.000000 |                 0.000000 |                      0.000000 |                         0 |               282 |
+| pathway_neighbor      |                     -0.385139 |             0.000000 |                 0.385139 |                     -0.385136 |                         0 |               282 |
+| perturbation_mean     |                     -0.385139 |             0.000000 |                 0.385139 |                     -0.385136 |                         0 |               282 |
+| ridge                 |                     -0.358135 |             0.000000 |                 0.358135 |                     -0.358105 |                         0 |               282 |
+
 The report preserves failures and does not imply improvement over baselines.
