@@ -316,6 +316,13 @@ M7 has four bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, P
 - Actual verification: `reports/real_ood_audit_four/ood_capability.csv` contains 206 rows across all seven required protocol families. 106 rows are both split- and prediction-supported, 98 are constructible but prediction-unsupported because training/calibration delta labels would require evaluation-only controls, and 2 donor rows are split-pending due to non-informative donor metadata.
 - Boundary: the audit does not produce predictive metrics for unsupported rows and does not establish donor, laboratory, platform, or broad combination generalization.
 
+### M8 (four-dataset single-study hierarchical summary)
+
+- Completed: aggregated the 12 registered single-study smoke runs (four datasets, seeds 0--2) without mixing leave-study or capacity estimands.
+- Actual verification: dataset-macro RMSE was `0.114615` for context residual, `0.112457` for no-change, `0.114207` for additive, `0.114088` for ridge, and `0.114219` for low-rank. The dataset-macro 90% coverage error was `0.250016`, dominated by the one-unit PC9 combination smoke; it is not a population calibration estimate.
+- Output: `reports/all_registered_single_study_summary/` and the corresponding section in `reports/technical_report.md`.
+- Boundary: this remains exploratory, with strong heterogeneity and one-unit inference limitations; it is not a confirmatory pooled claim.
+
 ## Required Tasks
 
 The implementation must cover leave-study-out, leave-donor-out, leave-cell-type-out, leave-perturbation-out, leave-perturbation-family-out, leave-combination-out, and joint new-context/new-perturbation protocols, each with explicit `context-available` and `context-unavailable` access policies where applicable.
