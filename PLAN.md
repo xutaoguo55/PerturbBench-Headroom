@@ -344,6 +344,7 @@ M7 has four bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, P
 - Negative finding: context-available mean RMSE was `0.087575` for context residual versus `0.072525` for no-change; context-unavailable residual RMSE was `0.095856` versus the same no-change value. Low-rank was `0.082415`, additive `0.085827`, and ridge `0.087813` (available-mode aggregate). The null guard matched no-change.
 - Calibration boundary: all three 90% intervals covered both units (`coverage=1.0`, coverage error `0.1`), but this is only a two-unit-per-seed descriptive result; it cannot establish population calibration. Validation-only abstention and risk-coverage outputs are retained without test-set threshold selection.
 - Boundary: this is exploratory evidence for the joint protocol, not a positive generalization claim. The tiny held-out unit count and shared catalogue provenance limit inference; broader combinations, donor, laboratory, platform, and cross-species validation remain open.
+- Reproduction artifact: `scripts/run_real_ood_extended_matrix.sh` was executed successfully and reruns all twelve family/joint access-policy runs plus the four aggregate reports using only the registered cached files.
 - Output: `reports/all_registered_single_study_summary/` and the corresponding section in `reports/technical_report.md`.
 - Boundary: this remains exploratory, with strong heterogeneity and one-unit inference limitations; it is not a confirmatory pooled claim.
 

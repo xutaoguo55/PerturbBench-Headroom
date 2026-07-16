@@ -53,6 +53,7 @@ python3 -m perturbshift_uq.cli real-study-smoke --seed 2 --context-mode context-
 python3 -m perturbshift_uq.cli report reports/real_leave_study_schraivogel_unavailable_seed0 reports/real_leave_study_schraivogel_unavailable_seed1 reports/real_leave_study_schraivogel_unavailable_seed2 --output-dir reports/leave_study_unavailable_smoke_summary
 ./scripts/run_real_papalexi_leave_study_matrix.sh
 ./scripts/run_real_papalexi_capacity_matrix.sh
+./scripts/run_real_ood_extended_matrix.sh
 ```
 
 The generated root-level report artifacts, `reports/leave_study_smoke_summary/`, and `reports/leave_study_unavailable_smoke_summary/` artifacts are committed because they are small machine-readable evidence. Per-run directories and raw AnnData caches remain ignored.

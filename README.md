@@ -32,6 +32,7 @@ python3 -m perturbshift_uq.cli real-ood-smoke --protocol leave-cell-type-out --h
 ./scripts/run_real_celltype_ood_matrix.sh  # requires the registered files in data/cache
 ./scripts/run_real_papalexi_leave_study_matrix.sh  # requires the three registered files in data/cache
 ./scripts/run_real_papalexi_capacity_matrix.sh  # matched real-data capacity matrix
+./scripts/run_real_ood_extended_matrix.sh  # family and joint OOD matrices, three CPU seeds
 ```
 
 `split-audit` writes the deterministic synthetic OOD/context matrix, its machine-readable audit checks, and a revision/seed manifest.
