@@ -2,11 +2,14 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import pytest
 from test_data import manifest_for
+from typer import BadParameter
 from typer.testing import CliRunner
 
-from perturbshift_uq.cli import app
+from perturbshift_uq.cli import _validate_delta_control_support, app
 from perturbshift_uq.data import register_manifest
+from perturbshift_uq.fixtures import make_synthetic_dataset
 
 
 def test_synthetic_cpu_smoke_cli_writes_artifacts(tmp_path: Path) -> None:
@@ -60,6 +63,18 @@ def test_split_audit_cli_writes_protocol_matrix(tmp_path: Path) -> None:
     manifest = json.loads((tmp_path / "split_audit_manifest.json").read_text())
     assert manifest["n_rows"] == 14
     assert manifest["n_protocols"] == 7
+
+
+def test_real_ood_preflight_rejects_training_context_without_permitted_control() -> None:
+    dataset = make_synthetic_dataset()
+    perturbed = dataset.obs.index[
+        (dataset.obs["context"] == "S1|D1|T") & (dataset.obs["perturbation"] == "P1")
+    ].to_numpy()
+    controls = dataset.obs.index[
+        dataset.obs["is_control"] & (dataset.obs["context"] != "S1|D1|T")
+    ].to_numpy()
+    with pytest.raises(BadParameter, match="refusing to use evaluation controls"):
+        _validate_delta_control_support(dataset, perturbed, controls, "training")
 
 
 def test_container_inputs_exist() -> None:

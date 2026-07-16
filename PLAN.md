@@ -41,6 +41,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added `real-ood-audit` to enumerate protocol capability on registered AnnData before model fitting. | It records supported and unsupported held-out values under both context modes and propagates any real leakage-audit failure; this prevents missing donor metadata from being mistaken for a negative model result. |
 | 2026-07-16 | Freeze the OOD capability audit revision before writing output files. | Provenance no longer depends on whether the chosen output directory is tracked, ignored, or new. |
 | 2026-07-16 | Added `real-ood-smoke` for parameterized multi-AnnData predictive OOD runs. | It reuses the common-gene alignment, training-only controls, offline evaluation controls, shared baselines, UQ, null guard, and report artifacts; the first cell-type run is explicitly exploratory. |
+| 2026-07-16 | Kept real combination OOD fail-closed when training delta labels require an evaluation-only context control. | The predeclared CTSD combination command stopped before metric generation with an explicit unsupported-capability error. Evaluation controls will not be reused for model fitting; a future combination adapter must provide independent training controls or remove the affected context from model partitions. |
 
 ## Milestones and Progress
 
@@ -250,8 +251,10 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 
 - Completed: parameterized `real-ood-smoke` and ran a predeclared `leave-cell-type-out` split with `T cells` held out from the two-dataset, 78-common-gene concatenation. Held-out controls were used for offline test delta labels and, only in `context-available`, context representation; training/calibration controls excluded them.
 - Actual verification: the initial run produced 94 perturbation-context units and all standard benchmark, calibration, selective-risk, failure-case, and paired-bootstrap artifacts. No-change RMSE was `0.215933`; context residual RMSE was `0.268656`; null-guarded residual exactly matched no-change. 90% interval coverage was `0.940125` with coverage error `0.040125`; validation-only abstention retained all units (selective risk `0.268656`).
-- Negative/result boundary: this is one exploratory cell-type direction, not a confirmatory cell-type generalization claim. The initial manifest has a dirty revision because the command was run before the implementation commit; a clean-revision rerun is required and will be recorded separately.
-- Next: clean-rerun this direction, then run the predeclared combination smoke only if its test units and control support remain adequate.
+- Negative/result boundary: this is one exploratory cell-type direction, not a confirmatory cell-type generalization claim. The clean rerun at commit `ca2e2ca` is stored under ignored `reports/real_ood_celltype_tcells/` with a non-dirty manifest.
+- Combination boundary: the predeclared CTSD combination command was attempted after the capability audit but stopped before metric generation because the held context had no permitted training control for non-held perturbations. This is recorded as unsupported, not as a model result.
+- Actual verification: the command exited with code 2 and wrote no `benchmark_results.csv`; the new preflight test is included in the full suite.
+- Next: design a control-supported combination split or register data with independent controls before attempting combination prediction again.
 - Blocker: no donor-resolved data and no independent drug/platform dataset are registered.
 - Negative finding: in both access modes, context residual mean RMSE was 0.279184, while no-change mean RMSE was 0.215933. The residual model beat ridge narrowly but remained far worse than the no-change baseline.
 - Calibration and abstention finding: mean 90% coverage was 0.950309, so interval coverage was conservative in this direction. Validation-selected abstention retained all test units, so selective RMSE equaled unselective residual RMSE and did not reduce risk.

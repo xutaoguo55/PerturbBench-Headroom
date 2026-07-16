@@ -626,6 +626,15 @@ def _run_real_ood_prediction(
     """Run the shared pseudobulk/UQ pipeline for a frozen multi-study OOD split."""
     started = datetime.now(timezone.utc).isoformat()
     start_time = time.perf_counter()
+    _validate_delta_control_support(
+        dataset, _non_control(split.train_indices, dataset), training_controls, "training"
+    )
+    _validate_delta_control_support(
+        dataset, _non_control(split.calibration_indices, dataset), training_controls, "calibration"
+    )
+    _validate_delta_control_support(
+        dataset, split.test_perturbed_indices, evaluation_controls, "test"
+    )
     train_table = build_delta_table(
         dataset, _non_control(split.train_indices, dataset), training_controls
     )
@@ -758,6 +767,24 @@ def _run_real_ood_prediction(
         f"protocol={protocol.value}; held_out={held_out_values}; "
         f"units={len(model_metrics)}; outputs={output_dir}"
     )
+
+
+def _validate_delta_control_support(
+    dataset: PerturbationDataset,
+    perturbed_indices: np.ndarray,
+    control_indices: np.ndarray,
+    partition: str,
+) -> None:
+    """Fail closed when a partition needs a context control it cannot access."""
+    required = set(dataset.obs.iloc[perturbed_indices]["context"].astype(str))
+    available = set(dataset.obs.iloc[control_indices]["context"].astype(str))
+    missing = sorted(required - available)
+    if missing:
+        raise typer.BadParameter(
+            f"unsupported OOD configuration: {partition} delta construction lacks permitted "
+            f"controls for context(s) {missing}; refusing to use evaluation controls "
+            "for model fitting"
+        )
 
 
 @app.command("real-ood-smoke")
