@@ -17,7 +17,7 @@ This is a current-state audit of the PerturbShift-UQ goal. A requirement is mark
 | Predictive perturbation-family OOD smoke | `reports/real_ood_family_chr11_summary/`, `reports/real_ood_family_chr11_unavail_summary/`, `PLAN.md` M8 record | Complete for one supported family, negative exploratory result |
 | Predictive joint new-context/new-perturbation smoke | `reports/real_ood_joint_thp1_etv7_summary/`, `reports/real_ood_joint_thp1_etv7_unavail_summary/`, `PLAN.md` M8 record | Complete for one supported pair, two units per seed, negative exploratory result |
 | Three-seed real GRN and capacity ablations | `reports/real_papalexi_trrust_clean_summary/`, `reports/real_papalexi_capacity_summary/` | Complete, exploratory only |
-| Package, wheel, CLI, tests, lint, type checks | `pyproject.toml`, `requirements.lock`, wheel verification, `reports/release_audit.json` | Complete |
+| Package, wheel, CLI, tests, lint, type checks | `pyproject.toml`, `requirements.lock`, `scripts/release_audit.py`, `reports/release_audit.json`, latest temporary three-seed CPU smoke/report chain | Complete |
 | Container build/runtime | `Dockerfile` input audit; no local container engine | Pending external runtime |
 | GPU execution | Optional Torch backend and CPU test; no CUDA device | Pending GPU hardware |
 | Donor/laboratory/platform-wide external validation | Metadata/capability audit identifies unsupported strata | Pending data |
