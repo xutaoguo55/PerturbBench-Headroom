@@ -20,7 +20,7 @@
       "command": "python3 -m pytest -q",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "   [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n64 passed, 1 warning in 3.80s\n",
+      "stdout_tail": "   [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n64 passed, 1 warning in 4.51s\n",
       "stderr_tail": ""
     },
     {
