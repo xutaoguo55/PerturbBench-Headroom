@@ -23,7 +23,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M4 Evaluation and reporting | Complete | Unit-level delta metrics, macro summaries, and manifest-backed CSV/JSON artifacts are implemented. Validation on 2026-07-16: 22 pytest tests passed; ruff passed. |
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, and two uncertainty sources pass CPU unit test. Validation on 2026-07-16: 23 pytest tests passed; ruff passed. |
 | M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
-| M7 Registered real-data external evaluation | Pending | Only registered, licensed, bounded datasets are used. |
+| M7 Registered real-data external evaluation | Pending / blocked by data registration | No licensed, checksum-verified small public dataset is registered yet; no download or benchmark has been attempted. |
 | M8 Statistics, ablations, failures | Pending | Three seeds and paired unit-level bootstrap are reported. |
 | M9 Reproducibility release | In progress | Documentation, model card, limitations, checklist, and CPU smoke CLI exist; container and type check remain incomplete. |
 
@@ -100,6 +100,10 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Remaining: Docker/Apptainer, a passing type check, registered public data evaluation, and release-grade documentation updates after M7/M8.
 - Next: commit current validated implementation, rerun smoke with revision provenance, then assess M7 data registration.
 - Blocker: M7 requires a pre-approved, licensed small public dataset; none has been registered.
+
+## Current External-Data Gate
+
+M7 is not started. Before any external download, a concrete dataset manifest must identify the source, accession, license, expected size, checksum acquisition procedure, and intended split fields. This prevents unlicensed, oversized, or irreproducible downloads. The synthetic smoke result does not satisfy M7.
 
 ## Required Tasks
 
