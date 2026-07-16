@@ -12,9 +12,11 @@ The Schraivogel smoke configuration used one K562 CRISPR chromosome 11 slice, fi
 
 The six public-data smoke runs wrote per-run manifests under ignored `reports/real_*` directories. The aggregate machine-readable outputs are `reports/benchmark_results.csv`, `reports/calibration_results.csv`, `reports/ablation_results.csv`, `reports/selective_risk_results.csv`, `reports/failure_cases.csv`, and `reports/run_manifests.json`.
 
+On 2026-07-16, a bounded two-dataset leave-study-out smoke was executed using the same registered AnnData files. The command selected the exact intersection of deposited `var_names` across both files and used the first 78 sorted shared genes. `SchraivogelSteinmetz2020` was held out as the test study; Datlinger/Bock controls and perturbed units were used for fitting and calibration. In `context-available` mode, held-out Schraivogel control cells were used only for held-out context representation and test delta construction, never for fitting baselines, residual parameters, calibration quantiles, or abstention thresholds. The run completed for seeds 0, 1, and 2 and wrote aggregate files under `reports/leave_study_smoke_summary/`.
+
 ## Confirmatory Results
 
-None. The current public-data runs are bounded single-study smoke tests and are not confirmatory external-generalization evidence.
+None. The current public-data runs are bounded smoke tests and are not confirmatory external-generalization evidence.
 
 ## Exploratory Results
 
@@ -26,8 +28,10 @@ By dataset, residual RMSE was 0.327098 +/- 0.002471 versus no-change 0.313858 +/
 
 Paired bootstrap comparisons are unit-level exploratory summaries with only two held-out perturbation-replicate units per seed in Schraivogel and eleven units per seed in Datlinger/Bock. The residual model was worse than no-change in every public-data seed. These confidence intervals are recorded for auditability, not as a general biological conclusion.
 
+In the bounded leave-study-out smoke, context residual mean RMSE across three seeds was 1.051514 +/- 0.015467. No-change mean RMSE was 0.620360 +/- 0.002413; global mean and context mean were both 0.622086 +/- 0.002165; low-rank was 0.622164 +/- 0.002213; additive was 0.622324 +/- 0.002090; ridge was 0.622418 +/- 0.002091. The residual model was worse than every simple baseline in this setting. Mean 90% interval coverage was 0.480215, so the mean 90% coverage error was 0.419785. The validation-selected abstention threshold retained zero test units in all three seeds, making selective RMSE undefined rather than improved.
+
 ## Negative Results and Limitations
 
-The public-data smoke results are negative for the main residual model versus no-change on RMSE, and abstention did not reduce risk because no test unit was rejected. These negative results are retained in `reports/benchmark_report.md` and the machine-readable report tables.
+The single-study public-data smoke results are negative for the main residual model versus no-change on RMSE, and abstention did not reduce risk because no test unit was rejected. The bounded leave-study-out smoke is also negative: residual RMSE was worse than all simple baselines, conformal intervals under-covered, and validation-selected abstention rejected every test unit. These negative results are retained in `reports/benchmark_report.md`, `reports/leave_study_smoke_summary/benchmark_report.md`, and the machine-readable report tables.
 
-The runs use two single-study cell-line dataset slices and one held-out perturbation per dataset. They cannot support claims about leave-study-out, leave-donor-out, leave-cell-type-out, laboratory, cross-platform, cross-species, drug, or combination-perturbation generalization. GPU backend, GRN prior, pathway enrichment, multi-study real-data analysis, and distributional single-cell outcomes remain unimplemented or unrun. See `LIMITATIONS.md`.
+The runs use two small cell-line dataset slices, one held-out perturbation per single-study dataset, and one two-dataset leave-study direction over only 78 shared genes. They cannot support claims about leave-donor-out, leave-cell-type-out, laboratory, cross-platform, cross-species, drug, or combination-perturbation generalization, and the leave-study result is not a broad confirmatory benchmark. GPU backend, GRN prior, pathway enrichment, larger multi-study real-data analysis, and distributional single-cell outcomes remain unimplemented or unrun. See `LIMITATIONS.md`.

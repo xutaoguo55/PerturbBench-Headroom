@@ -85,6 +85,41 @@ class PerturbationDataset:
         )
 
 
+def concatenate_datasets(
+    datasets: Sequence[PerturbationDataset],
+    dataset_id: str,
+    dataset_version: str,
+) -> PerturbationDataset:
+    """Concatenate datasets that have already been aligned to the same genes."""
+    if not datasets:
+        raise ContractError("at least one dataset is required for concatenation")
+    for dataset in datasets:
+        dataset.validate()
+    reference_genes = datasets[0].genes["gene_id"].astype(str).tolist()
+    for dataset in datasets[1:]:
+        if dataset.genes["gene_id"].astype(str).tolist() != reference_genes:
+            raise ContractError("datasets must have identical ordered gene_id values")
+
+    expressions = [dataset.expression for dataset in datasets]
+    obs_frames = []
+    for dataset in datasets:
+        obs = dataset.obs.copy()
+        source = dataset.dataset_id
+        obs["source_dataset"] = source
+        obs["cell_id"] = source + "::" + obs["cell_id"].astype(str)
+        obs["replicate"] = source + "::" + obs["replicate"].astype(str)
+        obs_frames.append(obs)
+    combined = PerturbationDataset(
+        expression=np.vstack(expressions),
+        obs=pd.concat(obs_frames, ignore_index=True),
+        genes=datasets[0].genes.copy(),
+        dataset_id=dataset_id,
+        dataset_version=dataset_version,
+    )
+    combined.validate()
+    return combined
+
+
 def require_columns(frame: pd.DataFrame, columns: Iterable[str], name: str) -> None:
     """Validate a tabular input before it becomes a model artifact."""
     missing = sorted(set(columns).difference(frame.columns))

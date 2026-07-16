@@ -134,3 +134,65 @@ def test_anndata_adapter_supports_audited_constants_and_bounded_subset(tmp_path:
     assert set(output.obs["donor"]) == {"donor-not-reported"}
     assert output.obs["replicate"].str.contains("::", regex=False).all()
     assert np.all(output.expression >= 0)
+
+
+def test_anndata_adapter_selects_explicit_gene_ids_in_order(tmp_path: Path) -> None:
+    ad = pytest.importorskip("anndata")
+    import numpy as np
+    import pandas as pd
+
+    path = tmp_path / "genes.h5ad"
+    adata = ad.AnnData(
+        X=np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]),
+        obs=pd.DataFrame(
+            {
+                "pert": ["control", "P1"],
+                "rep": ["r0", "r1"],
+                "type": ["K562", "K562"],
+            },
+            index=["c0", "c1"],
+        ),
+    )
+    adata.var_names = ["gene_b", "gene_a", "gene_c"]
+    adata.write_h5ad(path)
+    manifest = DatasetManifest(
+        name="ordered-genes",
+        version="1",
+        source_url="https://example.invalid/genes.h5ad",
+        accession="TEST-GENES",
+        license="CC-BY-4.0",
+        sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        species="human",
+        gene_id_version="symbols-as-reported",
+    )
+    fields = AnnDataFieldMap(
+        "__index__",
+        "unused",
+        "unused",
+        "unused",
+        "unused",
+        "type",
+        "unused",
+        "pert",
+        "unused",
+        "unused",
+        "unused",
+        "rep",
+        ("control",),
+    )
+    output = AnnDataAdapter(
+        fields,
+        constant_fields={
+            "study": "s",
+            "laboratory": "l",
+            "donor": "d",
+            "batch": "b",
+            "context": "K562",
+            "perturbation_family": "CRISPRi",
+            "dose": "not-reported",
+            "time": "not-reported",
+        },
+        gene_ids=("gene_c", "gene_a"),
+    ).load(path, manifest)
+    assert output.genes["gene_id"].tolist() == ["gene_c", "gene_a"]
+    assert output.expression.tolist() == [[3.0, 2.0], [6.0, 5.0]]

@@ -42,6 +42,7 @@ class AnnDataAdapter:
         excluded_perturbations: Sequence[str] = (),
         max_cells_per_perturbation_replicate: Optional[int] = None,
         max_genes: Optional[int] = None,
+        gene_ids: Optional[Sequence[str]] = None,
         library_size_field: Optional[str] = None,
         target_sum: float = 10_000.0,
         log1p: bool = False,
@@ -54,6 +55,7 @@ class AnnDataAdapter:
         self.excluded_perturbations = tuple(excluded_perturbations)
         self.max_cells_per_perturbation_replicate = max_cells_per_perturbation_replicate
         self.max_genes = max_genes
+        self.gene_ids = tuple(gene_ids) if gene_ids is not None else None
         self.library_size_field = library_size_field
         self.target_sum = target_sum
         self.log1p = log1p
@@ -96,9 +98,23 @@ class AnnDataAdapter:
                     )
                 limited.append(positions)
             selected = np.sort(np.concatenate(limited))
-        gene_count = adata.n_vars if self.max_genes is None else min(self.max_genes, adata.n_vars)
-        subset = adata[selected, :gene_count]
-        obs = subset.obs.copy()
+        if self.gene_ids is None:
+            gene_selection: slice | list[int] = slice(
+                0, adata.n_vars if self.max_genes is None else min(self.max_genes, adata.n_vars)
+            )
+            selected_var = adata.var.iloc[gene_selection].copy()
+        else:
+            var_positions = {str(gene_id): index for index, gene_id in enumerate(adata.var_names)}
+            missing_genes = [gene_id for gene_id in self.gene_ids if gene_id not in var_positions]
+            if missing_genes:
+                raise RegistryError(
+                    "AnnData var_names is missing requested genes: "
+                    + ", ".join(missing_genes[:10])
+                )
+            gene_selection = [var_positions[gene_id] for gene_id in self.gene_ids]
+            selected_var = adata.var.iloc[gene_selection].copy()
+        row_subset = adata[selected, :]
+        obs = row_subset.obs.copy()
         mapping = {
             "cell_id": self.fields.cell_id,
             "study": self.fields.study,
@@ -137,12 +153,13 @@ class AnnDataAdapter:
         canonical["is_control"] = (
             obs[self.fields.perturbation].astype(str).isin(self.fields.control_values).to_numpy()
         )
-        genes = pd.DataFrame({"gene_id": subset.var_names.astype(str)})
-        if "gene_symbol" in subset.var:
-            genes["gene_symbol"] = subset.var["gene_symbol"].astype(str).to_numpy()
-        source_matrix = subset.X
+        genes = pd.DataFrame({"gene_id": selected_var.index.astype(str)})
+        if "gene_symbol" in selected_var:
+            genes["gene_symbol"] = selected_var["gene_symbol"].astype(str).to_numpy()
+        source_matrix = row_subset.X
         matrix = source_matrix.toarray() if hasattr(source_matrix, "toarray") else source_matrix
         matrix = np.asarray(matrix, dtype=float)
+        matrix = matrix[:, gene_selection]
         if self.library_size_field is not None:
             if self.library_size_field not in obs:
                 raise RegistryError(

@@ -16,9 +16,18 @@ import typer
 
 from perturbshift_uq.adapters import AnnDataAdapter, AnnDataFieldMap
 from perturbshift_uq.baselines import baseline_catalog
-from perturbshift_uq.config import load_anndata_smoke_config, load_synthetic_smoke_config
-from perturbshift_uq.contracts import PerturbationDataset
-from perturbshift_uq.data import download_registered_file, load_manifest, load_registry
+from perturbshift_uq.config import (
+    AnnDataSmokeConfig,
+    load_anndata_smoke_config,
+    load_synthetic_smoke_config,
+)
+from perturbshift_uq.contracts import PerturbationDataset, concatenate_datasets
+from perturbshift_uq.data import (
+    DatasetManifest,
+    download_registered_file,
+    load_manifest,
+    load_registry,
+)
 from perturbshift_uq.evaluation import evaluate_predictions, macro_summary
 from perturbshift_uq.fixtures import make_synthetic_dataset
 from perturbshift_uq.leakage import audit_split
@@ -79,6 +88,84 @@ def _non_control(indices: np.ndarray, dataset: PerturbationDataset) -> np.ndarra
 def _peak_memory_mb() -> float:
     maximum = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     return maximum / (1024.0**2 if sys.platform == "darwin" else 1024.0)
+
+
+def _load_anndata_dataset(
+    config: Path,
+    seed: int,
+    gene_ids: tuple[str, ...] | None = None,
+) -> tuple[PerturbationDataset, AnnDataSmokeConfig, DatasetManifest]:
+    settings = load_anndata_smoke_config(config)
+    manifest = load_manifest(Path(settings.manifest_path))
+    fields = AnnDataFieldMap(
+        **settings.fields,
+        control_values=settings.control_values,
+    )
+    adapter = AnnDataAdapter(
+        fields,
+        constant_fields=settings.constant_fields,
+        included_perturbations=settings.included_perturbations,
+        excluded_perturbations=settings.excluded_perturbations,
+        max_cells_per_perturbation_replicate=(
+            settings.max_cells_per_perturbation_replicate
+        ),
+        max_genes=None if gene_ids is not None else settings.max_genes,
+        gene_ids=gene_ids,
+        library_size_field=settings.library_size_field,
+        target_sum=settings.target_sum,
+        log1p=settings.log1p,
+        replicate_with_perturbation=settings.replicate_with_perturbation,
+        seed=seed,
+    )
+    return adapter.load(Path(settings.cache_path), manifest), settings, manifest
+
+
+def _read_var_names(config: Path) -> set[str]:
+    settings = load_anndata_smoke_config(config)
+    manifest = load_manifest(Path(settings.manifest_path))
+    try:
+        import anndata as ad
+    except ImportError as error:
+        raise typer.BadParameter(
+            "AnnData support requires `pip install perturbshift-uq[anndata]`"
+        ) from error
+    from perturbshift_uq.data import validate_cached_file
+
+    cache_path = Path(settings.cache_path)
+    validate_cached_file(cache_path, manifest)
+    adata = ad.read_h5ad(cache_path, backed="r")
+    try:
+        return set(adata.var_names.astype(str))
+    finally:
+        if adata.file is not None:
+            adata.file.close()
+
+
+def _write_prediction_artifacts(
+    output_dir: Path,
+    run_manifest: RunManifest,
+    metrics: pd.DataFrame,
+    model_metrics: pd.DataFrame,
+    calibration_rows: list[dict[str, float]],
+    selective: dict[str, float],
+    threshold: float,
+    interval_90: IntervalResult,
+    comparisons: list[dict[str, object]],
+) -> None:
+    write_run_artifacts(output_dir, run_manifest, metrics)
+    summary = metrics.groupby("model", sort=True).mean(numeric_only=True).reset_index()
+    summary.to_csv(output_dir / "benchmark_summary.csv", index=False)
+    pd.DataFrame(comparisons).to_csv(output_dir / "ablation_results.csv", index=False)
+    pd.DataFrame(calibration_rows).to_csv(
+        output_dir / "calibration_results.csv", index=False
+    )
+    pd.DataFrame([{"threshold": threshold, **selective}]).to_csv(
+        output_dir / "selective_risk.csv", index=False
+    )
+    risk_coverage_curve(
+        model_metrics["rmse"].to_numpy(), interval_90.ood_score
+    ).to_csv(output_dir / "risk_coverage.csv", index=False)
+    failure_cases(model_metrics).to_csv(output_dir / "failure_cases.csv", index=False)
 
 
 @app.command("smoke")
@@ -176,27 +263,7 @@ def real_smoke(
     start_time = time.perf_counter()
     settings = load_anndata_smoke_config(config)
     effective_seed = settings.split_seed if seed is None else seed
-    manifest = load_manifest(Path(settings.manifest_path))
-    fields = AnnDataFieldMap(
-        **settings.fields,
-        control_values=settings.control_values,
-    )
-    adapter = AnnDataAdapter(
-        fields,
-        constant_fields=settings.constant_fields,
-        included_perturbations=settings.included_perturbations,
-        excluded_perturbations=settings.excluded_perturbations,
-        max_cells_per_perturbation_replicate=(
-            settings.max_cells_per_perturbation_replicate
-        ),
-        max_genes=settings.max_genes,
-        library_size_field=settings.library_size_field,
-        target_sum=settings.target_sum,
-        log1p=settings.log1p,
-        replicate_with_perturbation=settings.replicate_with_perturbation,
-        seed=effective_seed,
-    )
-    dataset = adapter.load(Path(settings.cache_path), manifest)
+    dataset, settings, manifest = _load_anndata_dataset(config, effective_seed)
     split = build_split(
         dataset,
         Protocol.LEAVE_PERTURBATION_OUT,
@@ -288,25 +355,178 @@ def real_smoke(
         gpu_info="not used; CPU real-smoke command",
         exclusions=tuple(settings.excluded_perturbations),
     )
-    write_run_artifacts(output_dir, run_manifest, metrics)
-    summary = metrics.groupby("model", sort=True).mean(numeric_only=True).reset_index()
-    summary.to_csv(output_dir / "benchmark_summary.csv", index=False)
-    pd.DataFrame(comparisons).to_csv(output_dir / "ablation_results.csv", index=False)
-    pd.DataFrame(calibration_rows).to_csv(
-        output_dir / "calibration_results.csv", index=False
-    )
-    pd.DataFrame([{"threshold": threshold, **selective}]).to_csv(
-        output_dir / "selective_risk.csv", index=False
-    )
-    risk_coverage_curve(
-        model_metrics["rmse"].to_numpy(), interval_90.ood_score
-    ).to_csv(output_dir / "risk_coverage.csv", index=False)
-    failure_cases(model_metrics_with_ood).to_csv(
-        output_dir / "failure_cases.csv", index=False
+    _write_prediction_artifacts(
+        output_dir,
+        run_manifest,
+        metrics,
+        model_metrics_with_ood,
+        calibration_rows,
+        selective,
+        threshold,
+        interval_90,
+        comparisons,
     )
     typer.echo(
         "real-data CPU smoke complete; "
         f"dataset={manifest.name}; units={len(model_metrics)}; outputs={output_dir}"
+    )
+
+
+@app.command("real-study-smoke")
+def real_study_smoke(
+    configs: list[Path],
+    held_out_study: str,
+    output_dir: Path = Path("reports/real_study_smoke"),
+    seed: int = 0,
+    max_common_genes: int = 256,
+) -> None:
+    """Run a bounded multi-AnnData leave-study-out CPU smoke benchmark."""
+    if len(configs) < 2:
+        raise typer.BadParameter("real-study-smoke requires at least two AnnData configs")
+    if max_common_genes <= 0:
+        raise typer.BadParameter("max_common_genes must be positive")
+    started = datetime.now(timezone.utc).isoformat()
+    start_time = time.perf_counter()
+    common_genes = set.intersection(*[_read_var_names(config) for config in configs])
+    if not common_genes:
+        raise typer.BadParameter("registered AnnData configs have no shared var_names")
+    selected_genes = tuple(sorted(common_genes)[:max_common_genes])
+    loaded = [_load_anndata_dataset(config, seed, selected_genes) for config in configs]
+    datasets = [item[0] for item in loaded]
+    settings = [item[1] for item in loaded]
+    manifests = [item[2] for item in loaded]
+    dataset = concatenate_datasets(
+        datasets,
+        dataset_id="multi_study_real_smoke",
+        dataset_version="+".join(manifest.version for manifest in manifests),
+    )
+    available_studies = set(dataset.obs["study"].astype(str))
+    if held_out_study not in available_studies:
+        raise typer.BadParameter(
+            f"held_out_study={held_out_study!r} is not present; "
+            f"available={sorted(available_studies)}"
+        )
+    split = build_split(
+        dataset,
+        Protocol.LEAVE_STUDY_OUT,
+        (held_out_study,),
+        ContextMode.AVAILABLE,
+        seed=seed,
+    )
+    audit_split(dataset, split)
+    is_control = dataset.obs["is_control"].astype(bool).to_numpy()
+    held = (dataset.obs["study"].astype(str) == held_out_study).to_numpy()
+    training_controls = np.flatnonzero(is_control & ~held)
+    context_controls = np.concatenate((training_controls, split.test_control_indices))
+    train_table = build_delta_table(
+        dataset, _non_control(split.train_indices, dataset), training_controls
+    )
+    calibration_table = build_delta_table(
+        dataset, _non_control(split.calibration_indices, dataset), training_controls
+    )
+    test_table = build_delta_table(
+        dataset, split.test_perturbed_indices, split.test_control_indices
+    )
+
+    metric_tables: list[pd.DataFrame] = []
+    for name, baseline in baseline_catalog().items():
+        baseline.fit(train_table)
+        baseline_metrics = evaluate_predictions(test_table, baseline.predict(test_table.metadata))
+        baseline_metrics.insert(0, "model", name)
+        metric_tables.append(baseline_metrics)
+
+    model = ContextResidualModel(rank=2, ensemble_size=3).fit(
+        train_table,
+        dataset,
+        training_controls,
+        seed=seed,
+        context_control_indices=context_controls,
+    )
+    calibration_prediction = model.predict(calibration_table.metadata)
+    calibration_scale = np.sqrt(
+        calibration_prediction.epistemic_std**2 + calibration_prediction.residual_std**2
+    )
+    prediction = model.predict(test_table.metadata)
+    test_scale = np.sqrt(prediction.epistemic_std**2 + prediction.residual_std**2)
+    model_metrics = evaluate_predictions(test_table, prediction.mean)
+    model_metrics.insert(0, "model", "context_residual")
+    metric_tables.append(model_metrics)
+    metrics = pd.concat(metric_tables, ignore_index=True)
+
+    calibration_rows: list[dict[str, float]] = []
+    intervals: dict[float, IntervalResult] = {}
+    for coverage in (0.8, 0.9, 0.95):
+        calibrator = SplitConformal(coverage).fit(
+            calibration_table.delta, calibration_prediction.mean, calibration_scale
+        )
+        interval = calibrator.predict_interval(prediction.mean, test_scale)
+        intervals[coverage] = interval
+        calibration_rows.append(
+            {
+                "nominal_coverage": coverage,
+                **interval_metrics(test_table.delta, interval),
+            }
+        )
+    interval_90 = intervals[0.9]
+    calibration_ood = np.mean(calibration_scale, axis=1)
+    threshold = fit_abstention_threshold(calibration_ood, 0.8)
+    selective = selective_risk(
+        model_metrics["rmse"].to_numpy(), interval_90.ood_score, threshold
+    )
+    model_metrics_with_ood = model_metrics.copy()
+    model_metrics_with_ood["ood_score"] = interval_90.ood_score
+
+    comparisons = []
+    for name in sorted(set(metrics["model"]) - {"context_residual"}):
+        reference_metrics = metrics.loc[metrics["model"] == name]
+        comparison = paired_bootstrap(
+            model_metrics,
+            reference_metrics,
+            metric="rmse",
+            model="context_residual",
+            reference=name,
+            seed=seed,
+        )
+        comparisons.append(comparison.__dict__)
+
+    run_manifest = RunManifest(
+        run_id=f"multi-study-real-cpu-smoke__held-out-{held_out_study}",
+        dataset_id=dataset.dataset_id,
+        dataset_version=dataset.dataset_version,
+        dataset_checksum="+".join(manifest.sha256 for manifest in manifests),
+        split_id=split.split_id,
+        seed=seed,
+        configuration={
+            "command": "real-study-smoke",
+            "configs": [str(config) for config in configs],
+            "held_out_study": held_out_study,
+            "source_datasets": [manifest.name for manifest in manifests],
+            "common_gene_count": len(common_genes),
+            "selected_gene_count": len(selected_genes),
+            "selected_genes": list(selected_genes),
+            "settings": [asdict(setting) for setting in settings],
+        },
+        git_revision=current_git_revision(Path.cwd()),
+        started_at_utc=started,
+        duration_seconds=time.perf_counter() - start_time,
+        peak_memory_mb=_peak_memory_mb(),
+        gpu_info="not used; CPU real-study-smoke command",
+    )
+    _write_prediction_artifacts(
+        output_dir,
+        run_manifest,
+        metrics,
+        model_metrics_with_ood,
+        calibration_rows,
+        selective,
+        threshold,
+        interval_90,
+        comparisons,
+    )
+    typer.echo(
+        "real-study CPU smoke complete; "
+        f"held_out_study={held_out_study}; genes={len(selected_genes)}; "
+        f"units={len(model_metrics)}; outputs={output_dir}"
     )
 
 

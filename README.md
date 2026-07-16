@@ -4,7 +4,7 @@ PerturbShift-UQ is an auditable research platform for out-of-distribution single
 
 ## Status
 
-Implementation is in progress. Bounded public-data CPU smoke runs have been executed on two registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. These are exploratory engineering evidence only; they are not leave-study, leave-donor, leave-cell-type, or confirmatory external-generalization results.
+Implementation is in progress. Bounded public-data CPU smoke runs have been executed on two registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. A narrow two-dataset leave-study-out smoke has also been executed with `SchraivogelSteinmetz2020` held out over the 78 shared genes. These are exploratory engineering evidence only; they are not leave-donor, leave-cell-type, laboratory, platform, drug, combination, or confirmatory external-generalization results.
 
 ## Development commands
 
@@ -18,6 +18,7 @@ python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 0 --output-dir reports/real_datlinger_bock_2017_seed0
+python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_schraivogel_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
 ./scripts/run_synthetic_seeds.sh
 ```
 
@@ -34,6 +35,17 @@ python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json
 python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 2 --output-dir reports/real_datlinger_bock_2017_seed2
 python3 -m perturbshift_uq.cli report reports/real_schraivogel_chr11_seed0 reports/real_schraivogel_chr11_seed1 reports/real_schraivogel_chr11_seed2 reports/real_datlinger_bock_2017_seed0 reports/real_datlinger_bock_2017_seed1 reports/real_datlinger_bock_2017_seed2 --output-dir reports
 ```
+
+The bounded leave-study-out smoke was executed for seeds 0, 1, and 2 on 2026-07-16:
+
+```bash
+python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_schraivogel_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
+python3 -m perturbshift_uq.cli real-study-smoke --seed 1 --output-dir reports/real_leave_study_schraivogel_seed1 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
+python3 -m perturbshift_uq.cli real-study-smoke --seed 2 --output-dir reports/real_leave_study_schraivogel_seed2 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
+python3 -m perturbshift_uq.cli report reports/real_leave_study_schraivogel_seed0 reports/real_leave_study_schraivogel_seed1 reports/real_leave_study_schraivogel_seed2 --output-dir reports/leave_study_smoke_summary
+```
+
+That leave-study smoke is a negative exploratory result: the residual model was worse than all simple baselines and 90% conformal intervals under-covered. See `reports/leave_study_smoke_summary/benchmark_report.md`.
 
 `Dockerfile` defines the release container. Docker is not installed on the audited host, so its build remains unverified.
 

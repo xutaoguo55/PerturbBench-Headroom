@@ -33,18 +33,35 @@ class ControlContextEncoder:
         self.output_rank = rank
 
     def fit(
-        self, dataset: PerturbationDataset, control_indices: np.ndarray
+        self,
+        dataset: PerturbationDataset,
+        control_indices: np.ndarray,
+        representation_control_indices: np.ndarray | None = None,
     ) -> "ControlContextEncoder":
-        controls = dataset.obs.iloc[control_indices]
-        if controls.empty:
+        fit_controls = dataset.obs.iloc[control_indices]
+        if fit_controls.empty:
             raise ValueError("context encoder requires at least one control cell")
-        if not controls["is_control"].astype(bool).all():
+        if not fit_controls["is_control"].astype(bool).all():
             raise ValueError("context encoder accepts control cells only")
+        representation_indices = (
+            control_indices
+            if representation_control_indices is None
+            else representation_control_indices
+        )
+        representation_controls = dataset.obs.iloc[representation_indices]
+        if representation_controls.empty or not representation_controls["is_control"].astype(
+            bool
+        ).all():
+            raise ValueError("context representation accepts control cells only")
         self.context_means = {
             str(context): dataset.expression[group.index].mean(axis=0)
-            for context, group in controls.groupby("context")
+            for context, group in representation_controls.groupby("context")
         }
-        matrix = np.vstack(list(self.context_means.values()))
+        fit_context_means = {
+            str(context): dataset.expression[group.index].mean(axis=0)
+            for context, group in fit_controls.groupby("context")
+        }
+        matrix = np.vstack(list(fit_context_means.values()))
         self.global_mean = matrix.mean(axis=0)
         if matrix.shape[0] == 1:
             self.pca = None
@@ -98,9 +115,10 @@ class ContextResidualModel:
         dataset: PerturbationDataset,
         training_control_indices: np.ndarray,
         seed: int = 0,
+        context_control_indices: np.ndarray | None = None,
     ) -> "ContextResidualModel":
         self.baseline.fit(table)
-        self.context_encoder.fit(dataset, training_control_indices)
+        self.context_encoder.fit(dataset, training_control_indices, context_control_indices)
         features = self._features(table.metadata, fit=True)
         residual = table.delta - self.baseline.predict(table.metadata)
         self.residual_std = residual.std(axis=0, ddof=1)
