@@ -325,7 +325,8 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     null_dominance: pd.DataFrame | None = None
     headroom_decision_summary: pd.DataFrame | None = None
     dominance_columns = {"dataset_id", "seed", "unit_id", "model", "rmse"}
-    if dominance_columns.issubset(combined["benchmark"].columns):
+    has_no_change = "no_change" in set(combined["benchmark"].get("model", []))
+    if dominance_columns.issubset(combined["benchmark"].columns) and has_no_change:
         null_dominance = null_dominance_table(combined["benchmark"])
         null_dominance.to_csv(output_directory / "null_dominance_results.csv", index=False)
         headroom_strata = headroom_strata_table(null_dominance)

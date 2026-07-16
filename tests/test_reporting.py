@@ -176,8 +176,35 @@ def test_headroom_decision_tables_penalize_null_overreach_and_reward_headroom() 
     guarded = summary.loc[summary["model"] == "null_guarded_residual"].iloc[0]
     assert context["response_headroom_units"] == 1
     assert context["mean_response_gain"] == pytest.approx(0.15)
-    assert context["mean_overreach_penalty"] == 0.25
+    assert context["mean_overreach_penalty"] == pytest.approx(1 / 4)
     assert context["mean_headroom_aware_utility"] == pytest.approx(-0.1)
     assert guarded["mean_headroom_aware_utility"] == 0.0
     response_rows = decisions.loc[decisions["unit_id"] == "response"]
     assert set(response_rows["headroom_stratum"]) == {"response_headroom"}
+
+
+def test_aggregate_skips_null_diagnostics_without_no_change_model(tmp_path: Path) -> None:
+    run = tmp_path / "torch_run"
+    run.mkdir()
+    (run / "benchmark_manifest.json").write_text(
+        json.dumps({"run_id": "torch", "dataset_id": "d", "seed": 0}), encoding="utf-8"
+    )
+    pd.DataFrame({"model": ["context_residual"], "rmse": [1.0]}).to_csv(
+        run / "benchmark_results.csv", index=False
+    )
+    pd.DataFrame({"nominal_coverage": [0.9], "coverage_error": [0.1]}).to_csv(
+        run / "calibration_results.csv", index=False
+    )
+    pd.DataFrame({"reference": ["global_mean"], "point_difference": [0.1]}).to_csv(
+        run / "ablation_results.csv", index=False
+    )
+    pd.DataFrame({"unit_id": ["u"], "rmse": [1.0]}).to_csv(
+        run / "failure_cases.csv", index=False
+    )
+    pd.DataFrame({"coverage": [1.0], "selective_risk": [1.0]}).to_csv(
+        run / "selective_risk.csv", index=False
+    )
+    output = tmp_path / "aggregate"
+    aggregate_benchmark_runs([run], output)
+    assert (output / "benchmark_results.csv").exists()
+    assert not (output / "null_dominance_results.csv").exists()
