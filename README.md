@@ -96,7 +96,7 @@ All bounded leave-study smoke results are negative exploratory results. With `Sc
 
 `Dockerfile` defines the release container. Docker is not installed on the audited host, so its build remains unverified.
 
-`scripts/release_audit.py` writes a machine-readable release audit. It verifies required files, tracked-file size policy, local quality checks, dataset manifests, and a no-dependency wheel build; it leaves container and GPU status explicitly unverified unless they are actually run.
+`scripts/release_audit.py` writes a machine-readable release audit. It verifies required files, tracked-file size policy, local quality checks, dataset manifests, a no-dependency wheel build, temporary target installation, and CLI help; it leaves container and GPU status explicitly unverified unless they are actually run.
 
 The package assembly was checked by building a no-dependency wheel and importing the CLI from a temporary installation target. The wheel check does not replace a full dependency or container build.
 

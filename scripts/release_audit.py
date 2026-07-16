@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -25,8 +26,10 @@ REQUIRED_FILES = (
 )
 
 
-def command_status(root: Path, command: list[str]) -> dict[str, object]:
-    result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+def command_status(
+    root: Path, command: list[str], env: dict[str, str] | None = None
+) -> dict[str, object]:
+    result = subprocess.run(command, cwd=root, capture_output=True, text=True, env=env)
     return {
         "command": " ".join(command),
         "returncode": result.returncode,
@@ -56,6 +59,9 @@ def main() -> int:
             oversized.append(relative)
 
     with tempfile.TemporaryDirectory(prefix="perturbshift_uq_wheel_") as wheel_dir:
+        target_dir = Path(tempfile.mkdtemp(prefix="perturbshift_uq_target_"))
+        build_dir = root / "build"
+        build_preexisting = build_dir.is_dir()
         checks = [
             command_status(root, ["python3", "-m", "pytest", "-q"]),
             command_status(root, ["python3", "-m", "ruff", "check", "src", "tests"]),
@@ -78,6 +84,42 @@ def main() -> int:
             ),
         ]
         wheel_files = sorted(Path(wheel_dir).glob("*.whl"))
+        if wheel_files:
+            checks.extend(
+                [
+                    command_status(
+                        root,
+                        [
+                            "python3",
+                            "-m",
+                            "pip",
+                            "install",
+                            "--no-deps",
+                            "--target",
+                            str(target_dir),
+                            str(wheel_files[0]),
+                        ],
+                    ),
+                    command_status(
+                        root,
+                        ["python3", "-m", "perturbshift_uq.cli", "--help"],
+                        env={**os.environ, "PYTHONPATH": str(target_dir)},
+                    ),
+                ]
+            )
+        else:
+            checks.append(
+                {
+                    "command": "wheel output inspection",
+                    "returncode": 1,
+                    "passed": False,
+                    "stdout_tail": "",
+                    "stderr_tail": "no wheel was produced",
+                }
+            )
+        shutil.rmtree(target_dir, ignore_errors=True)
+        if not build_preexisting and build_dir.is_dir():
+            shutil.rmtree(build_dir)
     engines = {
         name: shutil.which(name) is not None
         for name in ("docker", "podman", "apptainer", "singularity")
