@@ -120,6 +120,8 @@ Documentation entry points:
 - `LIMITATIONS.md`
 - `REPRODUCIBILITY_CHECKLIST.md`
 
+The unexecuted remote CI definition is `.github/workflows/ci.yml`. It repeats the CPU-only quality, three-seed smoke/report, and complete split-audit chain without downloading real datasets; its status must come from the CI provider, not from local documentation.
+
 ## Data policy
 
 Raw data, large matrices, checkpoints, and credentials are ignored by Git. Datasets must be registered with provenance, licence, checksum, expected size, experimental metadata, and access restrictions before use. `dataset fetch` resumes interrupted HTTPS transfers and only promotes a file after exact size and SHA-256 verification. The current public-data registry contains small Schraivogel/Steinmetz, Datlinger/Bock, Papalexi/Satija, and Aissa/Benevolenskaya smoke files from Zenodo record 10044268; cached `.h5ad` files are not committed.
