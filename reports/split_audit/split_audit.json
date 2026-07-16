@@ -1,0 +1,270 @@
+[
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 12,
+    "context_mode": "context-available",
+    "held_out_values": [
+      "S2"
+    ],
+    "protocol": "leave-study-out",
+    "split_id": "leave-study-out__S2__seed0",
+    "test_control_cells_exposed": 8,
+    "test_perturbed_cells": 24,
+    "train_cells": 52
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 12,
+    "context_mode": "context-unavailable",
+    "held_out_values": [
+      "S2"
+    ],
+    "protocol": "leave-study-out",
+    "split_id": "leave-study-out__S2__seed0",
+    "test_control_cells_exposed": 0,
+    "test_perturbed_cells": 24,
+    "train_cells": 52
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 12,
+    "context_mode": "context-available",
+    "held_out_values": [
+      "D3"
+    ],
+    "protocol": "leave-donor-out",
+    "split_id": "leave-donor-out__D3__seed0",
+    "test_control_cells_exposed": 8,
+    "test_perturbed_cells": 24,
+    "train_cells": 52
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 12,
+    "context_mode": "context-unavailable",
+    "held_out_values": [
+      "D3"
+    ],
+    "protocol": "leave-donor-out",
+    "split_id": "leave-donor-out__D3__seed0",
+    "test_control_cells_exposed": 0,
+    "test_perturbed_cells": 24,
+    "train_cells": 52
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 12,
+    "context_mode": "context-available",
+    "held_out_values": [
+      "B"
+    ],
+    "protocol": "leave-cell-type-out",
+    "split_id": "leave-cell-type-out__B__seed0",
+    "test_control_cells_exposed": 8,
+    "test_perturbed_cells": 24,
+    "train_cells": 52
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 12,
+    "context_mode": "context-unavailable",
+    "held_out_values": [
+      "B"
+    ],
+    "protocol": "leave-cell-type-out",
+    "split_id": "leave-cell-type-out__B__seed0",
+    "test_control_cells_exposed": 0,
+    "test_perturbed_cells": 24,
+    "train_cells": 52
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-available",
+    "held_out_values": [
+      "P2"
+    ],
+    "protocol": "leave-perturbation-out",
+    "split_id": "leave-perturbation-out__P2__seed0",
+    "test_control_cells_exposed": 24,
+    "test_perturbed_cells": 24,
+    "train_cells": 40
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-unavailable",
+    "held_out_values": [
+      "P2"
+    ],
+    "protocol": "leave-perturbation-out",
+    "split_id": "leave-perturbation-out__P2__seed0",
+    "test_control_cells_exposed": 0,
+    "test_perturbed_cells": 24,
+    "train_cells": 40
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-available",
+    "held_out_values": [
+      "family_2"
+    ],
+    "protocol": "leave-perturbation-family-out",
+    "split_id": "leave-perturbation-family-out__family_2__seed0",
+    "test_control_cells_exposed": 24,
+    "test_perturbed_cells": 24,
+    "train_cells": 40
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-unavailable",
+    "held_out_values": [
+      "family_2"
+    ],
+    "protocol": "leave-perturbation-family-out",
+    "split_id": "leave-perturbation-family-out__family_2__seed0",
+    "test_control_cells_exposed": 0,
+    "test_perturbed_cells": 24,
+    "train_cells": 40
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-available",
+    "held_out_values": [
+      "P1+P2"
+    ],
+    "protocol": "leave-combination-out",
+    "split_id": "leave-combination-out__P1+P2__seed0",
+    "test_control_cells_exposed": 24,
+    "test_perturbed_cells": 24,
+    "train_cells": 40
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-unavailable",
+    "held_out_values": [
+      "P1+P2"
+    ],
+    "protocol": "leave-combination-out",
+    "split_id": "leave-combination-out__P1+P2__seed0",
+    "test_control_cells_exposed": 0,
+    "test_perturbed_cells": 24,
+    "train_cells": 40
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-available",
+    "held_out_values": [
+      "S2|D3|T",
+      "P2"
+    ],
+    "protocol": "new-context-new-perturbation",
+    "split_id": "new-context-new-perturbation__S2|D3|T-P2__seed0",
+    "test_control_cells_exposed": 8,
+    "test_perturbed_cells": 8,
+    "train_cells": 40
+  },
+  {
+    "audit_checks": [
+      "partition_disjointness",
+      "control_access_policy",
+      "replicate_isolation",
+      "protocol_held_out_group",
+      "combination_integrity"
+    ],
+    "calibration_cells": 8,
+    "context_mode": "context-unavailable",
+    "held_out_values": [
+      "S2|D3|T",
+      "P2"
+    ],
+    "protocol": "new-context-new-perturbation",
+    "split_id": "new-context-new-perturbation__S2|D3|T-P2__seed0",
+    "test_control_cells_exposed": 0,
+    "test_perturbed_cells": 8,
+    "train_cells": 40
+  }
+]

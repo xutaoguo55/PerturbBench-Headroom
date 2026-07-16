@@ -1,0 +1,15 @@
+protocol,context_mode,split_id,train_cells,calibration_cells,test_perturbed_cells,test_control_cells_exposed
+leave-study-out,context-available,leave-study-out__S2__seed0,52,12,24,8
+leave-study-out,context-unavailable,leave-study-out__S2__seed0,52,12,24,0
+leave-donor-out,context-available,leave-donor-out__D3__seed0,52,12,24,8
+leave-donor-out,context-unavailable,leave-donor-out__D3__seed0,52,12,24,0
+leave-cell-type-out,context-available,leave-cell-type-out__B__seed0,52,12,24,8
+leave-cell-type-out,context-unavailable,leave-cell-type-out__B__seed0,52,12,24,0
+leave-perturbation-out,context-available,leave-perturbation-out__P2__seed0,40,8,24,24
+leave-perturbation-out,context-unavailable,leave-perturbation-out__P2__seed0,40,8,24,0
+leave-perturbation-family-out,context-available,leave-perturbation-family-out__family_2__seed0,40,8,24,24
+leave-perturbation-family-out,context-unavailable,leave-perturbation-family-out__family_2__seed0,40,8,24,0
+leave-combination-out,context-available,leave-combination-out__P1+P2__seed0,40,8,24,24
+leave-combination-out,context-unavailable,leave-combination-out__P1+P2__seed0,40,8,24,0
+new-context-new-perturbation,context-available,new-context-new-perturbation__S2|D3|T-P2__seed0,40,8,8,8
+new-context-new-perturbation,context-unavailable,new-context-new-perturbation__S2|D3|T-P2__seed0,40,8,8,0

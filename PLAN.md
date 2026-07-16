@@ -34,6 +34,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added an optional PyTorch context-residual backend with a heteroscedastic head and explicit `cpu`/`cuda`/`auto` device selection. | The default sklearn CPU path remains unchanged; the backend provides a bounded GPU-capable implementation without introducing a large foundation model. CUDA availability is environment-dependent and is not claimed as locally verified. |
 | 2026-07-16 | Added headroom strata and headroom-aware decision scores to aggregate reports. | Null-dominated, near-null, and response-headroom units are now separated as an audit diagnostic; the decision score rewards prediction only in response-headroom regimes and penalizes overreach elsewhere. Oracle labels are never used for model or threshold selection. |
 | 2026-07-16 | Connected backend selection to all smoke commands and executed `configs/synthetic_torch_cpu_smoke.json`. | The same configuration-driven pipeline now produces a Torch CPU manifest and uncertainty artifacts; the run is an engineering backend check, not a scientific comparison. |
+| 2026-07-16 | Added a response-headroom discovery protocol. | The protocol defines the nontriviality gate needed to prevent the rechartered decision score from being trivially won by always returning no-change. |
 
 ## Milestones and Progress
 

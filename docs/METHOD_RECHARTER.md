@@ -46,6 +46,8 @@ For a stronger methods paper, the repository needs a benchmark expansion that de
 - benchmark expansion that proves the decision score is not trivially won by always returning no-change;
 - biological analysis of why some perturbation-context units are non-identifiable across studies.
 
+The operational gate for this expansion is defined in `docs/RESPONSE_HEADROOM_DISCOVERY_PROTOCOL.md`.
+
 ## Current Claim Boundary
 
 The current release can claim an auditable infrastructure and a negative but informative two-study smoke result. It cannot yet claim a superior perturbation-response predictor, a reliable rejection mechanism, or broad external generalization.

@@ -19,6 +19,7 @@ python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_grn_smoke.json --output-dir reports/smoke_grn
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_torch_cpu_smoke.json --output-dir /tmp/perturbshift_torch_smoke
+python3 -m perturbshift_uq.cli split-audit --output-dir reports/split_audit
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 0 --output-dir reports/real_datlinger_bock_2017_seed0
 python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_schraivogel_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
@@ -89,6 +90,7 @@ Documentation entry points:
 - `docs/DATA_CONTRACT.md`
 - `docs/METHOD_RECHARTER.md`
 - `docs/MODEL_CARD.md`
+- `docs/RESPONSE_HEADROOM_DISCOVERY_PROTOCOL.md`
 - `LIMITATIONS.md`
 - `REPRODUCIBILITY_CHECKLIST.md`
 

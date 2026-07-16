@@ -45,3 +45,12 @@ def test_dataset_validate_command(tmp_path: Path) -> None:
     )
     assert result.exit_code == 0
     assert "validated 1 dataset manifest" in result.stdout
+
+
+def test_split_audit_cli_writes_protocol_matrix(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["split-audit", "--output-dir", str(tmp_path)])
+    assert result.exit_code == 0, result.stdout
+    audit = pd.read_csv(tmp_path / "split_audit.csv")
+    assert len(audit) == 14
+    assert set(audit["context_mode"]) == {"context-available", "context-unavailable"}
+    assert (tmp_path / "split_audit.json").exists()

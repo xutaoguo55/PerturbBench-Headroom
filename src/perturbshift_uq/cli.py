@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import resource
 import sys
 import time
@@ -88,6 +89,47 @@ def report(run_directories: list[Path], output_dir: Path = Path("reports")) -> N
     """Aggregate completed run directories into canonical benchmark artifacts."""
     aggregate_benchmark_runs(run_directories, output_dir)
     typer.echo(f"aggregated {len(run_directories)} run(s); outputs={output_dir}")
+
+
+@app.command("split-audit")
+def split_audit(output_dir: Path = Path("reports/split_audit"), seed: int = 0) -> None:
+    """Audit every required OOD protocol and context policy on the synthetic fixture."""
+    dataset = make_synthetic_dataset(seed=7)
+    cases = {
+        Protocol.LEAVE_STUDY_OUT: ("S2",),
+        Protocol.LEAVE_DONOR_OUT: ("D3",),
+        Protocol.LEAVE_CELL_TYPE_OUT: ("B",),
+        Protocol.LEAVE_PERTURBATION_OUT: ("P2",),
+        Protocol.LEAVE_PERTURBATION_FAMILY_OUT: ("family_2",),
+        Protocol.LEAVE_COMBINATION_OUT: ("P1+P2",),
+        Protocol.NEW_CONTEXT_NEW_PERTURBATION: ("S2|D3|T", "P2"),
+    }
+    rows: list[dict[str, object]] = []
+    for protocol, held_out in cases.items():
+        for mode in ContextMode:
+            split = build_split(dataset, protocol, held_out, mode, seed=seed)
+            audit = audit_split(dataset, split)
+            rows.append(
+                {
+                    "protocol": protocol.value,
+                    "context_mode": mode.value,
+                    "held_out_values": list(held_out),
+                    "split_id": split.split_id,
+                    "train_cells": len(split.train_indices),
+                    "calibration_cells": len(split.calibration_indices),
+                    "test_perturbed_cells": len(split.test_perturbed_indices),
+                    "test_control_cells_exposed": len(split.test_control_indices),
+                    "audit_checks": list(audit.checked),
+                }
+            )
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "split_audit.json").write_text(
+        json.dumps(rows, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    pd.DataFrame(rows).drop(columns=["held_out_values", "audit_checks"]).to_csv(
+        output_dir / "split_audit.csv", index=False
+    )
+    typer.echo(f"audited {len(rows)} protocol/context splits; outputs={output_dir}")
 
 
 def _non_control(indices: np.ndarray, dataset: PerturbationDataset) -> np.ndarray:
