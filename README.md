@@ -1,0 +1,23 @@
+# PerturbShift-UQ
+
+PerturbShift-UQ is an auditable research platform for out-of-distribution single-cell perturbation-response prediction. Its first phase predicts control-subtracted pseudobulk gene-expression deltas, compares strong simple baselines with context-conditioned residual models, and evaluates calibrated uncertainty and abstention under frozen OOD splits.
+
+## Status
+
+Implementation is in progress. No real-data benchmark result is claimed by this repository until recorded in `reports/technical_report.md` with a run manifest.
+
+## Development commands
+
+```bash
+python -m pip install -e '.[dev]'
+pytest -q
+ruff check src tests
+mypy src
+python -m perturbshift_uq.cli smoke --output-dir reports/smoke
+```
+
+The synthetic CPU smoke command was executed on 2026-07-16. It is an engineering test, not a real-data benchmark; see `reports/technical_report.md`.
+
+## Data policy
+
+Raw data, large matrices, checkpoints, and credentials are ignored by Git. Datasets must be registered with provenance, licence, checksum, and access restrictions before use.

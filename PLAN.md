@@ -1,0 +1,112 @@
+# PerturbShift-UQ Execution Plan
+
+## Scope
+
+The first release is an auditable pseudobulk/perturbation-context platform. It does not claim experimental results or implement a large generative foundation model. The prediction target is a matched control-subtracted gene-level delta.
+
+## Decision Log
+
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-07-16 | Created a new repository at `/Users/guoxutao/PerturbShift-UQ`. | The requested repository, README, PLAN.md, source, configuration, and tests were absent from the current workspace. This is a conservative adjustment to the original plan, not a reuse of unrelated projects. |
+| 2026-07-16 | Python 3.9 compatibility is required for the initial implementation. | This is the available interpreter. Dependencies and syntax must remain compatible until an environment upgrade is explicitly approved. |
+| 2026-07-16 | Initial real-data work is limited to a small registered smoke configuration. | The host has approximately 20 GiB free disk and no dataset has yet been approved or registered. |
+
+## Milestones and Progress
+
+| Milestone | Status | Acceptance boundary |
+|---|---|---|
+| M0 Repository and environment audit | Complete | `pyproject.toml`, lock file, README, environment audit, and quality configuration exist. System-Python validation on 2026-07-16: 4 pytest tests passed; ruff passed. `mypy` remains unavailable and is recorded in `requirements.lock`. |
+| M1 Data contract, fixture, registry | Complete | Synthetic fixture, canonical contract, manifest validation, local atomic cache/checksum verification, and unmapped-gene reporting implemented. Validation on 2026-07-16: 4 pytest tests passed; no network or real data used. |
+| M2 OOD splits and leakage audit | Complete | Seven required OOD protocols, both context modes, frozen partitions, and hard-fail leakage audits are implemented. Validation on 2026-07-16: 13 pytest tests passed; ruff passed. |
+| M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
+| M4 Evaluation and reporting | Complete | Unit-level delta metrics, macro summaries, and manifest-backed CSV/JSON artifacts are implemented. Validation on 2026-07-16: 22 pytest tests passed; ruff passed. |
+| M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, and two uncertainty sources pass CPU unit test. Validation on 2026-07-16: 23 pytest tests passed; ruff passed. |
+| M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
+| M7 Registered real-data external evaluation | Pending | Only registered, licensed, bounded datasets are used. |
+| M8 Statistics, ablations, failures | Pending | Three seeds and paired unit-level bootstrap are reported. |
+| M9 Reproducibility release | In progress | Documentation, model card, limitations, checklist, and CPU smoke CLI exist; container and type check remain incomplete. |
+
+## Non-negotiable Protocol
+
+- A split is by perturbation-context or higher-level group, never random cells alone.
+- Every fit operation is trained only on training rows and frozen before validation/test application.
+- The test context may expose only control cells in `context-available` protocols; perturbed test cells are never used before frozen evaluation.
+- Calibration, abstention thresholds, feature selection, and hyperparameter selection use training/validation only.
+- Dataset exclusions and negative results remain in the technical report.
+- GRN inputs are optional, versioned external priors; they cannot be built from held-out perturbation labels.
+
+## Milestone Records
+
+### M0
+
+- Completed: independent Git repository; Python package metadata; ignore policy for data and checkpoints; README; environment audit; reproducible dependency record.
+- Actual verification: `python3 -m pytest -q` returned `4 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Finding: a project-local virtual-environment dependency install did not complete; system Python has the required runtime/test/lint packages, while `mypy` is absent. This is recorded rather than treated as a passing type check.
+- Next: M2 OOD split and leakage audit.
+- Blocker: none for M2.
+
+### M1
+
+- Completed: `PerturbationDataset` canonical matrix contract; deterministic synthetic fixture; registry manifest and checksum validation; atomic local cache helper; unmapped gene report.
+- Actual verification: covered by the four executed tests noted above.
+- Negative/result boundary: no real data were downloaded, adapted, or benchmarked.
+- Next: M2 OOD split and leakage audit.
+- Blocker: none.
+
+### M2
+
+- Completed: leave-study, leave-donor, leave-cell-type, leave-perturbation, leave-perturbation-family, leave-combination, and joint new-context/new-perturbation split builders; `context-available` and `context-unavailable` access modes; hard-fail partition, control-access, replicate, group, and combination audits.
+- Actual verification: `python3 -m pytest -q` returned `13 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Finding: the joint OOD protocol conservatively removes both the held context and held perturbation from fitting, while the test target remains their intersection.
+- Next: M3 strong baselines.
+- Blocker: none.
+
+### M3
+
+- Completed: matched control-subtracted pseudobulk delta table; no-change, global mean, context mean, perturbation mean, additive, ridge, PCA low-rank, and pathway-family nearest-neighbor baselines.
+- Actual verification: `python3 -m pytest -q` returned `21 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Finding: unknown contexts and perturbations explicitly fall back to the training global mean; no test labels are consulted.
+- Next: M4 evaluation and reporting.
+- Blocker: none.
+
+### M4
+
+- Completed: unit-level RMSE, Pearson, Spearman, R2, direction accuracy, and top-k DEG overlap metrics; macro summaries; CSV plus JSON run-manifest writer.
+- Actual verification: `python3 -m pytest -q` returned `22 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Finding: constant-prediction baselines have undefined correlations, which are represented as missing rather than coerced to a favorable value.
+- Next: M5 context-conditioned residual model.
+- Blocker: none.
+
+### M5
+
+- Completed: control-only context encoder, perturbation one-hot encoder, low-rank context-perturbation interaction residual, baseline residual connection, bootstrap ensemble epistemic standard deviation, and residual standard deviation.
+- Actual verification: `python3 -m pytest -q` returned `23 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Limitation: the validated implementation is CPU/scikit-learn. A GPU PyTorch backend has not yet been implemented or claimed.
+- Next: M6 calibration and abstention.
+- Blocker: none.
+
+### M6
+
+- Completed: split-conformal calibration, nominal 80/90/95-capable interval class, coverage error, width, OOD score, and validation-only abstention threshold utilities.
+- Actual verification: `python3 -m pytest -q` returned `24 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Next: connect the frozen pipeline to the CLI and CPU smoke benchmark.
+- Blocker: none.
+
+### M9 (partial)
+
+- Completed: README development commands, benchmark protocol, model card, limitations, reproducibility checklist, technical report, and synthetic CPU smoke CLI.
+- Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. The output is explicitly classified as synthetic engineering validation.
+- Remaining: Docker/Apptainer, a passing type check, registered public data evaluation, and release-grade documentation updates after M7/M8.
+- Next: commit current validated implementation, rerun smoke with revision provenance, then assess M7 data registration.
+- Blocker: M7 requires a pre-approved, licensed small public dataset; none has been registered.
+
+## Required Tasks
+
+The implementation must cover leave-study-out, leave-donor-out, leave-cell-type-out, leave-perturbation-out, leave-perturbation-family-out, leave-combination-out, and joint new-context/new-perturbation protocols, each with explicit `context-available` and `context-unavailable` access policies where applicable.
+
+## Planned Outputs
+
+- `reports/benchmark_results.*`, `reports/calibration_results.*`, `reports/ablation_results.*`, and `reports/failure_cases.*` are generated only by actual runs.
+- `reports/technical_report.md` distinguishes actual, exploratory, confirmatory, negative, and unrun work.
+- Run manifests record git revision, data checksums, split ID, seed, configuration, software, hardware, resource use, exceptions, and exclusions.
