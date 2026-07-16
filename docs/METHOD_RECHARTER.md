@@ -19,7 +19,9 @@ The four null-guard leave-study summaries now include `null_dominance_results.cs
 | Datlinger, context-available | 282 | 0.992908 | 0.215933 | 0.215915 | 0.063252 | 0.000000 |
 | Datlinger, context-unavailable | 282 | 0.992908 | 0.215933 | 0.215915 | 0.063252 | 0.000000 |
 
-This pattern says the current benchmark slice is largely null-dominated. In such a regime, improving the residual predictor is the wrong primary claim unless additional non-null, identifiable regimes are added and predeclared.
+The same reports stratify oracle headroom using a fixed 5% relative RMSE threshold. There are no `response_headroom` units in the current matrix. Schraivogel has 23/81 `near_null` units in context-available mode and 27/81 in context-unavailable mode; Datlinger has only 2/282 `near_null` units in each access mode. All remaining units are `null_dominated`.
+
+This pattern says the current benchmark slice is largely null-dominated or near-null. In such a regime, improving the residual predictor is the wrong primary claim unless additional non-null, identifiable regimes are added and predeclared.
 
 ## Rechartered Contribution
 
@@ -29,6 +31,7 @@ The credible upgrade is to move from a failed response predictor to a headroom-a
 2. Validation-only selective prediction: use calibration units to decide whether residual prediction has enough supported gain to override no-change.
 3. Headroom-aware benchmarking: separate null-dominated units from response-identifiable units before claiming model improvement.
 4. Failure-preserving reports: keep negative residual, calibration, abstention, and null-guard findings as first-class outputs.
+5. Regime discovery target: explicitly search for independent OOD strata that contain `response_headroom`, because the current two-study slice does not.
 
 ## What Would Make This Competitive
 
@@ -43,4 +46,3 @@ For a stronger methods paper, the repository needs a benchmark expansion that de
 ## Current Claim Boundary
 
 The current release can claim an auditable infrastructure and a negative but informative two-study smoke result. It cannot yet claim a superior perturbation-response predictor, a reliable rejection mechanism, or broad external generalization.
-
