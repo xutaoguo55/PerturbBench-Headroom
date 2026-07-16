@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 REQUIRED_FILES = (
@@ -38,6 +39,33 @@ def command_status(
         "stdout_tail": result.stdout[-500:],
         "stderr_tail": result.stderr[-500:],
     }
+
+
+def container_audit(root: Path, engines: dict[str, bool]) -> tuple[list[dict[str, object]], bool]:
+    """Build and run the release image only when a Docker-compatible engine exists."""
+    engine = next((name for name in ("docker", "podman") if engines[name]), None)
+    if engine is None:
+        return [], False
+    tag = f"perturbshift-uq-audit:{uuid.uuid4().hex[:12]}"
+    checks = [command_status(root, [engine, "build", "--tag", tag, "."])]
+    if checks[0]["passed"]:
+        checks.append(
+            command_status(
+                root,
+                [
+                    engine,
+                    "run",
+                    "--rm",
+                    tag,
+                    "smoke",
+                    "--config",
+                    "configs/synthetic_smoke.json",
+                    "--output-dir",
+                    "/tmp/perturbshift_container_smoke",
+                ],
+            )
+        )
+    return checks, all(bool(check["passed"]) for check in checks)
 
 
 def main() -> int:
@@ -125,6 +153,7 @@ def main() -> int:
         name: shutil.which(name) is not None
         for name in ("docker", "podman", "apptainer", "singularity")
     }
+    container_checks, container_build_verified = container_audit(root, engines)
     payload = {
         "required_files": required,
         "missing_required_files": [path for path, present in required.items() if not present],
@@ -132,7 +161,8 @@ def main() -> int:
         "quality_checks": checks,
         "wheel_files": [path.name for path in wheel_files],
         "container_engines": engines,
-        "container_build_verified": False,
+        "container_checks": container_checks,
+        "container_build_verified": container_build_verified,
         "notes": [
             "Container build is false unless an image build and smoke are actually executed.",
             "This audit does not convert missing external data or hardware into a pass.",
@@ -142,10 +172,13 @@ def main() -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     failed = bool(payload["missing_required_files"] or oversized) or any(
-        not check["passed"] for check in checks
+        not check["passed"] for check in checks + container_checks
     )
     print(f"release audit written: {output}")
-    print(f"quality={'pass' if not failed else 'fail'}; container_build_verified=false")
+    print(
+        f"quality={'pass' if not failed else 'fail'}; "
+        f"container_build_verified={container_build_verified}"
+    )
     return 1 if failed else 0
 
 

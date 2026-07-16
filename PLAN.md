@@ -64,6 +64,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added explicit Apple MPS support to the optional Torch backend. | `device=mps` is now validated in both config classes and the model; the MPS contract test and `configs/synthetic_torch_mps_smoke.json` completed locally. This is bounded engineering validation, not CUDA or scientific evidence. |
 | 2026-07-16 | Refreshed the environment and release audit reports after the MPS commit. | The latest local audit records revision `ac2782a292b131dee835d061555f0e0c5ba78f62`; the release quality gates passed, while container-engine detection remains false. |
 | 2026-07-16 | Made the Dockerfile consume the committed lock file and match the audited Python 3.9 contract. | The image now installs `requirements.lock` before the package with `--no-deps`; this improves deterministic inputs without claiming an image build on a host with no container engine. |
+| 2026-07-16 | Extended `scripts/release_audit.py` to execute a real Docker/Podman build and synthetic container smoke when a compatible engine is available. | On the current host no Docker-compatible engine is present, so `container_checks` is empty and `container_build_verified=false`; this is an explicit pending state, not a pass. |
 
 ## Milestones and Progress
 
