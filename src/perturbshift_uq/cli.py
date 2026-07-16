@@ -28,7 +28,11 @@ from perturbshift_uq.data import (
     load_manifest,
     load_registry,
 )
-from perturbshift_uq.evaluation import evaluate_predictions, macro_summary
+from perturbshift_uq.evaluation import (
+    evaluate_predictions,
+    macro_summary,
+    null_guarded_prediction,
+)
 from perturbshift_uq.fixtures import make_synthetic_dataset
 from perturbshift_uq.grn import GeneNetworkPrior, load_gene_network_prior
 from perturbshift_uq.leakage import audit_split
@@ -243,21 +247,31 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
             }
         )
     interval_90 = intervals[0.9]
+    calibration_ood = np.mean(calibration_scale, axis=1)
+    guard = null_guarded_prediction(
+        calibration_table.delta,
+        calibration.mean,
+        calibration_ood,
+        prediction.mean,
+        interval_90.ood_score,
+    )
     model_metrics = evaluate_predictions(test_table, prediction.mean)
     model_metrics.insert(0, "model", "context_residual")
+    guarded_metrics = evaluate_predictions(test_table, guard.prediction)
+    guarded_metrics.insert(0, "model", "null_guarded_residual")
     baseline_metrics = evaluate_predictions(test_table, model.baseline.predict(test_table.metadata))
     baseline_metrics.insert(0, "model", "global_mean")
     summary = macro_summary(model_metrics).to_dict()
     summary.update(interval_metrics(test_table.delta, interval_90))
-    threshold = fit_abstention_threshold(
-        np.mean(calibration_scale, axis=1), 0.8
-    )
+    threshold = fit_abstention_threshold(calibration_ood, 0.8)
     selective = selective_risk(
         model_metrics["rmse"].to_numpy(), interval_90.ood_score, threshold
     )
     summary.update(selective)
     model_metrics["ood_score"] = interval_90.ood_score
-    metrics = pd.concat([model_metrics, baseline_metrics], ignore_index=True)
+    guarded_metrics["ood_score"] = interval_90.ood_score
+    guarded_metrics["residual_selected_fraction"] = guard.residual_selected_fraction
+    metrics = pd.concat([model_metrics, guarded_metrics, baseline_metrics], ignore_index=True)
     manifest = RunManifest(
         run_id=(
             "synthetic-cpu-smoke"
@@ -271,6 +285,8 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         configuration={
             "model": "context_residual",
             **settings.__dict__,
+            "null_guard_threshold": guard.threshold,
+            "null_guard_residual_selected_fraction": guard.residual_selected_fraction,
             "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
             "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
         },
@@ -363,7 +379,6 @@ def real_smoke(
     model_metrics = evaluate_predictions(test_table, prediction.mean)
     model_metrics.insert(0, "model", "context_residual")
     metric_tables.append(model_metrics)
-    metrics = pd.concat(metric_tables, ignore_index=True)
 
     calibration_rows: list[dict[str, float]] = []
     intervals: dict[float, IntervalResult] = {}
@@ -381,6 +396,17 @@ def real_smoke(
         )
     interval_90 = intervals[0.9]
     calibration_ood = np.mean(calibration_scale, axis=1)
+    guard = null_guarded_prediction(
+        calibration_table.delta,
+        calibration_prediction.mean,
+        calibration_ood,
+        prediction.mean,
+        interval_90.ood_score,
+    )
+    guarded_metrics = evaluate_predictions(test_table, guard.prediction)
+    guarded_metrics.insert(0, "model", "null_guarded_residual")
+    metric_tables.append(guarded_metrics)
+    metrics = pd.concat(metric_tables, ignore_index=True)
     threshold = fit_abstention_threshold(calibration_ood, 0.8)
     selective = selective_risk(
         model_metrics["rmse"].to_numpy(), interval_90.ood_score, threshold
@@ -412,6 +438,8 @@ def real_smoke(
             "command": "real-smoke",
             **asdict(settings),
             "effective_seed": effective_seed,
+            "null_guard_threshold": guard.threshold,
+            "null_guard_residual_selected_fraction": guard.residual_selected_fraction,
             "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
             "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
         },
@@ -559,7 +587,6 @@ def real_study_smoke(
     model_metrics = evaluate_predictions(test_table, prediction.mean)
     model_metrics.insert(0, "model", "context_residual")
     metric_tables.append(model_metrics)
-    metrics = pd.concat(metric_tables, ignore_index=True)
 
     calibration_rows: list[dict[str, float]] = []
     intervals: dict[float, IntervalResult] = {}
@@ -577,6 +604,17 @@ def real_study_smoke(
         )
     interval_90 = intervals[0.9]
     calibration_ood = np.mean(calibration_scale, axis=1)
+    guard = null_guarded_prediction(
+        calibration_table.delta,
+        calibration_prediction.mean,
+        calibration_ood,
+        prediction.mean,
+        interval_90.ood_score,
+    )
+    guarded_metrics = evaluate_predictions(test_table, guard.prediction)
+    guarded_metrics.insert(0, "model", "null_guarded_residual")
+    metric_tables.append(guarded_metrics)
+    metrics = pd.concat(metric_tables, ignore_index=True)
     threshold = fit_abstention_threshold(calibration_ood, 0.8)
     selective = selective_risk(
         model_metrics["rmse"].to_numpy(), interval_90.ood_score, threshold
@@ -609,6 +647,8 @@ def real_study_smoke(
             "configs": [str(config) for config in configs],
             "held_out_study": held_out_study,
             "context_mode": requested_context_mode.value,
+            "null_guard_threshold": guard.threshold,
+            "null_guard_residual_selected_fraction": guard.residual_selected_fraction,
             "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
             "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
             "source_datasets": [manifest.name for manifest in manifests],

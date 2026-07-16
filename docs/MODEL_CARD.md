@@ -35,6 +35,7 @@ The first-phase target is a gene-level, control-subtracted pseudobulk delta for 
 - Epistemic and residual uncertainty components.
 - Split-conformal prediction intervals for configured nominal coverage.
 - OOD score, risk-coverage table, selective-risk table, and validation-selected abstention threshold.
+- Optional `null_guarded_residual` prediction that falls back to no-change when calibration does not support residual use at the test OOD score.
 
 ## Current Validation Status
 
@@ -58,6 +59,7 @@ The current public-data smoke results are negative for the main residual model v
 - No true leave-study, leave-donor, leave-cell-type, drug, or combination benchmark has been completed.
 - The current context encoder is a compact control pseudobulk representation, not a full cellular distribution model.
 - Calibration has been smoke-tested, but broader domain-aware conformal validation remains pending.
+- The null guard has been exercised on synthetic fixtures only; committed public-data aggregates must be regenerated before interpreting its real-data behavior.
 
 ## Ethical and Scientific Use Constraints
 

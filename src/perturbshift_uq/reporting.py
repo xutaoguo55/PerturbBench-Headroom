@@ -101,6 +101,19 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     }
     for section, table in combined.items():
         table.to_csv(output_directory / output_names[section], index=False)
+    macro_columns = {"dataset_id", "study", "context", "perturbation", "model", "rmse"}
+    if macro_columns.issubset(combined["benchmark"].columns):
+        macro = (
+            combined["benchmark"]
+            .groupby(
+                ["dataset_id", "study", "context", "perturbation", "model"],
+                sort=True,
+            )["rmse"]
+            .agg(["mean", "std", "count"])
+            .reset_index()
+            .rename(columns={"mean": "rmse_mean", "std": "rmse_std", "count": "n_units"})
+        )
+        macro.to_csv(output_directory / "benchmark_macro_summary.csv", index=False)
     (output_directory / "run_manifests.json").write_text(
         json.dumps(manifests, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

@@ -27,6 +27,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Standardized synthetic smoke calibration output to 80%, 90%, and 95% intervals. | Real-data smoke commands already emitted all three nominal levels; synthetic smoke now follows the same machine-readable contract for M6/M9 reproducibility. |
 | 2026-07-16 | Ran the reverse two-dataset leave-study smoke with `DatlingerBock2017` held out. | This closes the obvious single-direction loophole in the bounded two-study smoke. The result is still negative: no-change remains the strongest baseline, context residual is worse, and validation-selected abstention retains all test units. |
 | 2026-07-16 | Made residual rank and ensemble size explicit configuration fields and included them in synthetic run IDs. | Capacity and epistemic-ensemble ablations must be independently identifiable in manifests and aggregate reports; defaults remain rank 2 and ensemble size 3. |
+| 2026-07-16 | Added a validation-only null guard and explicit unit metadata in metric tables. | The guard falls back to no-change unless calibration shows residual improvement at a supported OOD score; study/context/perturbation/replicate fields make macro aggregation auditable. Real-data guard behavior remains unrun until reports are regenerated. |
 
 ## Milestones and Progress
 
@@ -36,9 +37,9 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M1 Data contract, fixture, registry | Complete | Synthetic fixture, canonical contract, directory registry validation, local and resumable HTTPS cache/checksum verification, and unmapped-gene reporting implemented. Latest validation on 2026-07-16: 32 total pytest tests passed; no network or real data used. |
 | M2 OOD splits and leakage audit | Complete | Seven required OOD protocols, both context modes, frozen partitions, and hard-fail leakage audits are implemented. Validation on 2026-07-16: 13 pytest tests passed; ruff passed. |
 | M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
-| M4 Evaluation and reporting | Complete | Unit-level delta metrics, macro summaries, and manifest-backed CSV/JSON artifacts are implemented. Validation on 2026-07-16: 22 pytest tests passed; ruff passed. |
+| M4 Evaluation and reporting | Complete | Unit-level delta metrics with explicit study/context/perturbation/replicate fields, macro summaries, hierarchical benchmark aggregation, and manifest-backed CSV/JSON artifacts are implemented. Latest validation on 2026-07-16: 49 pytest tests passed; ruff and mypy passed. |
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, and optional audited GRN soft-prior smoothing pass CPU tests. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
-| M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
+| M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, validation-only abstention threshold, and an optional validation-only null guard are implemented. Latest validation on 2026-07-16: 49 pytest tests passed; ruff and mypy passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
 | M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, and one synthetic GRN-prior engineering smoke are complete. A two-point synthetic rank/ensemble capacity smoke is now executable and recorded; real GRN/capacity ablations and broader hierarchical summaries remain pending. |
 | M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. GPU/backend and true external benchmark documentation remain pending. |
@@ -88,8 +89,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M4
 
-- Completed: unit-level RMSE, Pearson, Spearman, R2, direction accuracy, and top-k DEG overlap metrics; macro summaries; CSV plus JSON run-manifest writer.
-- Actual verification: `python3 -m pytest -q` returned `22 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Completed: unit-level RMSE, Pearson, Spearman, R2, direction accuracy, and top-k DEG overlap metrics; explicit study/context/perturbation/replicate fields; hierarchical macro summaries; CSV plus JSON run-manifest writer.
+- Actual verification: `python3 -m pytest -q` returned `49 passed`; `python3 -m ruff check src tests` and `python3 -m mypy src` passed.
 - Finding: constant-prediction baselines have undefined correlations, which are represented as missing rather than coerced to a favorable value.
 - Next: M5 context-conditioned residual model.
 - Blocker: none.
@@ -104,7 +105,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M6
 
-- Completed: split-conformal calibration, 80%/90%/95% interval outputs for synthetic and real smoke commands, coverage error, width, OOD score, and validation-only abstention threshold utilities.
+- Completed: split-conformal calibration, 80%/90%/95% interval outputs for synthetic and real smoke commands, coverage error, width, OOD score, validation-only abstention threshold utilities, and a no-change null guard whose threshold is derived only from calibration units.
 - Actual verification: `python3 -m pytest tests/test_cli.py tests/test_uncertainty.py -q` returned `4 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files. `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke` completed and wrote three calibration rows for nominal coverage 0.8, 0.9, and 0.95.
 - Next: connect the frozen pipeline to the CLI and CPU smoke benchmark.
 - Blocker: none.
@@ -127,7 +128,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M8 (capacity configuration smoke)
 
-- Completed: exposed `model_rank` and `ensemble_size` in synthetic and AnnData smoke configurations, validated positive values, required consistent values across multi-study configs, and included them in synthetic run IDs. Synthetic runs now emit the standard `selective_risk.csv` artifact required by report aggregation.
+- Completed: exposed `model_rank` and `ensemble_size` in synthetic and AnnData smoke configurations, validated positive values, required consistent values across multi-study configs, and included them in synthetic run IDs. Synthetic runs now emit the standard `selective_risk.csv` artifact required by report aggregation. The report also preserves a `null_guarded_residual` model row.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank1.json --output-dir reports/synthetic_capacity_rank1` completed with context-residual RMSE 0.138178; `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank4.json --output-dir reports/synthetic_capacity_rank4` completed with RMSE 0.198905; `python3 -m perturbshift_uq.cli report reports/synthetic_capacity_rank1 reports/synthetic_capacity_rank4 --output-dir reports/synthetic_capacity_summary` completed. Both runs retained all test units under the validation-selected threshold.
 - Boundary: these are synthetic engineering capacity checks, not real-data ablations or evidence that either capacity is scientifically preferable. No GPU implementation is implied.
 
