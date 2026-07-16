@@ -24,6 +24,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Preserved the leave-study-out negative result and abstention failure. | Across seeds 0, 1, and 2, context residual RMSE was worse than no-change and split-conformal 90% coverage was far below nominal; validation-selected abstention retained zero test units. No threshold was selected on the test set. |
 | 2026-07-16 | Added and ran `context-unavailable` leave-study smoke. | Offline test delta construction still uses held-out controls as labels, but the model/context encoder receives only training-study controls. This explicit separation prevents silently treating evaluation labels as test-time cellular context. |
 | 2026-07-16 | Added optional GRN soft-prior support behind explicit configuration. | GRN edge lists must declare source provenance, are aligned to the frozen model gene set, report mapped and unmapped edges, and are used only as optional output smoothing. A synthetic fixture smoke has run; no real GRN prior or biological GRN ablation has been evaluated. |
+| 2026-07-16 | Standardized synthetic smoke calibration output to 80%, 90%, and 95% intervals. | Real-data smoke commands already emitted all three nominal levels; synthetic smoke now follows the same machine-readable contract for M6/M9 reproducibility. |
 
 ## Milestones and Progress
 
@@ -35,7 +36,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
 | M4 Evaluation and reporting | Complete | Unit-level delta metrics, macro summaries, and manifest-backed CSV/JSON artifacts are implemented. Validation on 2026-07-16: 22 pytest tests passed; ruff passed. |
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, and optional audited GRN soft-prior smoothing pass CPU tests. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
-| M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
+| M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
 | M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, and one synthetic GRN-prior engineering smoke are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
 | M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. GPU/backend and true external benchmark documentation remain pending. |
@@ -101,8 +102,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M6
 
-- Completed: split-conformal calibration, nominal 80/90/95-capable interval class, coverage error, width, OOD score, and validation-only abstention threshold utilities.
-- Actual verification: `python3 -m pytest -q` returned `24 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Completed: split-conformal calibration, 80%/90%/95% interval outputs for synthetic and real smoke commands, coverage error, width, OOD score, and validation-only abstention threshold utilities.
+- Actual verification: `python3 -m pytest tests/test_cli.py tests/test_uncertainty.py -q` returned `4 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files. `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke` completed and wrote three calibration rows for nominal coverage 0.8, 0.9, and 0.95.
 - Next: connect the frozen pipeline to the CLI and CPU smoke benchmark.
 - Blocker: none.
 

@@ -226,21 +226,32 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
     )
     calibration = model.predict(calibration_table.metadata)
     calibration_scale = np.sqrt(calibration.epistemic_std**2 + calibration.residual_std**2)
-    conformal = SplitConformal(settings.nominal_coverage).fit(
-        calibration_table.delta, calibration.mean, calibration_scale
-    )
     prediction = model.predict(test_table.metadata)
     test_scale = np.sqrt(prediction.epistemic_std**2 + prediction.residual_std**2)
-    interval = conformal.predict_interval(prediction.mean, test_scale)
+    calibration_rows: list[dict[str, float]] = []
+    intervals: dict[float, IntervalResult] = {}
+    for coverage in (0.8, 0.9, 0.95):
+        calibrator = SplitConformal(coverage).fit(
+            calibration_table.delta, calibration.mean, calibration_scale
+        )
+        interval = calibrator.predict_interval(prediction.mean, test_scale)
+        intervals[coverage] = interval
+        calibration_rows.append(
+            {
+                "nominal_coverage": coverage,
+                **interval_metrics(test_table.delta, interval),
+            }
+        )
+    interval_90 = intervals[0.9]
     metrics = evaluate_predictions(test_table, prediction.mean)
     baseline_metrics = evaluate_predictions(test_table, model.baseline.predict(test_table.metadata))
     summary = macro_summary(metrics).to_dict()
-    summary.update(interval_metrics(test_table.delta, interval))
+    summary.update(interval_metrics(test_table.delta, interval_90))
     threshold = fit_abstention_threshold(
-        conformal.predict_interval(calibration.mean, calibration_scale).ood_score, 0.8
+        np.mean(calibration_scale, axis=1), 0.8
     )
-    summary.update(selective_risk(metrics["rmse"].to_numpy(), interval.ood_score, threshold))
-    metrics["ood_score"] = interval.ood_score
+    summary.update(selective_risk(metrics["rmse"].to_numpy(), interval_90.ood_score, threshold))
+    metrics["ood_score"] = interval_90.ood_score
     manifest = RunManifest(
         run_id="synthetic-cpu-smoke",
         dataset_id=dataset.dataset_id,
@@ -272,9 +283,8 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
     )
     pd.DataFrame([comparison.__dict__]).to_csv(output_dir / "ablation_results.csv", index=False)
     failure_cases(metrics).to_csv(output_dir / "failure_cases.csv", index=False)
-    calibration_table_out = pd.DataFrame([interval_metrics(test_table.delta, interval)])
-    calibration_table_out.to_csv(output_dir / "calibration_results.csv", index=False)
-    risk_coverage_curve(metrics["rmse"].to_numpy(), interval.ood_score).to_csv(
+    pd.DataFrame(calibration_rows).to_csv(output_dir / "calibration_results.csv", index=False)
+    risk_coverage_curve(metrics["rmse"].to_numpy(), interval_90.ood_score).to_csv(
         output_dir / "risk_coverage.csv", index=False
     )
     typer.echo(
