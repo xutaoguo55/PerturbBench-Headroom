@@ -33,6 +33,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Rechartered the method direction around null dominance and prediction headroom. | The current two-study matrix is largely no-change dominated and has no units meeting the fixed 5% response-headroom stratum, so the credible next contribution is headroom-aware selective prediction rather than claiming the residual model is already superior. |
 | 2026-07-16 | Added an optional PyTorch context-residual backend with a heteroscedastic head and explicit `cpu`/`cuda`/`auto` device selection. | The default sklearn CPU path remains unchanged; the backend provides a bounded GPU-capable implementation without introducing a large foundation model. CUDA availability is environment-dependent and is not claimed as locally verified. |
 | 2026-07-16 | Added headroom strata to aggregate reports. | Null-dominated, near-null, and response-headroom units are now separated as an audit diagnostic; oracle labels are never used for model or threshold selection. |
+| 2026-07-16 | Connected backend selection to all smoke commands and executed `configs/synthetic_torch_cpu_smoke.json`. | The same configuration-driven pipeline now produces a Torch CPU manifest and uncertainty artifacts; the run is an engineering backend check, not a scientific comparison. |
 
 ## Milestones and Progress
 
@@ -47,7 +48,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, validation-only abstention threshold, and an optional validation-only null guard are implemented. Latest validation on 2026-07-16: 51 pytest tests passed; ruff and mypy passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
 | M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, the revision-recorded null-guard leave-study matrix, and one synthetic GRN-prior engineering smoke are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
-| M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, optional GPU backend, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. True external benchmark documentation remains pending. |
+| M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration-driven sklearn/Torch smoke CLI, type check, machine-readable public smoke reports, optional GPU backend, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. True external benchmark documentation remains pending. |
 
 ## Non-negotiable Protocol
 
@@ -118,7 +119,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 ### M9 (partial)
 
 - Completed: README development commands, benchmark protocol, dataset registry notes, limitations, reproducibility checklist, model card, technical report, and synthetic CPU smoke CLI.
-- Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. The output is explicitly classified as synthetic engineering validation.
+- Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. `configs/synthetic_torch_cpu_smoke.json` also completed with `backend=torch`, `device=cpu`, and two training epochs; the output is explicitly classified as synthetic engineering validation.
 - Remaining: Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8. The optional PyTorch backend is not a substitute for a CUDA run.
 - Next: add the missing model card and design a true external-generalization dataset matrix beyond same-catalog single-study smoke files.
 - Blocker: Docker/Apptainer/Singularity are unavailable locally; no true leave-study or leave-donor external benchmark matrix has been registered yet.

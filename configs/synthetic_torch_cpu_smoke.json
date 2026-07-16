@@ -1,0 +1,13 @@
+{
+  "dataset_seed": 7,
+  "split_seed": 0,
+  "held_out_study": "S2",
+  "context_mode": "context-available",
+  "backend": "torch",
+  "torch_epochs": 2,
+  "torch_learning_rate": 0.01,
+  "torch_batch_size": 4,
+  "device": "cpu",
+  "model_rank": 2,
+  "ensemble_size": 2
+}

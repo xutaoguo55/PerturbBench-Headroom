@@ -8,7 +8,7 @@ import time
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 import pandas as pd
@@ -18,6 +18,7 @@ from perturbshift_uq.adapters import AnnDataAdapter, AnnDataFieldMap
 from perturbshift_uq.baselines import baseline_catalog
 from perturbshift_uq.config import (
     AnnDataSmokeConfig,
+    SyntheticSmokeConfig,
     load_anndata_smoke_config,
     load_synthetic_smoke_config,
 )
@@ -39,7 +40,7 @@ from perturbshift_uq.fixtures import make_synthetic_dataset
 from perturbshift_uq.grn import GeneNetworkPrior, load_gene_network_prior
 from perturbshift_uq.leakage import audit_split
 from perturbshift_uq.models import ContextResidualModel
-from perturbshift_uq.pseudobulk import build_delta_table
+from perturbshift_uq.pseudobulk import DeltaTable, build_delta_table
 from perturbshift_uq.reporting import (
     RunManifest,
     aggregate_benchmark_runs,
@@ -48,6 +49,7 @@ from perturbshift_uq.reporting import (
 )
 from perturbshift_uq.splits import ContextMode, Protocol, build_split
 from perturbshift_uq.statistics import failure_cases, paired_bootstrap, risk_coverage_curve
+from perturbshift_uq.torch_models import TorchContextResidualModel
 from perturbshift_uq.uncertainty import (
     IntervalResult,
     SplitConformal,
@@ -108,6 +110,38 @@ def _optional_grn_prior(
             raise typer.BadParameter("grn_strength requires grn_prior_path")
         return None
     return load_gene_network_prior(Path(prior_path), genes, prior_source)
+
+
+def _fit_context_model(
+    settings: SyntheticSmokeConfig | AnnDataSmokeConfig,
+    table: DeltaTable,
+    dataset: PerturbationDataset,
+    training_control_indices: np.ndarray,
+    seed: int,
+    grn_prior: GeneNetworkPrior | None,
+    context_control_indices: np.ndarray | None = None,
+) -> ContextResidualModel | TorchContextResidualModel:
+    """Construct either optional backend while preserving the shared fit contract."""
+    common: dict[str, Any] = {
+        "rank": settings.model_rank,
+        "ensemble_size": settings.ensemble_size,
+        "grn_prior": grn_prior,
+        "grn_strength": settings.grn_strength,
+    }
+    if settings.backend == "sklearn":
+        model: ContextResidualModel | TorchContextResidualModel = ContextResidualModel(**common)
+    else:
+        model = TorchContextResidualModel(
+            **common,
+            epochs=settings.torch_epochs,
+            learning_rate=settings.torch_learning_rate,
+            batch_size=settings.torch_batch_size,
+            device=settings.device,
+        )
+    return model.fit(
+        table, dataset, training_control_indices, seed=seed,
+        context_control_indices=context_control_indices,
+    )
 
 
 def _load_anndata_dataset(
@@ -222,13 +256,8 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         settings.grn_strength,
         train_table.genes,
     )
-    model = ContextResidualModel(
-        rank=settings.model_rank,
-        ensemble_size=settings.ensemble_size,
-        grn_prior=grn_prior,
-        grn_strength=settings.grn_strength,
-    ).fit(
-        train_table, dataset, training_controls, seed=settings.split_seed
+    model = _fit_context_model(
+        settings, train_table, dataset, training_controls, settings.split_seed, grn_prior
     )
     calibration = model.predict(calibration_table.metadata)
     calibration_scale = np.sqrt(calibration.epistemic_std**2 + calibration.residual_std**2)
@@ -302,7 +331,7 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         started_at_utc=started,
         duration_seconds=time.perf_counter() - start_time,
         peak_memory_mb=_peak_memory_mb(),
-        gpu_info="not used; CPU smoke command",
+        gpu_info=f"backend={settings.backend}; device={getattr(model, 'device_name', 'cpu')}",
     )
     write_run_artifacts(output_dir, manifest, metrics)
     comparison = paired_bootstrap(
@@ -370,14 +399,7 @@ def real_smoke(
         settings.grn_strength,
         train_table.genes,
     )
-    model = ContextResidualModel(
-        rank=settings.model_rank,
-        ensemble_size=settings.ensemble_size,
-        grn_prior=grn_prior,
-        grn_strength=settings.grn_strength,
-    ).fit(
-        train_table, dataset, controls, seed=effective_seed
-    )
+    model = _fit_context_model(settings, train_table, dataset, controls, effective_seed, grn_prior)
     calibration_prediction = model.predict(calibration_table.metadata)
     calibration_scale = np.sqrt(
         calibration_prediction.epistemic_std**2 + calibration_prediction.residual_std**2
@@ -461,7 +483,7 @@ def real_smoke(
         started_at_utc=started,
         duration_seconds=time.perf_counter() - start_time,
         peak_memory_mb=_peak_memory_mb(),
-        gpu_info="not used; CPU real-smoke command",
+        gpu_info=f"backend={settings.backend}; device={getattr(model, 'device_name', 'cpu')}",
         exclusions=tuple(settings.excluded_perturbations),
     )
     _write_prediction_artifacts(
@@ -563,6 +585,13 @@ def real_study_smoke(
     grn_strength = settings[0].grn_strength
     model_rank = settings[0].model_rank
     ensemble_size = settings[0].ensemble_size
+    backend = settings[0].backend
+    torch_settings = (
+        settings[0].torch_epochs,
+        settings[0].torch_learning_rate,
+        settings[0].torch_batch_size,
+        settings[0].device,
+    )
     for setting in settings[1:]:
         if (
             setting.grn_prior_path != grn_path
@@ -570,6 +599,13 @@ def real_study_smoke(
             or setting.grn_strength != grn_strength
             or setting.model_rank != model_rank
             or setting.ensemble_size != ensemble_size
+            or setting.backend != backend
+            or (
+                setting.torch_epochs,
+                setting.torch_learning_rate,
+                setting.torch_batch_size,
+                setting.device,
+            ) != torch_settings
         ):
             raise typer.BadParameter(
                 "real-study-smoke requires identical GRN and model settings"
@@ -580,16 +616,13 @@ def real_study_smoke(
         grn_strength,
         train_table.genes,
     )
-    model = ContextResidualModel(
-        rank=model_rank,
-        ensemble_size=ensemble_size,
-        grn_prior=grn_prior,
-        grn_strength=grn_strength,
-    ).fit(
+    model = _fit_context_model(
+        settings[0],
         train_table,
         dataset,
         training_controls,
-        seed=seed,
+        seed,
+        grn_prior,
         context_control_indices=context_controls,
     )
     calibration_prediction = model.predict(calibration_table.metadata)
@@ -681,7 +714,7 @@ def real_study_smoke(
         started_at_utc=started,
         duration_seconds=time.perf_counter() - start_time,
         peak_memory_mb=_peak_memory_mb(),
-        gpu_info="not used; CPU real-study-smoke command",
+        gpu_info=f"backend={backend}; device={getattr(model, 'device_name', 'cpu')}",
     )
     _write_prediction_artifacts(
         output_dir,

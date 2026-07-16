@@ -17,6 +17,11 @@ class SyntheticSmokeConfig:
     nominal_coverage: float = 0.9
     model_rank: int = 2
     ensemble_size: int = 3
+    backend: str = "sklearn"
+    torch_epochs: int = 100
+    torch_learning_rate: float = 1e-2
+    torch_batch_size: int = 32
+    device: str = "auto"
     grn_prior_path: Optional[str] = None
     grn_prior_source: str = ""
     grn_strength: float = 0.0
@@ -28,6 +33,12 @@ class SyntheticSmokeConfig:
             raise ValueError("nominal_coverage must be between zero and one")
         if self.model_rank <= 0 or self.ensemble_size <= 0:
             raise ValueError("model_rank and ensemble_size must be positive")
+        if self.backend not in {"sklearn", "torch"}:
+            raise ValueError("backend must be sklearn or torch")
+        if self.torch_epochs <= 0 or self.torch_learning_rate <= 0 or self.torch_batch_size <= 0:
+            raise ValueError("torch training settings must be positive")
+        if self.device not in {"auto", "cpu", "cuda"}:
+            raise ValueError("device must be auto, cpu, or cuda")
         if not 0 <= self.grn_strength <= 1:
             raise ValueError("grn_strength must be between zero and one")
         if self.grn_prior_path is None and self.grn_strength:
@@ -65,6 +76,11 @@ class AnnDataSmokeConfig:
     nominal_coverage: float = 0.9
     model_rank: int = 2
     ensemble_size: int = 3
+    backend: str = "sklearn"
+    torch_epochs: int = 100
+    torch_learning_rate: float = 1e-2
+    torch_batch_size: int = 32
+    device: str = "auto"
     grn_prior_path: Optional[str] = None
     grn_prior_source: str = ""
     grn_strength: float = 0.0
@@ -96,6 +112,12 @@ class AnnDataSmokeConfig:
             raise ValueError("nominal_coverage must be between zero and one")
         if self.model_rank <= 0 or self.ensemble_size <= 0:
             raise ValueError("model_rank and ensemble_size must be positive")
+        if self.backend not in {"sklearn", "torch"}:
+            raise ValueError("backend must be sklearn or torch")
+        if self.torch_epochs <= 0 or self.torch_learning_rate <= 0 or self.torch_batch_size <= 0:
+            raise ValueError("torch training settings must be positive")
+        if self.device not in {"auto", "cpu", "cuda"}:
+            raise ValueError("device must be auto, cpu, or cuda")
         if not 0 <= self.grn_strength <= 1:
             raise ValueError("grn_strength must be between zero and one")
         if self.grn_prior_path is None and self.grn_strength:

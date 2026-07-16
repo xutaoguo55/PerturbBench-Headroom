@@ -12,6 +12,8 @@ The first-phase target is a gene-level, control-subtracted pseudobulk delta for 
 
 An optional `TorchContextResidualModel` provides the same input/output contract with a compact trainable heteroscedastic network and `cpu`/`cuda`/`auto` device selection. It is exposed through the `gpu` extra (`pip install -e '.[gpu]'`); CUDA execution is not verified on the current host.
 
+The configuration-driven CLI accepts `backend: "sklearn"` (default) or `backend: "torch"`; `configs/synthetic_torch_cpu_smoke.json` is an executed two-epoch CPU backend check.
+
 ## Intended Use
 
 - Engineering smoke tests for registered single-cell perturbation AnnData files.
