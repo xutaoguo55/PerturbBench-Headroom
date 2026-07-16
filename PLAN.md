@@ -11,6 +11,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Created a new repository at `/Users/guoxutao/PerturbShift-UQ`. | The requested repository, README, PLAN.md, source, configuration, and tests were absent from the current workspace. This is a conservative adjustment to the original plan, not a reuse of unrelated projects. |
 | 2026-07-16 | Python 3.9 compatibility is required for the initial implementation. | This is the available interpreter. Dependencies and syntax must remain compatible until an environment upgrade is explicitly approved. |
 | 2026-07-16 | Initial real-data work is limited to a small registered smoke configuration. | The host has approximately 20 GiB free disk and no dataset has yet been approved or registered. |
+| 2026-07-16 | Identified scPerturb/sc-pert as candidate catalogues, but did not register or download a dataset. | The catalogues describe harmonized AnnData and perturbation annotations, but file-specific checksum, expected size, and source-data reuse licence still require verification. |
 
 ## Milestones and Progress
 
