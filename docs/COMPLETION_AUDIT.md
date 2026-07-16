@@ -13,6 +13,7 @@ This is a current-state audit of the PerturbShift-UQ goal. A requirement is mark
 | Unified reports and manifests | `src/perturbshift_uq/reporting.py`, `reports/all_registered_single_study_summary/`, `reports/technical_report.md` | Complete |
 | Real public-data smoke and independent study checks | Four registered files, leave-study/cell-type/drug artifacts | Complete, exploratory only |
 | Predictive perturbation-family OOD smoke | `reports/real_ood_family_chr11_summary/`, `reports/real_ood_family_chr11_unavail_summary/`, `PLAN.md` M8 record | Complete for one supported family, negative exploratory result |
+| Predictive joint new-context/new-perturbation smoke | `reports/real_ood_joint_thp1_etv7_summary/`, `reports/real_ood_joint_thp1_etv7_unavail_summary/`, `PLAN.md` M8 record | Complete for one supported pair, two units per seed, negative exploratory result |
 | Three-seed real GRN and capacity ablations | `reports/real_papalexi_trrust_clean_summary/`, `reports/real_papalexi_capacity_summary/` | Complete, exploratory only |
 | Package, wheel, CLI, tests, lint, type checks | `pyproject.toml`, `requirements.lock`, wheel verification, `reports/release_audit.json` | Complete |
 | Container build/runtime | `Dockerfile` input audit; no local container engine | Pending external runtime |

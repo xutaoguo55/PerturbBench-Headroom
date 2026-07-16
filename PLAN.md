@@ -336,6 +336,14 @@ M7 has four bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, P
 - Negative finding: in context-available mode, mean unit RMSE was `0.906843` for context residual versus `0.595406` for no-change; in context-unavailable mode it was `0.600620` versus `0.595406`. Global/context/perturbation means were `0.595382`, additive `0.595760`, ridge `0.596982`, and low-rank `0.597098` (available-mode aggregate; the non-context baselines were identical in the unavailable-mode run). The residual model therefore did not exceed the strongest simple baseline.
 - Calibration/abstention finding: the available-mode 90% coverage was `0.5301`, `0.5260`, and `0.6209` for seeds 0--2 (coverage errors `0.3699`, `0.3740`, `0.2791`); validation-only abstention and selective-risk outputs are retained in the aggregate artifacts. This is not evidence of calibrated population coverage or effective rejection under this OOD family.
 - Boundary: this is an exploratory family-held-out engineering result. `leave-combination-out` remains prediction-unsupported in the four-dataset capability audit, and no donor-resolved, laboratory-held-out, platform-held-out, or cross-species predictive result is claimed.
+
+### M8 (joint new-context/new-perturbation predictive smoke)
+
+- Completed: ran the audit-supported joint split holding out `THP-1|acute-monocytic-leukemia|CRISPR::ETV7` across the four registered files, in both context policies and seeds 0--2, using 64 aligned genes.
+- Actual verification: each run evaluated two perturbation-context units and produced complete report artifacts. Aggregates are `reports/real_ood_joint_thp1_etv7_summary/` and `reports/real_ood_joint_thp1_etv7_unavail_summary/`.
+- Negative finding: context-available mean RMSE was `0.087575` for context residual versus `0.072525` for no-change; context-unavailable residual RMSE was `0.095856` versus the same no-change value. Low-rank was `0.082415`, additive `0.085827`, and ridge `0.087813` (available-mode aggregate). The null guard matched no-change.
+- Calibration boundary: all three 90% intervals covered both units (`coverage=1.0`, coverage error `0.1`), but this is only a two-unit-per-seed descriptive result; it cannot establish population calibration. Validation-only abstention and risk-coverage outputs are retained without test-set threshold selection.
+- Boundary: this is exploratory evidence for the joint protocol, not a positive generalization claim. The tiny held-out unit count and shared catalogue provenance limit inference; broader combinations, donor, laboratory, platform, and cross-species validation remain open.
 - Output: `reports/all_registered_single_study_summary/` and the corresponding section in `reports/technical_report.md`.
 - Boundary: this remains exploratory, with strong heterogeneity and one-unit inference limitations; it is not a confirmatory pooled claim.
 
