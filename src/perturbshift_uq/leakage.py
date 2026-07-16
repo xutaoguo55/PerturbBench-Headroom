@@ -45,6 +45,7 @@ def audit_split(dataset: PerturbationDataset, split: FrozenSplit) -> LeakageAudi
 
     held_columns = {
         Protocol.LEAVE_STUDY_OUT: "study",
+        Protocol.LEAVE_LABORATORY_OUT: "laboratory",
         Protocol.LEAVE_DONOR_OUT: "donor",
         Protocol.LEAVE_CELL_TYPE_OUT: "cell_type",
         Protocol.LEAVE_PERTURBATION_OUT: "perturbation",

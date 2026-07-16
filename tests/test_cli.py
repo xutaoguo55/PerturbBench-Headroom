@@ -10,6 +10,7 @@ from typer.testing import CliRunner
 from perturbshift_uq.cli import _validate_delta_control_support, app
 from perturbshift_uq.data import register_manifest
 from perturbshift_uq.fixtures import make_synthetic_dataset
+from perturbshift_uq.splits import ContextMode, Protocol
 
 
 def test_synthetic_cpu_smoke_cli_writes_artifacts(tmp_path: Path) -> None:
@@ -54,15 +55,15 @@ def test_split_audit_cli_writes_protocol_matrix(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["split-audit", "--output-dir", str(tmp_path)])
     assert result.exit_code == 0, result.stdout
     audit = pd.read_csv(tmp_path / "split_audit.csv")
-    assert len(audit) == 14
+    assert len(audit) == len(Protocol) * len(ContextMode)
     assert set(audit["context_mode"]) == {"context-available", "context-unavailable"}
     assert (tmp_path / "split_audit.json").exists()
     rows = json.loads((tmp_path / "split_audit.json").read_text())
-    assert len(rows) == 14
+    assert len(rows) == len(Protocol) * len(ContextMode)
     assert all(row["audit_checks"] for row in rows)
     manifest = json.loads((tmp_path / "split_audit_manifest.json").read_text())
-    assert manifest["n_rows"] == 14
-    assert manifest["n_protocols"] == 7
+    assert manifest["n_rows"] == len(Protocol) * len(ContextMode)
+    assert manifest["n_protocols"] == len(Protocol)
 
 
 def test_real_ood_preflight_rejects_training_context_without_permitted_control() -> None:

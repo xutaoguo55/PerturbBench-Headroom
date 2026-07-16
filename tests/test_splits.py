@@ -12,6 +12,7 @@ from perturbshift_uq.splits import ContextMode, Protocol, build_split
     ("protocol", "held"),
     [
         (Protocol.LEAVE_STUDY_OUT, ("S2",)),
+        (Protocol.LEAVE_LABORATORY_OUT, ("L2",)),
         (Protocol.LEAVE_DONOR_OUT, ("D3",)),
         (Protocol.LEAVE_CELL_TYPE_OUT, ("B",)),
         (Protocol.LEAVE_PERTURBATION_OUT, ("P2",)),

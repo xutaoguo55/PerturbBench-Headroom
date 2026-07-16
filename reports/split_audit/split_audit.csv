@@ -1,6 +1,8 @@
 protocol,context_mode,split_id,train_cells,calibration_cells,test_perturbed_cells,test_control_cells_exposed
 leave-study-out,context-available,leave-study-out__S2__seed0,52,12,24,8
 leave-study-out,context-unavailable,leave-study-out__S2__seed0,52,12,24,0
+leave-laboratory-out,context-available,leave-laboratory-out__L2__seed0,52,12,24,8
+leave-laboratory-out,context-unavailable,leave-laboratory-out__L2__seed0,52,12,24,0
 leave-donor-out,context-available,leave-donor-out__D3__seed0,52,12,24,8
 leave-donor-out,context-unavailable,leave-donor-out__D3__seed0,52,12,24,0
 leave-cell-type-out,context-available,leave-cell-type-out__B__seed0,52,12,24,8

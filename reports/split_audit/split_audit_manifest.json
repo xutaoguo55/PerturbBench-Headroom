@@ -4,12 +4,13 @@
     "context-unavailable"
   ],
   "fixture_seed": 7,
-  "git_revision": "89d7ccfced0b4bed3c12c361b2a3f1f3a9dfcdd7",
+  "git_revision": "3cbc5b945609e12b6c00f0d1328319b81e5684a5-dirty",
   "n_context_modes": 2,
-  "n_protocols": 7,
-  "n_rows": 14,
+  "n_protocols": 8,
+  "n_rows": 16,
   "protocols": [
     "leave-study-out",
+    "leave-laboratory-out",
     "leave-donor-out",
     "leave-cell-type-out",
     "leave-perturbation-out",

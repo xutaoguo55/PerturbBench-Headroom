@@ -1,6 +1,6 @@
 # Benchmark Protocol
 
-Confirmatory evaluation uses frozen group-level OOD splits. The supported protocols are leave-study, donor, cell type, perturbation, perturbation family, combination, and joint new-context/new-perturbation.
+Confirmatory evaluation uses frozen group-level OOD splits. The supported protocols are leave-study, laboratory, donor, cell type, perturbation, perturbation family, combination, and joint new-context/new-perturbation. Laboratory-held-out evaluation requires informative laboratory metadata in at least two groups; constant or unreported values are audited as unsupported rather than silently treated as independent laboratories.
 
 All feature fitting, baseline fitting, residual fitting, calibration, and abstention threshold selection use training and calibration partitions only. In `context-available`, held-out controls are exposed only for test-context construction; in `context-unavailable`, no held-out cells are exposed.
 

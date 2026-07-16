@@ -148,6 +148,7 @@ def split_audit(output_dir: Path = Path("reports/split_audit"), seed: int = 0) -
     dataset = make_synthetic_dataset(seed=7)
     cases = {
         Protocol.LEAVE_STUDY_OUT: ("S2",),
+        Protocol.LEAVE_LABORATORY_OUT: ("L2",),
         Protocol.LEAVE_DONOR_OUT: ("D3",),
         Protocol.LEAVE_CELL_TYPE_OUT: ("B",),
         Protocol.LEAVE_PERTURBATION_OUT: ("P2",),
@@ -832,6 +833,7 @@ def real_ood_smoke(
         ) from error
     if requested_protocol in {
         Protocol.LEAVE_STUDY_OUT,
+        Protocol.LEAVE_LABORATORY_OUT,
         Protocol.LEAVE_DONOR_OUT,
         Protocol.LEAVE_CELL_TYPE_OUT,
         Protocol.LEAVE_PERTURBATION_OUT,
@@ -895,11 +897,13 @@ def real_ood_smoke(
     test_contexts = set(dataset.obs.iloc[split.test_perturbed_indices]["context"])
     if requested_protocol in {
         Protocol.LEAVE_STUDY_OUT,
+        Protocol.LEAVE_LABORATORY_OUT,
         Protocol.LEAVE_DONOR_OUT,
         Protocol.LEAVE_CELL_TYPE_OUT,
     }:
         held_column = {
             Protocol.LEAVE_STUDY_OUT: "study",
+            Protocol.LEAVE_LABORATORY_OUT: "laboratory",
             Protocol.LEAVE_DONOR_OUT: "donor",
             Protocol.LEAVE_CELL_TYPE_OUT: "cell_type",
         }[requested_protocol]

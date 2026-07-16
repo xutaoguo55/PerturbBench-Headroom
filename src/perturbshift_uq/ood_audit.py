@@ -36,6 +36,7 @@ def protocol_candidates(
     )
     return {
         Protocol.LEAVE_STUDY_OUT: values("study"),
+        Protocol.LEAVE_LABORATORY_OUT: values("laboratory"),
         Protocol.LEAVE_DONOR_OUT: values("donor"),
         Protocol.LEAVE_CELL_TYPE_OUT: values("cell_type"),
         Protocol.LEAVE_PERTURBATION_OUT: values("perturbation"),
@@ -137,11 +138,13 @@ def _evaluation_controls(
     is_control = dataset.obs["is_control"].astype(bool).to_numpy()
     if split.protocol in {
         Protocol.LEAVE_STUDY_OUT,
+        Protocol.LEAVE_LABORATORY_OUT,
         Protocol.LEAVE_DONOR_OUT,
         Protocol.LEAVE_CELL_TYPE_OUT,
     }:
         column = {
             Protocol.LEAVE_STUDY_OUT: "study",
+            Protocol.LEAVE_LABORATORY_OUT: "laboratory",
             Protocol.LEAVE_DONOR_OUT: "donor",
             Protocol.LEAVE_CELL_TYPE_OUT: "cell_type",
         }[split.protocol]

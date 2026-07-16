@@ -16,6 +16,7 @@ class SplitError(ValueError):
 
 class Protocol(str, Enum):
     LEAVE_STUDY_OUT = "leave-study-out"
+    LEAVE_LABORATORY_OUT = "leave-laboratory-out"
     LEAVE_DONOR_OUT = "leave-donor-out"
     LEAVE_CELL_TYPE_OUT = "leave-cell-type-out"
     LEAVE_PERTURBATION_OUT = "leave-perturbation-out"
@@ -50,6 +51,8 @@ def _held_mask(
     obs = dataset.obs
     if protocol == Protocol.LEAVE_STUDY_OUT:
         return obs["study"].isin(held_out_values).to_numpy()
+    if protocol == Protocol.LEAVE_LABORATORY_OUT:
+        return obs["laboratory"].isin(held_out_values).to_numpy()
     if protocol == Protocol.LEAVE_DONOR_OUT:
         return obs["donor"].isin(held_out_values).to_numpy()
     if protocol == Protocol.LEAVE_CELL_TYPE_OUT:
@@ -87,6 +90,7 @@ def build_split(
 
     if protocol in {
         Protocol.LEAVE_STUDY_OUT,
+        Protocol.LEAVE_LABORATORY_OUT,
         Protocol.LEAVE_DONOR_OUT,
         Protocol.LEAVE_CELL_TYPE_OUT,
     }:
