@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import io
 import urllib.request
@@ -87,3 +88,35 @@ def test_registered_download_is_verified_and_resumable(
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     path = download_registered_file(manifest, tmp_path / "cache")
     assert path.read_bytes() == content
+
+
+def test_registered_gzip_download_verifies_source_and_decompressed_payload(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = b"compressed registered fixture"
+    compressed = gzip.compress(content)
+    original = manifest_for(content)
+    manifest = DatasetManifest(
+        **{
+            **original.__dict__,
+            "raw_filename": "fixture.h5ad",
+            "expected_size_bytes": len(content),
+            "compression": "gzip",
+            "source_sha256": hashlib.sha256(compressed).hexdigest(),
+            "source_size_bytes": len(compressed),
+        }
+    )
+
+    class Response(io.BytesIO):
+        status = 200
+
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            self.close()
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: Response(compressed))
+    path = download_registered_file(manifest, tmp_path / "cache")
+    assert path.read_bytes() == content
+    assert not path.with_suffix(".h5ad.source.partial").exists()

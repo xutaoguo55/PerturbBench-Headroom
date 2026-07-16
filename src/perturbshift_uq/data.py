@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import shutil
@@ -50,6 +51,9 @@ class DatasetManifest:
     replicate_field: str = "replicate"
     notes: str = ""
     expected_size_bytes: int | None = None
+    compression: str = "none"
+    source_sha256: str | None = None
+    source_size_bytes: int | None = None
     train_validation_test_fields: tuple[str, ...] = field(default_factory=tuple)
 
     def validate(self) -> None:
@@ -73,6 +77,14 @@ class DatasetManifest:
             raise RegistryError("dataset exceeds 50 GiB approval boundary")
         if self.expected_size_bytes is not None and self.expected_size_bytes <= 0:
             raise RegistryError("expected_size_bytes must be positive")
+        if self.compression not in {"none", "gzip"}:
+            raise RegistryError("compression must be none or gzip")
+        if self.source_sha256 is not None:
+            source_hex = all(char in "0123456789abcdef" for char in self.source_sha256.lower())
+            if len(self.source_sha256) != 64 or not source_hex:
+                raise RegistryError("source_sha256 must be a 64-character hexadecimal checksum")
+        if self.source_size_bytes is not None and self.source_size_bytes <= 0:
+            raise RegistryError("source_size_bytes must be positive")
         if Path(self.raw_filename).name != self.raw_filename:
             raise RegistryError("raw_filename must be a filename without directories")
         if self.source_url.startswith("http://"):
@@ -172,8 +184,10 @@ def download_registered_file(
         validate_cached_file(destination, manifest)
         return destination
     destination.parent.mkdir(parents=True, exist_ok=True)
+    source_partial = destination.with_suffix(destination.suffix + ".source.partial")
     partial = destination.with_suffix(destination.suffix + ".partial")
-    offset = partial.stat().st_size if partial.exists() else 0
+    download_target = source_partial if manifest.compression == "gzip" else partial
+    offset = download_target.stat().st_size if download_target.exists() else 0
     headers = {"Range": f"bytes={offset}-"} if offset else {}
     request = urllib.request.Request(manifest.source_url, headers=headers)
     try:
@@ -181,22 +195,42 @@ def download_registered_file(
             status = getattr(response, "status", 200)
             append = offset > 0 and status == 206
             mode = "ab" if append else "wb"
-            with partial.open(mode) as handle:
+            with download_target.open(mode) as handle:
                 shutil.copyfileobj(response, handle, length=1024 * 1024)
     except (urllib.error.URLError, TimeoutError, OSError) as error:
-        message = f"download failed; resumable partial retained at {partial}: {error}"
+        message = f"download failed; resumable partial retained at {download_target}: {error}"
         raise RegistryError(message) from error
-    observed_size = partial.stat().st_size
-    if manifest.expected_size_bytes is not None and observed_size != manifest.expected_size_bytes:
+    observed_size = download_target.stat().st_size
+    expected_download_size = (
+        manifest.source_size_bytes
+        if manifest.compression == "gzip"
+        else manifest.expected_size_bytes
+    )
+    if expected_download_size is not None and observed_size != expected_download_size:
         raise RegistryError(
-            "downloaded size does not match expected_size_bytes; partial retained for audit"
+            "downloaded size does not match registered source size; partial retained for audit"
         )
+    if manifest.compression == "gzip":
+        if (
+            manifest.source_sha256 is not None
+            and sha256_file(source_partial) != manifest.source_sha256
+        ):
+            source_partial.unlink(missing_ok=True)
+            raise RegistryError("compressed source checksum mismatch")
+        try:
+            with gzip.open(source_partial, "rb") as source, partial.open("wb") as target:
+                shutil.copyfileobj(source, target, length=1024 * 1024)
+        except (OSError, EOFError) as error:
+            raise RegistryError(
+                f"gzip decompression failed; source retained at {source_partial}"
+            ) from error
     try:
         validate_cached_file(partial, manifest)
     except RegistryError:
         partial.unlink(missing_ok=True)
         raise
     partial.replace(destination)
+    source_partial.unlink(missing_ok=True)
     return destination
 
 

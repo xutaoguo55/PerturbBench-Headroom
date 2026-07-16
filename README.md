@@ -4,7 +4,7 @@ PerturbShift-UQ is an auditable research platform for out-of-distribution single
 
 ## Status
 
-Implementation is in progress. Bounded public-data CPU smoke runs have been executed on four registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. Three-dataset leave-study-out, bounded leave-cell-type-out, and one-unit PC9 drug-combination smokes have also run. These are exploratory engineering evidence only; they are not donor, laboratory, platform, cross-species, broad-combination, or confirmatory external-generalization results.
+Implementation is in progress. Bounded public-data CPU smoke runs have been executed on five registered scPerturb/Zenodo AnnData files and are recorded in `reports/technical_report.md` with run manifests. Four-/five-dataset leave-study-out, bounded leave-cell-type-out, perturbation-family/joint OOD, and one-unit PC9 drug-combination smokes have also run. These are exploratory engineering evidence only; they are not donor, laboratory, platform, cross-species, broad-combination, or confirmatory external-generalization results.
 
 ## Development commands
 
@@ -17,6 +17,7 @@ python3 scripts/release_audit.py
 python3 -m pip install -e '.[gpu]'  # optional Torch backend; CUDA is not required for CPU tests
 python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
 python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json
+python3 -m perturbshift_uq.cli dataset fetch configs/datasets/sciplex3_a549.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_grn_smoke.json --output-dir reports/smoke_grn
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_torch_cpu_smoke.json --output-dir /tmp/perturbshift_torch_smoke
@@ -33,6 +34,7 @@ python3 -m perturbshift_uq.cli real-ood-smoke --protocol leave-cell-type-out --h
 ./scripts/run_real_papalexi_leave_study_matrix.sh  # requires the three registered files in data/cache
 ./scripts/run_real_papalexi_capacity_matrix.sh  # matched real-data capacity matrix
 ./scripts/run_real_ood_extended_matrix.sh  # family and joint OOD matrices, three CPU seeds
+./scripts/run_real_sciplex3_matrix.sh  # independent SciPlex3 single-study and leave-study matrix
 PYTHONPATH=src python3 scripts/summarize_hierarchical_results.py \
   reports/all_registered_single_study_summary/benchmark_results.csv \
   reports/all_registered_single_study_summary  # frozen dataset-macro paired bootstrap
