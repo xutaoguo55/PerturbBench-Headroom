@@ -11,6 +11,7 @@ This is a current-state audit of the PerturbShift-UQ goal. A requirement is mark
 | Context-conditioned residual model with optional GRN | `src/perturbshift_uq/models.py`, `configs/grn/`, real TRRUST and synthetic artifacts | Complete, exploratory GRN only |
 | Epistemic/residual uncertainty, conformal intervals, abstention | `src/perturbshift_uq/uncertainty.py`, calibration/selective-risk CSVs | Complete, bounded validation |
 | Unified reports and manifests | `src/perturbshift_uq/reporting.py`, `reports/all_registered_single_study_summary/`, `reports/technical_report.md` | Complete |
+| Dataset-macro paired bootstrap and heterogeneity summary | `src/perturbshift_uq/statistics.py`, `scripts/summarize_hierarchical_results.py`, `reports/all_registered_single_study_summary/hierarchical_paired_bootstrap.csv` | Complete for registered single-study smoke aggregate; sparse slices remain explicitly underpowered |
 | Real public-data smoke and independent study checks | Four registered files, leave-study/cell-type/drug artifacts | Complete, exploratory only |
 | Predictive perturbation-family OOD smoke | `reports/real_ood_family_chr11_summary/`, `reports/real_ood_family_chr11_unavail_summary/`, `PLAN.md` M8 record | Complete for one supported family, negative exploratory result |
 | Predictive joint new-context/new-perturbation smoke | `reports/real_ood_joint_thp1_etv7_summary/`, `reports/real_ood_joint_thp1_etv7_unavail_summary/`, `PLAN.md` M8 record | Complete for one supported pair, two units per seed, negative exploratory result |

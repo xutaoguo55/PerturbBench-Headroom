@@ -79,3 +79,100 @@ def risk_coverage_curve(unit_losses: np.ndarray, ood_score: np.ndarray) -> pd.Da
             }
         )
     return pd.DataFrame(rows)
+
+
+def hierarchical_paired_summary(
+    metrics: pd.DataFrame,
+    reference: str = "no_change",
+    n_resamples: int = 2_000,
+    seed: int = 0,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Summarize frozen unit losses by dataset and paired bootstrap versus a reference.
+
+    Replicate rows with the same dataset/unit/model (for example, random seeds) are
+    averaged before inference. This prevents a dataset with more seeds or cells from
+    silently receiving greater weight. The returned tables are suitable for audit
+    reports; a dataset with fewer than two paired units receives missing CI fields.
+    """
+    required = {"dataset_id", "unit_id", "model", "rmse"}
+    if not required.issubset(metrics.columns):
+        missing = sorted(required - set(metrics.columns))
+        raise ValueError(f"metrics missing required columns: {missing}")
+    if n_resamples <= 0:
+        raise ValueError("n_resamples must be positive")
+    collapsed = (
+        metrics[["dataset_id", "unit_id", "model", "rmse"]]
+        .dropna(subset=["rmse"])
+        .groupby(["dataset_id", "unit_id", "model"], sort=True, as_index=False)["rmse"]
+        .mean()
+    )
+    if reference not in set(collapsed["model"]):
+        raise ValueError(f"reference model is absent: {reference}")
+
+    summary_rows: list[dict[str, object]] = []
+    comparison_rows: list[dict[str, object]] = []
+    rng = np.random.default_rng(seed)
+    datasets = sorted(collapsed["dataset_id"].astype(str).unique())
+    models = sorted(set(collapsed["model"].astype(str)) - {reference})
+    for dataset_id in datasets:
+        subset = collapsed[collapsed["dataset_id"].astype(str) == dataset_id]
+        for model in [reference, *models]:
+            values = subset.loc[subset["model"].astype(str) == model, "rmse"]
+            summary_rows.append(
+                {
+                    "dataset_id": dataset_id,
+                    "model": model,
+                    "rmse_mean": float(values.mean()) if len(values) else np.nan,
+                    "rmse_sd": float(values.std(ddof=1)) if len(values) > 1 else np.nan,
+                    "n_units": int(len(values)),
+                }
+            )
+        ref = subset[subset["model"].astype(str) == reference][["unit_id", "rmse"]].rename(
+            columns={"rmse": "reference_rmse"}
+        )
+        for model in models:
+            left = subset[subset["model"].astype(str) == model][["unit_id", "rmse"]].rename(
+                columns={"rmse": "model_rmse"}
+            )
+            paired = left.merge(ref, on="unit_id", how="inner", validate="one_to_one").dropna()
+            differences = (paired["model_rmse"] - paired["reference_rmse"]).to_numpy()
+            n_units = len(differences)
+            if n_units >= 2:
+                samples = np.asarray(
+                    [
+                        rng.choice(differences, size=n_units, replace=True).mean()
+                        for _ in range(n_resamples)
+                    ]
+                )
+                lower, upper = np.quantile(samples, [0.025, 0.975])
+                point = float(differences.mean())
+            else:
+                point, lower, upper = np.nan, np.nan, np.nan
+            comparison_rows.append(
+                {
+                    "dataset_id": dataset_id,
+                    "model": model,
+                    "reference": reference,
+                    "point_difference_rmse": point,
+                    "ci_lower": float(lower),
+                    "ci_upper": float(upper),
+                    "n_units": n_units,
+                }
+            )
+    summary = pd.DataFrame(summary_rows)
+    comparisons = pd.DataFrame(comparison_rows)
+    overall = (
+        summary.dropna(subset=["rmse_mean"])
+        .groupby("model", sort=True)["rmse_mean"]
+        .agg(["mean", "std", "count"])
+        .reset_index()
+        .rename(
+            columns={
+                "mean": "dataset_macro_rmse",
+                "std": "dataset_macro_sd",
+                "count": "n_datasets",
+            }
+        )
+    )
+    summary = summary.merge(overall, on="model", how="left")
+    return summary, comparisons

@@ -328,6 +328,7 @@ M7 has four bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, P
 
 - Completed: aggregated the 12 registered single-study smoke runs (four datasets, seeds 0--2) without mixing leave-study or capacity estimands.
 - Actual verification: dataset-macro RMSE was `0.114615` for context residual, `0.112457` for no-change, `0.114207` for additive, `0.114088` for ridge, and `0.114219` for low-rank. The dataset-macro 90% coverage error was `0.250016`, dominated by the one-unit PC9 combination smoke; it is not a population calibration estimate.
+- Statistics extension: added `hierarchical_paired_summary` and `scripts/summarize_hierarchical_results.py`. The script was run on the frozen four-dataset single-study aggregate; it collapses repeated seeds within dataset/unit before paired bootstrap and emits `hierarchical_model_summary.csv` and `hierarchical_paired_bootstrap.csv`. The context residual dataset-macro RMSE was `0.114615` across four datasets versus `0.112457` for no-change; per-dataset paired intervals are missing when the frozen slice has fewer than two units and are retained as missing rather than imputed.
 
 ### M8 (real perturbation-family predictive smoke)
 
