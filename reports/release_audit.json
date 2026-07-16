@@ -21,7 +21,7 @@
       "command": "python3 -m pytest -q",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": ".  [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n71 passed, 1 warning in 4.79s\n",
+      "stdout_tail": ".  [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n71 passed, 1 warning in 7.87s\n",
       "stderr_tail": ""
     },
     {
@@ -42,21 +42,21 @@
       "command": "python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "validated 5 dataset manifest(s)\n",
+      "stdout_tail": "validated 6 dataset manifest(s)\n",
       "stderr_tail": ""
     },
     {
-      "command": "python3 -m pip wheel . --no-deps --wheel-dir /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_6kxyxght",
+      "command": "python3 -m pip wheel . --no-deps --wheel-dir /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_ud4q61zs",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "packages: perturbshift-uq\n  Building wheel for perturbshift-uq (pyproject.toml): started\n  Building wheel for perturbshift-uq (pyproject.toml): finished with status 'done'\n  Created wheel for perturbshift-uq: filename=perturbshift_uq-0.1.0-py3-none-any.whl size=48231 sha256=b7b5c41ea4a116aa7084852e9d4a8ae16187f34c3aa0e59f187ec3d1e4ed54ab\n  Stored in directory: /Users/guoxutao/Library/Caches/pip/wheels/1c/29/90/dba72e8bb2668f51d82cfe5be9dd5db625f59fe6d02af59cf2\nSuccessfully built perturbshift-uq\n",
+      "stdout_tail": "packages: perturbshift-uq\n  Building wheel for perturbshift-uq (pyproject.toml): started\n  Building wheel for perturbshift-uq (pyproject.toml): finished with status 'done'\n  Created wheel for perturbshift-uq: filename=perturbshift_uq-0.1.0-py3-none-any.whl size=48371 sha256=1db506615fa2ce5aa4a191cf1e1c91a1c4c929a2d7443bde97df72561933cc66\n  Stored in directory: /Users/guoxutao/Library/Caches/pip/wheels/1c/29/90/dba72e8bb2668f51d82cfe5be9dd5db625f59fe6d02af59cf2\nSuccessfully built perturbshift-uq\n",
       "stderr_tail": ""
     },
     {
-      "command": "python3 -m pip install --no-deps --target /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_target_xohe9l91 /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_6kxyxght/perturbshift_uq-0.1.0-py3-none-any.whl",
+      "command": "python3 -m pip install --no-deps --target /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_target_q9bt0xmx /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_ud4q61zs/perturbshift_uq-0.1.0-py3-none-any.whl",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "Processing /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_6kxyxght/perturbshift_uq-0.1.0-py3-none-any.whl\nInstalling collected packages: perturbshift-uq\nSuccessfully installed perturbshift-uq-0.1.0\n",
+      "stdout_tail": "Processing /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_ud4q61zs/perturbshift_uq-0.1.0-py3-none-any.whl\nInstalling collected packages: perturbshift-uq\nSuccessfully installed perturbshift-uq-0.1.0\n",
       "stderr_tail": ""
     },
     {
