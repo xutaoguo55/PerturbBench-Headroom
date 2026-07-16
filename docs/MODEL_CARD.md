@@ -44,7 +44,7 @@ The model has passed CPU unit and smoke tests on synthetic fixtures and bounded 
 - `SchraivogelSteinmetz2020_TAP_SCREEN_chr11`
 - `DatlingerBock2017_TCR_CRISPR`
 
-These are exploratory single-study leave-perturbation-out smoke runs. They are not confirmatory external-generalization evidence.
+These are exploratory single-study leave-perturbation-out smoke runs. They are not confirmatory external-generalization evidence. The commit-pinned two-study null-guard leave-study matrix also did not beat no-change on mean RMSE.
 
 An optional GRN-prior path has passed a synthetic fixture smoke run. No real external GRN source has been registered or evaluated, and no GRN/no-GRN biological ablation has been completed.
 

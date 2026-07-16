@@ -1,0 +1,4 @@
+dataset_id,run_id,seed,threshold,coverage,selective_risk
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,0,0.2230265086913249,1.0,0.6212364565088525
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,1,0.2181182768984488,1.0,0.6203385603908445
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,0.2069384365392846,1.0,0.6246817950432901

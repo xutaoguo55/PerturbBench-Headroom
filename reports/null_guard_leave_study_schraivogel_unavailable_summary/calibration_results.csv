@@ -1,0 +1,10 @@
+dataset_id,run_id,seed,nominal_coverage,coverage,coverage_error,interval_width
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,0,0.8,0.4743589743589743,0.3256410256410257,0.4466476223795063
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,0,0.9,0.5427350427350427,0.3572649572649573,0.6062282034062465
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,0,0.95,0.5892687559354226,0.3607312440645773,0.7483094305894165
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,1,0.8,0.4862298195631529,0.3137701804368471,0.4558441451090352
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,1,0.9,0.5546058879392213,0.3453941120607787,0.6090175782876237
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,1,0.95,0.6163342830009497,0.3336657169990502,0.8018369692687211
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,0.8,0.4629629629629629,0.3370370370370371,0.4850312243596599
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,0.9,0.5413105413105413,0.3586894586894587,0.6533396406554192
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,0.95,0.603988603988604,0.3460113960113959,0.8714655465799948
