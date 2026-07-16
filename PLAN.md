@@ -50,6 +50,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Preserved the Aissa combination smoke as a one-unit exploratory result and made single-row low-rank predictions obey the shared 2-D contract. | The held combination yields one GEO aggregate unit, so paired bootstrap CIs are not estimable and are recorded as missing (`n_units=1`). The three-seed result is not confirmatory and does not establish drug-combination generalization. |
 | 2026-07-16 | Added a second independent study, Papalexi/Satija 2021 ECCITE arrayed RNA, and ran a three-seed three-dataset leave-study-out matrix in both context modes. | The 52.3 MB CC-BY-4.0 file has explicit controls and `hto` sample labels, but no donor/time/dose/laboratory fields. The matrix uses 64 audited common genes and is exploratory external validation only. |
 | 2026-07-16 | Re-ran the real OOD capability audit on all three registered smoke datasets using 64 common genes. | The expanded audit has 186 protocol/access rows: 94 constructible and trainable, 90 constructible but prediction-unsupported under the control-access contract, and 2 donor rows split-unsupported. Capability remains distinct from predictive evidence. |
+| 2026-07-16 | Re-ran the capability audit across all four registered datasets, including the PC9 drug file. | `reports/real_ood_audit_four/` contains 206 rows across all seven protocols: 106 split/prediction-supported, 98 prediction-unsupported under the training-control contract, and 2 donor split-pending rows. This is capability/leakage evidence only. |
 
 ## Milestones and Progress
 
@@ -301,13 +302,19 @@ M7 has four bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, P
 - Actual verification: `real-study-smoke` held out Papalexi/Satija from the Schraivogel, Datlinger/Bock, and Papalexi three-dataset concatenation, using 64 sorted common genes. Both `context-available` and `context-unavailable` modes completed for seeds 0, 1, and 2; each run evaluated 12 units. Across the available-mode matrix, context residual RMSE was `0.112872` versus no-change `0.108434`; the null guard matched no-change. Mean 90% coverage was `0.993924` with coverage error `0.093924`.
 - Reproduction artifact: `scripts/run_real_papalexi_leave_study_matrix.sh` reruns both six-run access-policy matrices and aggregates them into `reports/leave_study_papalexi_summary/` and `reports/leave_study_papalexi_unavailable_summary/`.
 - Boundary: the held-out study is independent at the study/data-file level but all files originate from the same scPerturb Zenodo catalogue; this is not a broad confirmatory benchmark. No donor, laboratory, time, dose, or platform claim is supported, and the residual model remains below no-change in this matrix.
-- Next: complete predeclared real GRN/no-GRN and capacity ablations, then perform final statistical/failure-case synthesis without selecting datasets or thresholds on test outcomes.
+- Next: integrate the completed real GRN/capacity artifacts into the final hierarchical statistical and failure-case synthesis without selecting datasets or thresholds on test outcomes.
 
 ### M8 (three-dataset OOD capability audit)
 
 - Completed: `real-ood-audit --max-common-genes 64` was rerun on the Schraivogel, Datlinger/Bock, and Papalexi/Satija configurations. It emitted `reports/real_ood_audit_three_study/ood_capability.csv`, JSON, and a revision/seed manifest.
 - Actual verification: 186 rows covered all seven required protocol families. 94 rows were both split- and prediction-supported, 90 were constructible but prediction-unsupported because training/calibration delta labels would require evaluation-only controls, and 2 donor rows were split-unsupported due to non-informative donor metadata.
-- Boundary: this is a capability/leakage audit and does not claim predictive performance for unsupported rows. Real donor, combination, GRN, and broad platform generalization remain incomplete.
+- Boundary: this is a capability/leakage audit and does not claim predictive performance for unsupported rows. Real donor, broad combination, and broad platform generalization remain incomplete; the sparse real GRN check is documented separately as exploratory engineering evidence.
+
+### M7/M8 (four-dataset OOD capability audit)
+
+- Completed: reran `real-ood-audit --max-common-genes 64` with Schraivogel, Datlinger/Bock, Papalexi/Satija, and Aissa/Benevolenskaya configurations.
+- Actual verification: `reports/real_ood_audit_four/ood_capability.csv` contains 206 rows across all seven required protocol families. 106 rows are both split- and prediction-supported, 98 are constructible but prediction-unsupported because training/calibration delta labels would require evaluation-only controls, and 2 donor rows are split-pending due to non-informative donor metadata.
+- Boundary: the audit does not produce predictive metrics for unsupported rows and does not establish donor, laboratory, platform, or broad combination generalization.
 
 ## Required Tasks
 
