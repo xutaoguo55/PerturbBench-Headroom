@@ -22,6 +22,12 @@ class RunManifest:
     configuration: dict[str, object]
     git_revision: str
     software: str = platform.python_version()
+    started_at_utc: str = "not-recorded"
+    duration_seconds: float = float("nan")
+    peak_memory_mb: float = float("nan")
+    gpu_info: str = "not-recorded"
+    exceptions: tuple[str, ...] = ()
+    exclusions: tuple[str, ...] = ()
 
 
 def current_git_revision(directory: Path) -> str:

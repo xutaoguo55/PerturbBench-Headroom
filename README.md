@@ -16,6 +16,7 @@ python3 -m mypy src
 python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
 python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
+python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 ./scripts/run_synthetic_seeds.sh
 ```
 

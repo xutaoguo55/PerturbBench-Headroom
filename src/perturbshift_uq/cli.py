@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import resource
+import sys
+import time
 from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -60,9 +64,16 @@ def _non_control(indices: np.ndarray, dataset: PerturbationDataset) -> np.ndarra
     return indices[~dataset.obs.iloc[indices]["is_control"].to_numpy()]
 
 
+def _peak_memory_mb() -> float:
+    maximum = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    return maximum / (1024.0**2 if sys.platform == "darwin" else 1024.0)
+
+
 @app.command("smoke")
 def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = None) -> None:
     """Run synthetic data through split, audit, residual prediction, UQ, and report writing."""
+    started = datetime.now(timezone.utc).isoformat()
+    start_time = time.perf_counter()
     settings = load_synthetic_smoke_config(config)
     dataset = make_synthetic_dataset(seed=settings.dataset_seed)
     split = build_split(
@@ -115,6 +126,10 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         seed=settings.split_seed,
         configuration={"model": "context_residual", **settings.__dict__},
         git_revision=current_git_revision(Path.cwd()),
+        started_at_utc=started,
+        duration_seconds=time.perf_counter() - start_time,
+        peak_memory_mb=_peak_memory_mb(),
+        gpu_info="not used; CPU smoke command",
     )
     write_run_artifacts(output_dir, manifest, metrics)
     comparison = paired_bootstrap(
@@ -139,9 +154,16 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
 
 
 @app.command("real-smoke")
-def real_smoke(config: Path, output_dir: Path = Path("reports/real_smoke")) -> None:
+def real_smoke(
+    config: Path,
+    output_dir: Path = Path("reports/real_smoke"),
+    seed: Optional[int] = None,
+) -> None:
     """Run one registered, bounded AnnData perturbation-out benchmark on CPU."""
+    started = datetime.now(timezone.utc).isoformat()
+    start_time = time.perf_counter()
     settings = load_anndata_smoke_config(config)
+    effective_seed = settings.split_seed if seed is None else seed
     manifest = load_manifest(Path(settings.manifest_path))
     fields = AnnDataFieldMap(
         **settings.fields,
@@ -158,7 +180,7 @@ def real_smoke(config: Path, output_dir: Path = Path("reports/real_smoke")) -> N
         target_sum=settings.target_sum,
         log1p=settings.log1p,
         replicate_with_perturbation=settings.replicate_with_perturbation,
-        seed=settings.split_seed,
+        seed=effective_seed,
     )
     dataset = adapter.load(Path(settings.cache_path), manifest)
     split = build_split(
@@ -166,7 +188,7 @@ def real_smoke(config: Path, output_dir: Path = Path("reports/real_smoke")) -> N
         Protocol.LEAVE_PERTURBATION_OUT,
         (settings.held_out_perturbation,),
         ContextMode.AVAILABLE,
-        seed=settings.split_seed,
+        seed=effective_seed,
     )
     audit_split(dataset, split)
     controls = split.test_control_indices
@@ -184,7 +206,7 @@ def real_smoke(config: Path, output_dir: Path = Path("reports/real_smoke")) -> N
         metric_tables.append(baseline_metrics)
 
     model = ContextResidualModel(rank=2, ensemble_size=3).fit(
-        train_table, dataset, controls, seed=settings.split_seed
+        train_table, dataset, controls, seed=effective_seed
     )
     calibration_prediction = model.predict(calibration_table.metadata)
     calibration_scale = np.sqrt(
@@ -220,19 +242,42 @@ def real_smoke(config: Path, output_dir: Path = Path("reports/real_smoke")) -> N
     model_metrics_with_ood = model_metrics.copy()
     model_metrics_with_ood["ood_score"] = interval_90.ood_score
 
+    comparisons = []
+    for name in sorted(set(metrics["model"]) - {"context_residual"}):
+        reference_metrics = metrics.loc[metrics["model"] == name]
+        comparison = paired_bootstrap(
+            model_metrics,
+            reference_metrics,
+            metric="rmse",
+            model="context_residual",
+            reference=name,
+            seed=effective_seed,
+        )
+        comparisons.append(comparison.__dict__)
+
     run_manifest = RunManifest(
         run_id=f"{manifest.name}-real-cpu-smoke",
         dataset_id=manifest.name,
         dataset_version=manifest.version,
         dataset_checksum=manifest.sha256,
         split_id=split.split_id,
-        seed=settings.split_seed,
-        configuration={"command": "real-smoke", **asdict(settings)},
+        seed=effective_seed,
+        configuration={
+            "command": "real-smoke",
+            **asdict(settings),
+            "effective_seed": effective_seed,
+        },
         git_revision=current_git_revision(Path.cwd()),
+        started_at_utc=started,
+        duration_seconds=time.perf_counter() - start_time,
+        peak_memory_mb=_peak_memory_mb(),
+        gpu_info="not used; CPU real-smoke command",
+        exclusions=tuple(settings.excluded_perturbations),
     )
     write_run_artifacts(output_dir, run_manifest, metrics)
     summary = metrics.groupby("model", sort=True).mean(numeric_only=True).reset_index()
     summary.to_csv(output_dir / "benchmark_summary.csv", index=False)
+    pd.DataFrame(comparisons).to_csv(output_dir / "ablation_results.csv", index=False)
     pd.DataFrame(calibration_rows).to_csv(
         output_dir / "calibration_results.csv", index=False
     )
