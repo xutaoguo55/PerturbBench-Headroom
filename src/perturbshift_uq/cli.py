@@ -174,7 +174,9 @@ def real_smoke(
         constant_fields=settings.constant_fields,
         included_perturbations=settings.included_perturbations,
         excluded_perturbations=settings.excluded_perturbations,
-        max_cells_per_perturbation=settings.max_cells_per_perturbation,
+        max_cells_per_perturbation_replicate=(
+            settings.max_cells_per_perturbation_replicate
+        ),
         max_genes=settings.max_genes,
         library_size_field=settings.library_size_field,
         target_sum=settings.target_sum,

@@ -50,7 +50,7 @@
   "library_size_field": "ncounts",
   "log1p": true,
   "manifest_path": "configs/datasets/schraivogel_chr11.json",
-  "max_cells_per_perturbation": 100,
+  "max_cells_per_perturbation_replicate": 100,
   "max_genes": 512,
   "nominal_coverage": 0.9,
   "replicate_with_perturbation": true,

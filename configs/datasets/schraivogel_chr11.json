@@ -20,7 +20,7 @@
     "Use scPerturb 1.3 harmonized object as deposited",
     "Exclude perturbation label multiplet",
     "Use only the perturbations frozen in configs/schraivogel_chr11_smoke.json",
-    "Deterministically sample at most 100 cells per included perturbation",
+    "Deterministically sample at most 100 cells per included perturbation-replicate",
     "Use first 512 deposited gene columns; no outcome-driven gene selection",
     "Normalize selected counts using deposited full-library ncounts and log1p"
   ],

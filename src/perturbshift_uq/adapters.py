@@ -40,7 +40,7 @@ class AnnDataAdapter:
         constant_fields: Optional[Mapping[str, str]] = None,
         included_perturbations: Sequence[str] = (),
         excluded_perturbations: Sequence[str] = (),
-        max_cells_per_perturbation: Optional[int] = None,
+        max_cells_per_perturbation_replicate: Optional[int] = None,
         max_genes: Optional[int] = None,
         library_size_field: Optional[str] = None,
         target_sum: float = 10_000.0,
@@ -52,7 +52,7 @@ class AnnDataAdapter:
         self.constant_fields = dict(constant_fields or {})
         self.included_perturbations = tuple(included_perturbations)
         self.excluded_perturbations = tuple(excluded_perturbations)
-        self.max_cells_per_perturbation = max_cells_per_perturbation
+        self.max_cells_per_perturbation_replicate = max_cells_per_perturbation_replicate
         self.max_genes = max_genes
         self.library_size_field = library_size_field
         self.target_sum = target_sum
@@ -75,19 +75,23 @@ class AnnDataAdapter:
         if self.included_perturbations:
             keep &= perturbation.isin(self.included_perturbations).to_numpy()
         selected = np.flatnonzero(keep)
-        if self.max_cells_per_perturbation is not None:
+        if self.max_cells_per_perturbation_replicate is not None:
             rng = np.random.default_rng(self.seed)
             limited: list[np.ndarray] = []
             selected_obs = source_obs.iloc[selected]
             for _, group in selected_obs.groupby(
-                self.fields.perturbation, sort=True, observed=True
+                [self.fields.perturbation, self.fields.replicate],
+                sort=True,
+                observed=True,
             ):
                 indices = group.index.to_numpy()
                 positions = source_obs.index.get_indexer(indices)
-                if len(positions) > self.max_cells_per_perturbation:
+                if len(positions) > self.max_cells_per_perturbation_replicate:
                     positions = np.sort(
                         rng.choice(
-                            positions, size=self.max_cells_per_perturbation, replace=False
+                            positions,
+                            size=self.max_cells_per_perturbation_replicate,
+                            replace=False,
                         )
                     )
                 limited.append(positions)

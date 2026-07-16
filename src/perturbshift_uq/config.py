@@ -42,7 +42,7 @@ class AnnDataSmokeConfig:
     fields: dict[str, str]
     constant_fields: dict[str, str]
     excluded_perturbations: tuple[str, ...] = ()
-    max_cells_per_perturbation: int = 100
+    max_cells_per_perturbation_replicate: int = 100
     max_genes: int = 512
     library_size_field: Optional[str] = None
     target_sum: float = 10_000.0
@@ -72,7 +72,7 @@ class AnnDataSmokeConfig:
             raise ValueError("held_out_perturbation must be predeclared in included_perturbations")
         if not set(self.control_values).intersection(self.included_perturbations):
             raise ValueError("included_perturbations must contain an explicit control value")
-        if self.max_cells_per_perturbation <= 0 or self.max_genes <= 0:
+        if self.max_cells_per_perturbation_replicate <= 0 or self.max_genes <= 0:
             raise ValueError("smoke subset limits must be positive")
         if not 0 < self.nominal_coverage < 1:
             raise ValueError("nominal_coverage must be between zero and one")

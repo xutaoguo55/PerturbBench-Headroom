@@ -121,7 +121,7 @@ def test_anndata_adapter_supports_audited_constants_and_bounded_subset(tmp_path:
         constant_fields=constants,
         included_perturbations=("control", "P1", "drop"),
         excluded_perturbations=("drop",),
-        max_cells_per_perturbation=1,
+        max_cells_per_perturbation_replicate=1,
         max_genes=3,
         library_size_field="library",
         target_sum=100.0,
@@ -129,7 +129,7 @@ def test_anndata_adapter_supports_audited_constants_and_bounded_subset(tmp_path:
         replicate_with_perturbation=True,
         seed=2,
     ).load(path, manifest)
-    assert output.expression.shape == (2, 3)
+    assert output.expression.shape == (4, 3)
     assert set(output.obs["perturbation"]) == {"control", "P1"}
     assert set(output.obs["donor"]) == {"donor-not-reported"}
     assert output.obs["replicate"].str.contains("::", regex=False).all()
