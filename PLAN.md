@@ -51,6 +51,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added a second independent study, Papalexi/Satija 2021 ECCITE arrayed RNA, and ran a three-seed three-dataset leave-study-out matrix in both context modes. | The 52.3 MB CC-BY-4.0 file has explicit controls and `hto` sample labels, but no donor/time/dose/laboratory fields. The matrix uses 64 audited common genes and is exploratory external validation only. |
 | 2026-07-16 | Re-ran the real OOD capability audit on all three registered smoke datasets using 64 common genes. | The expanded audit has 186 protocol/access rows: 94 constructible and trainable, 90 constructible but prediction-unsupported under the control-access contract, and 2 donor rows split-unsupported. Capability remains distinct from predictive evidence. |
 | 2026-07-16 | Re-ran the capability audit across all four registered datasets, including the PC9 drug file. | `reports/real_ood_audit_four/` contains 206 rows across all seven protocols: 106 split/prediction-supported, 98 prediction-unsupported under the training-control contract, and 2 donor split-pending rows. This is capability/leakage evidence only. |
+| 2026-07-16 | Screened the Zenodo `DatlingerBock2021.h5ad` candidate for donor/platform expansion but did not register it. | The catalogue metadata list a 33,600,780-byte file, but a valid checksum-verified payload and observation-field audit were not completed. No candidate data or metrics were retained; the existing four-dataset scope is unchanged. |
 
 ## Milestones and Progress
 
