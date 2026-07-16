@@ -54,3 +54,9 @@ def test_split_audit_cli_writes_protocol_matrix(tmp_path: Path) -> None:
     assert len(audit) == 14
     assert set(audit["context_mode"]) == {"context-available", "context-unavailable"}
     assert (tmp_path / "split_audit.json").exists()
+    rows = json.loads((tmp_path / "split_audit.json").read_text())
+    assert len(rows) == 14
+    assert all(row["audit_checks"] for row in rows)
+    manifest = json.loads((tmp_path / "split_audit_manifest.json").read_text())
+    assert manifest["n_rows"] == 14
+    assert manifest["n_protocols"] == 7

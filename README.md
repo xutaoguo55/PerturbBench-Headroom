@@ -26,6 +26,8 @@ python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/re
 ./scripts/run_synthetic_seeds.sh
 ```
 
+`split-audit` writes the deterministic synthetic OOD/context matrix, its machine-readable audit checks, and a revision/seed manifest.
+
 The synthetic CPU smoke command and its three-seed wrapper were executed on 2026-07-16. They are engineering tests, not real-data benchmarks; see `reports/technical_report.md`.
 
 The synthetic GRN-prior smoke command was also executed on 2026-07-16. It validates optional edge-list loading, mapped/unmapped edge accounting, provenance recording, and model wiring only. It is not a real GRN ablation or biological result.

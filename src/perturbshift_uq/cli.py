@@ -126,6 +126,19 @@ def split_audit(output_dir: Path = Path("reports/split_audit"), seed: int = 0) -
     (output_dir / "split_audit.json").write_text(
         json.dumps(rows, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
+    manifest = {
+        "git_revision": current_git_revision(Path.cwd()),
+        "fixture_seed": 7,
+        "split_seed": seed,
+        "n_protocols": len(cases),
+        "n_context_modes": len(ContextMode),
+        "n_rows": len(rows),
+        "protocols": [protocol.value for protocol in cases],
+        "context_modes": [mode.value for mode in ContextMode],
+    }
+    (output_dir / "split_audit_manifest.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     pd.DataFrame(rows).drop(columns=["held_out_values", "audit_checks"]).to_csv(
         output_dir / "split_audit.csv", index=False
     )
