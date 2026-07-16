@@ -110,13 +110,14 @@ def real_ood_audit(
         dataset_version="+".join(manifest.version for manifest in manifests),
     )
     results = audit_protocol_matrix(dataset, seed=seed)
+    git_revision = current_git_revision(Path.cwd())
     output_dir.mkdir(parents=True, exist_ok=True)
     results.to_csv(output_dir / "ood_capability.csv", index=False)
     (output_dir / "ood_capability.json").write_text(
         results.to_json(orient="records", indent=2) + "\n", encoding="utf-8"
     )
     manifest = {
-        "git_revision": current_git_revision(Path.cwd()),
+        "git_revision": git_revision,
         "configs": [str(config) for config in configs],
         "source_datasets": [manifest.name for manifest in manifests],
         "seed": seed,

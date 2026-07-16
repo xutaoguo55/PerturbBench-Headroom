@@ -39,6 +39,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added a CPU-only synthetic ablation matrix for rank 1/2/4 capacity and the optional GRN prior. | The matrix uses the same smoke and report commands, records paired comparisons and calibration artifacts, and is explicitly engineering validation; it does not substitute for real-data GRN or capacity ablations. |
 | 2026-07-16 | Corrected the Dockerfile to copy the model card from its actual `docs/` location and added a container-input regression test. | The previous Dockerfile referenced a nonexistent root `MODEL_CARD.md`, which would have caused a build-time failure; Docker execution remains unverified because no container engine is installed locally. |
 | 2026-07-16 | Added `real-ood-audit` to enumerate protocol capability on registered AnnData before model fitting. | It records supported and unsupported held-out values under both context modes and propagates any real leakage-audit failure; this prevents missing donor metadata from being mistaken for a negative model result. |
+| 2026-07-16 | Freeze the OOD capability audit revision before writing output files. | Provenance no longer depends on whether the chosen output directory is tracked, ignored, or new. |
 
 ## Milestones and Progress
 
