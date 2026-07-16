@@ -7,6 +7,8 @@ leave-study-out,"[""PapalexiSatija2021""]",context-available,supported,supported
 leave-study-out,"[""PapalexiSatija2021""]",context-unavailable,supported,supported,leave-study-out__PapalexiSatija2021__seed0,4311,676,1060,0,partition_disjointness;control_access_policy;replicate_isolation;protocol_held_out_group;combination_integrity,,
 leave-study-out,"[""SchraivogelSteinmetz2020""]",context-available,supported,supported,leave-study-out__SchraivogelSteinmetz2020__seed0,2849,899,1199,1300,partition_disjointness;control_access_policy;replicate_isolation;protocol_held_out_group;combination_integrity,,
 leave-study-out,"[""SchraivogelSteinmetz2020""]",context-unavailable,supported,supported,leave-study-out__SchraivogelSteinmetz2020__seed0,2849,899,1199,0,partition_disjointness;control_access_policy;replicate_isolation;protocol_held_out_group;combination_integrity,,
+leave-laboratory-out,"[""not-reported-in-h5ad""]",context-available,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
+leave-laboratory-out,"[""not-reported-in-h5ad""]",context-unavailable,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
 leave-donor-out,"[""not-reported-in-h5ad""]",context-available,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
 leave-donor-out,"[""not-reported-in-h5ad""]",context-unavailable,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
 leave-cell-type-out,"[""""]",context-available,supported,supported,leave-cell-type-out____seed0,5046,801,300,100,partition_disjointness;control_access_policy;replicate_isolation;protocol_held_out_group;combination_integrity,,

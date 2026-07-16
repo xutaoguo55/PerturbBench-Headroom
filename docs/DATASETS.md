@@ -67,6 +67,7 @@ The capability audit checks which held-out values can form a non-empty split in 
 
 ```bash
 python3 -m perturbshift_uq.cli real-ood-audit --max-common-genes 64 --output-dir reports/real_ood_audit_four configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json configs/papalexi_satija_2021_eccite_arrayed_rna_smoke.json configs/aissa_benevolenskaya_2021_smoke.json
+python3 -m perturbshift_uq.cli real-ood-audit --max-common-genes 20 --output-dir reports/real_ood_audit_five configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json configs/papalexi_satija_2021_eccite_arrayed_rna_smoke.json configs/aissa_benevolenskaya_2021_smoke.json configs/sciplex3_a549_smoke.json
 ```
 
-The audit writes `ood_capability.csv`, `ood_capability.json`, and a revision/seed manifest. On the four-dataset cached-data run, 206 protocol/value/context rows were audited: 106 were both split- and prediction-supported, 98 were prediction-unsupported under the control-access contract, and 2 donor rows were split-pending because donor metadata are non-informative. These are data-capability and leakage findings, not model results, and do not replace a frozen predictive benchmark.
+The audit writes `ood_capability.csv`, `ood_capability.json`, and a revision/seed manifest. After adding laboratory-held-out, the refreshed four-dataset cached-data run contains 208 rows (106 split/prediction-supported, 98 prediction-unsupported, 4 split-pending); the complete five-dataset run contains 230 rows (122 split/prediction-supported, 106 prediction-unsupported, 2 split-pending). These are data-capability and leakage findings, not model results, and do not replace a frozen predictive benchmark.

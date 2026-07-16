@@ -6,8 +6,8 @@
     "configs/papalexi_satija_2021_eccite_arrayed_rna_smoke.json",
     "configs/aissa_benevolenskaya_2021_smoke.json"
   ],
-  "git_revision": "8087c2f5188817a1282252a4e399b2fbbd2363df-dirty",
-  "n_rows": 206,
+  "git_revision": "7e6dca04190e416f51b0a9e6087ab2516c149c59",
+  "n_rows": 208,
   "seed": 0,
   "selected_gene_count": 64,
   "source_datasets": [
@@ -17,5 +17,5 @@
     "AissaBenevolenskaya2021_PC9_drug"
   ],
   "supported_rows": 204,
-  "unsupported_rows": 2
+  "unsupported_rows": 4
 }
