@@ -62,6 +62,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added an unexecuted GitHub Actions CPU quality/smoke workflow. | `.github/workflows/ci.yml` codifies installation, pytest, Ruff, mypy, three-seed smoke/report aggregation, split-audit, and artifact upload. Remote CI status is intentionally not claimed until a provider runs it. |
 | 2026-07-16 | Added a rerunnable machine-readable environment audit. | `scripts/environment_audit.py` records current Python/CPU/memory/disk, package versions, Git state, and optional Torch CUDA/MPS availability in `reports/environment_audit.json`; it does not infer benchmark or biological results. |
 | 2026-07-16 | Added explicit Apple MPS support to the optional Torch backend. | `device=mps` is now validated in both config classes and the model; the MPS contract test and `configs/synthetic_torch_mps_smoke.json` completed locally. This is bounded engineering validation, not CUDA or scientific evidence. |
+| 2026-07-16 | Refreshed the environment and release audit reports after the MPS commit. | The latest local audit records revision `ac2782a292b131dee835d061555f0e0c5ba78f62`; the release quality gates passed, while container-engine detection remains false. |
 
 ## Milestones and Progress
 
@@ -210,7 +211,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 ### M9 (release audit)
 
 - Completed: added `scripts/release_audit.py`, which emits a machine-readable JSON audit for required release files, tracked files over 50 MB, pytest/ruff/mypy, dataset registry validation, and container-engine availability.
-- Actual verification: `python3 scripts/release_audit.py --output reports/release_audit.json` returned quality pass; pytest (68 tests), Ruff, mypy, dataset validation, wheel build, temporary target installation, and CLI help all passed. The audit found no missing required files, no tracked file over 50 MB, and all local container engines unavailable. `container_build_verified` therefore remains false.
+- Actual verification: `python3 scripts/release_audit.py --output reports/release_audit.json` returned quality pass; pytest (69 tests), Ruff, mypy, dataset validation, wheel build, temporary target installation, and CLI help all passed. The audit found no missing required files, no tracked file over 50 MB, and all local container engines unavailable. `container_build_verified` therefore remains false.
 - End-to-end verification: `scripts/run_synthetic_seeds.sh` semantics were rerun in a temporary directory with `configs/synthetic_seed_0.json`, `configs/synthetic_seed_1.json`, and `configs/synthetic_seed_2.json`; `report` aggregated 54 benchmark rows and `split-audit` emitted 16 protocol/context rows. No generated temporary outputs were added to Git.
 - Boundary: the script intentionally does not claim a container build or GPU run without executing those operations.
 - Packaging verification: `python3 -m pip wheel --no-deps . -w /tmp/perturbshift_wheel` built `perturbshift_uq-0.1.0-py3-none-any.whl`; installing that wheel into a clean target directory and running `python3 -m perturbshift_uq.cli --help` passed. This validates package assembly only, not dependency installation or container reproducibility.
