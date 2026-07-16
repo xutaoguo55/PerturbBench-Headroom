@@ -239,7 +239,7 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 ### M7 (real OOD capability audit)
 
 - Completed: added `src/perturbshift_uq/ood_audit.py` and the `real-ood-audit` CLI. It enumerates every observed held-out study, donor, cell type, perturbation, perturbation family, combination, and context/perturbation pair, then evaluates both context policies with the existing hard leakage audit.
-- Actual verification: the cached two-dataset run used 78 common genes and produced 144 rows. 142 rows were `supported` and passed all five leakage checks; 2 donor-out rows were `unsupported` because no training candidates remain when the only donor value is `not-reported-in-h5ad`. Outputs were written to `/tmp/psuq_real_ood_audit` during the initial implementation run; a clean-revision rerun is required for provenance-sensitive artifacts.
+- Actual verification: the cached two-dataset run used 78 common genes and produced 144 rows. 142 rows were `supported` and passed all five leakage checks; 2 donor-out rows were `unsupported` because no training candidates remain when the only donor value is `not-reported-in-h5ad`. A clean-revision rerun at commit `c27e6c8` is stored under ignored `reports/real_ood_audit/` with `ood_capability.csv`, `ood_capability.json`, and `ood_capability_manifest.json`.
 - Boundary: capability is not predictive performance. Supported rows only prove that a frozen split can be constructed; they do not claim the residual model succeeds on those protocols.
 - Next: rerun the audit from a clean commit and select a bounded, predeclared cell-type/combination predictive smoke only after inspecting unit counts and control support.
 - Blocker: no donor-resolved public data are currently registered.
