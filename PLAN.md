@@ -18,6 +18,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Rejected `AdamsonWeissman2016_GSM2406675_10X001.h5ad` as the second smoke dataset. | The file downloaded and matched Zenodo MD5, but only 10 `nperts == 0` cells had missing perturbation labels and 6 cells had `*`; treating these as controls would make the benchmark semantics fragile. |
 | 2026-07-16 | Registered and executed `DatlingerBock2017_TCR_CRISPR` as the second public-data smoke dataset. | The file is independent of Schraivogel, CC-BY-4.0 under the same Zenodo record, has explicit `control` cells, six replicates, and stimulated/unstimulated context labels. Claims remain limited to single-study leave-perturbation-out smoke. |
 | 2026-07-16 | Fixed benchmark Markdown aggregation to preserve dataset-seed units. | The previous Markdown table grouped by seed and model only, which collapsed different datasets sharing seed IDs. The machine-readable table still had dataset IDs, but the report summary needed a dataset-aware macro unit. |
+| 2026-07-16 | Container build remains unverified on this host. | `docker`, `apptainer`, and `singularity` commands are not available in PATH, so no container build is reported as passing. |
 
 ## Milestones and Progress
 
@@ -32,7 +33,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, and evaluated for leave-perturbation-out only. Multi-study, donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
 | M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, and six public-data smoke seed runs are complete. Hierarchical external-generalization summaries and GRN/capacity ablations remain pending. |
-| M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker cannot be built locally because no Docker executable is installed. GPU/backend and true external benchmark documentation remain pending. |
+| M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. GPU/backend and true external benchmark documentation remain pending. |
 
 ## Non-negotiable Protocol
 
@@ -106,7 +107,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. The output is explicitly classified as synthetic engineering validation.
 - Remaining: Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8.
 - Next: add the missing model card and design a true external-generalization dataset matrix beyond same-catalog single-study smoke files.
-- Blocker: Docker is unavailable locally; no true leave-study or leave-donor external benchmark matrix has been registered yet.
+- Blocker: Docker/Apptainer/Singularity are unavailable locally; no true leave-study or leave-donor external benchmark matrix has been registered yet.
 
 ### M8 (partial)
 
@@ -120,7 +121,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 - Completed: strict JSON smoke configuration, AnnData local-file adapter, Dockerfile, and an executed `python3 -m mypy src` type check.
 - Actual verification: `python3 -m pytest -q` returned `29 passed`; ruff passed; mypy reported `Success: no issues found in 16 source files`.
-- Finding: Docker is not installed on this host, so the Dockerfile has not been built and this is not reported as verified.
+- Finding: Docker, Apptainer, and Singularity are not installed on this host, so the container definition has not been built and this is not reported as verified.
 
 ### M1/M7 data-ingress hardening
 
