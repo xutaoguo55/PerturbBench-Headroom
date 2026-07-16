@@ -30,11 +30,14 @@ class ControlContextEncoder:
         self.context_means: dict[str, np.ndarray] = {}
         self.global_mean: np.ndarray | None = None
         self.pca: PCA | None = None
+        self.output_rank = rank
 
     def fit(
         self, dataset: PerturbationDataset, control_indices: np.ndarray
     ) -> "ControlContextEncoder":
         controls = dataset.obs.iloc[control_indices]
+        if controls.empty:
+            raise ValueError("context encoder requires at least one control cell")
         if not controls["is_control"].astype(bool).all():
             raise ValueError("context encoder accepts control cells only")
         self.context_means = {
@@ -43,17 +46,24 @@ class ControlContextEncoder:
         }
         matrix = np.vstack(list(self.context_means.values()))
         self.global_mean = matrix.mean(axis=0)
+        if matrix.shape[0] == 1:
+            self.pca = None
+            self.output_rank = 1
+            return self
+        self.output_rank = min(self.rank, matrix.shape[0], matrix.shape[1])
         self.pca = PCA(
-            n_components=min(self.rank, matrix.shape[0], matrix.shape[1]), random_state=0
+            n_components=self.output_rank, random_state=0
         )
         self.pca.fit(matrix)
         return self
 
     def transform(self, metadata: pd.DataFrame) -> np.ndarray:
-        assert self.global_mean is not None and self.pca is not None
+        assert self.global_mean is not None
         matrix = np.vstack(
             [self.context_means.get(str(value), self.global_mean) for value in metadata["context"]]
         )
+        if self.pca is None:
+            return np.zeros((len(metadata), self.output_rank))
         return self.pca.transform(matrix)
 
 

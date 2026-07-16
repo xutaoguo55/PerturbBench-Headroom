@@ -1,4 +1,6 @@
 import hashlib
+import io
+import urllib.request
 from pathlib import Path
 
 import pandas as pd
@@ -8,6 +10,9 @@ from perturbshift_uq.data import (
     DatasetManifest,
     RegistryError,
     cache_local_file,
+    download_registered_file,
+    load_registry,
+    register_manifest,
     report_unmapped_genes,
 )
 
@@ -39,3 +44,46 @@ def test_unmapped_genes_are_reported() -> None:
     result = report_unmapped_genes(pd.DataFrame({"gene_id": ["A", "B"]}), {"A": "A1"})
     assert result["gene_id"].tolist() == ["B"]
     assert result["mapping_status"].tolist() == ["unmapped"]
+
+
+def test_registry_loads_versioned_manifests(tmp_path: Path) -> None:
+    registry = tmp_path / "registry"
+    register_manifest(registry / "fixture.json", manifest_for(b"small fixture"))
+    loaded = load_registry(registry)
+    assert list(loaded) == ["unit-test@1"]
+
+
+def test_registered_download_is_verified_and_resumable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = b"registered public fixture"
+    original = manifest_for(content)
+    manifest = DatasetManifest(
+        **{
+            **original.__dict__,
+            "raw_filename": "fixture.h5ad",
+            "expected_size_bytes": len(content),
+        }
+    )
+
+    class Response(io.BytesIO):
+        status = 206
+
+        def __enter__(self) -> "Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            self.close()
+
+    partial = tmp_path / "cache" / "unit-test" / "1" / "fixture.h5ad.partial"
+    partial.parent.mkdir(parents=True)
+    partial.write_bytes(content[:8])
+
+    def fake_urlopen(request: urllib.request.Request, timeout: float) -> Response:
+        assert request.headers["Range"] == "bytes=8-"
+        assert timeout == 60.0
+        return Response(content[8:])
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    path = download_registered_file(manifest, tmp_path / "cache")
+    assert path.read_bytes() == content

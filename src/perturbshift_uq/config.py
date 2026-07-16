@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Optional
 
 
 @dataclass(frozen=True)
@@ -27,5 +28,61 @@ def load_synthetic_smoke_config(path: Path | None) -> SyntheticSmokeConfig:
         config = SyntheticSmokeConfig()
     else:
         config = SyntheticSmokeConfig(**json.loads(path.read_text(encoding="utf-8")))
+    config.validate()
+    return config
+
+
+@dataclass(frozen=True)
+class AnnDataSmokeConfig:
+    manifest_path: str
+    cache_path: str
+    held_out_perturbation: str
+    included_perturbations: tuple[str, ...]
+    control_values: tuple[str, ...]
+    fields: dict[str, str]
+    constant_fields: dict[str, str]
+    excluded_perturbations: tuple[str, ...] = ()
+    max_cells_per_perturbation: int = 100
+    max_genes: int = 512
+    library_size_field: Optional[str] = None
+    target_sum: float = 10_000.0
+    log1p: bool = True
+    replicate_with_perturbation: bool = True
+    split_seed: int = 0
+    nominal_coverage: float = 0.9
+
+    def validate(self) -> None:
+        required_fields = {
+            "cell_id",
+            "study",
+            "laboratory",
+            "donor",
+            "batch",
+            "cell_type",
+            "context",
+            "perturbation",
+            "perturbation_family",
+            "dose",
+            "time",
+            "replicate",
+        }
+        if set(self.fields) != required_fields:
+            raise ValueError("fields must define exactly the canonical AnnData mappings")
+        if self.held_out_perturbation not in self.included_perturbations:
+            raise ValueError("held_out_perturbation must be predeclared in included_perturbations")
+        if not set(self.control_values).intersection(self.included_perturbations):
+            raise ValueError("included_perturbations must contain an explicit control value")
+        if self.max_cells_per_perturbation <= 0 or self.max_genes <= 0:
+            raise ValueError("smoke subset limits must be positive")
+        if not 0 < self.nominal_coverage < 1:
+            raise ValueError("nominal_coverage must be between zero and one")
+
+
+def load_anndata_smoke_config(path: Path) -> AnnDataSmokeConfig:
+    raw: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    for field_name in ("included_perturbations", "control_values", "excluded_perturbations"):
+        if isinstance(raw.get(field_name), list):
+            raw[field_name] = tuple(raw[field_name])
+    config = AnnDataSmokeConfig(**raw)
     config.validate()
     return config

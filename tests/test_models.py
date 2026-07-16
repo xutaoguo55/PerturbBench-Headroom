@@ -1,7 +1,7 @@
 import numpy as np
 
 from perturbshift_uq.fixtures import make_synthetic_dataset
-from perturbshift_uq.models import ContextResidualModel
+from perturbshift_uq.models import ContextResidualModel, ControlContextEncoder
 from perturbshift_uq.pseudobulk import build_delta_table
 from perturbshift_uq.splits import ContextMode, Protocol, build_split
 
@@ -25,3 +25,17 @@ def test_context_residual_model_outputs_mean_and_two_uncertainty_sources() -> No
     assert output.mean.shape == test.delta.shape
     assert np.all(output.epistemic_std >= 0)
     assert np.all(output.residual_std >= 0)
+
+
+def test_context_encoder_handles_one_context_without_pca_warning() -> None:
+    dataset = make_synthetic_dataset(seed=3)
+    context = str(dataset.obs.loc[dataset.obs["is_control"], "context"].iloc[0])
+    controls = np.flatnonzero(
+        dataset.obs["is_control"].to_numpy() & (dataset.obs["context"] == context).to_numpy()
+    )
+    encoder = ControlContextEncoder(rank=3).fit(dataset, controls)
+    import pandas as pd
+
+    transformed = encoder.transform(pd.DataFrame({"context": [context, "unknown"]}))
+    assert transformed.shape == (2, 1)
+    assert np.all(transformed == 0)

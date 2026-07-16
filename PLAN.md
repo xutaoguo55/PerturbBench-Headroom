@@ -12,13 +12,14 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Python 3.9 compatibility is required for the initial implementation. | This is the available interpreter. Dependencies and syntax must remain compatible until an environment upgrade is explicitly approved. |
 | 2026-07-16 | Initial real-data work is limited to a small registered smoke configuration. | The host has approximately 20 GiB free disk and no dataset has yet been approved or registered. |
 | 2026-07-16 | Identified scPerturb/sc-pert as candidate catalogues, but did not register or download a dataset. | The catalogues describe harmonized AnnData and perturbation annotations, but file-specific checksum, expected size, and source-data reuse licence still require verification. |
+| 2026-07-16 | Added a generic resumable HTTPS fetcher behind strict registry validation. | M7 requires a reproducible cache path and recovery behavior, but no source-specific manifest or download is authorized until license, size, checksum, and fields are verified. |
 
 ## Milestones and Progress
 
 | Milestone | Status | Acceptance boundary |
 |---|---|---|
 | M0 Repository and environment audit | Complete | `pyproject.toml`, lock file, README, environment audit, and quality configuration exist. System-Python validation on 2026-07-16: 4 pytest tests passed; ruff passed. `mypy` remains unavailable and is recorded in `requirements.lock`. |
-| M1 Data contract, fixture, registry | Complete | Synthetic fixture, canonical contract, manifest validation, local atomic cache/checksum verification, and unmapped-gene reporting implemented. Validation on 2026-07-16: 4 pytest tests passed; no network or real data used. |
+| M1 Data contract, fixture, registry | Complete | Synthetic fixture, canonical contract, directory registry validation, local and resumable HTTPS cache/checksum verification, and unmapped-gene reporting implemented. Latest validation on 2026-07-16: 32 total pytest tests passed; no network or real data used. |
 | M2 OOD splits and leakage audit | Complete | Seven required OOD protocols, both context modes, frozen partitions, and hard-fail leakage audits are implemented. Validation on 2026-07-16: 13 pytest tests passed; ruff passed. |
 | M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
 | M4 Evaluation and reporting | Complete | Unit-level delta metrics, macro summaries, and manifest-backed CSV/JSON artifacts are implemented. Validation on 2026-07-16: 22 pytest tests passed; ruff passed. |
@@ -115,6 +116,14 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Completed: strict JSON smoke configuration, AnnData local-file adapter, Dockerfile, and an executed `python3 -m mypy src` type check.
 - Actual verification: `python3 -m pytest -q` returned `29 passed`; ruff passed; mypy reported `Success: no issues found in 16 source files`.
 - Finding: Docker is not installed on this host, so the Dockerfile has not been built and this is not reported as verified.
+
+### M1/M7 data-ingress hardening
+
+- Completed: version-keyed registry loading, duplicate detection, expanded experimental provenance fields, HTTPS-only source enforcement, safe cache filenames, resumable `.partial` downloads, exact expected-size checks, SHA-256 promotion, and `dataset validate` / `dataset fetch` CLI commands.
+- Actual verification: `python3 -m pytest -q` returned `32 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 16 source files. Resume behavior was tested with a local in-memory HTTP response; no network request or real dataset download occurred.
+- Negative/result boundary: this infrastructure does not satisfy M7 by itself. There is still no approved concrete dataset manifest, real-data adapter configuration, frozen real-data split, or real-data result.
+- Next: verify one small public dataset's file-level license, size, checksum, and required observation fields, then add its manifest and adapter configuration before fetching it.
+- Blocker: source-specific registration evidence remains incomplete.
 
 ## Current External-Data Gate
 

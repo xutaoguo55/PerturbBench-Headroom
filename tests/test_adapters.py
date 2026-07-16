@@ -61,3 +61,76 @@ def test_anndata_adapter_requires_checksum_and_maps_fields(tmp_path: Path) -> No
     output = AnnDataAdapter(fields).load(path, manifest)
     assert output.n_cells == 2
     assert output.obs["is_control"].tolist() == [True, False]
+
+
+def test_anndata_adapter_supports_audited_constants_and_bounded_subset(tmp_path: Path) -> None:
+    ad = pytest.importorskip("anndata")
+    import numpy as np
+    import pandas as pd
+
+    path = tmp_path / "bounded.h5ad"
+    ad.AnnData(
+        X=np.arange(30, dtype=float).reshape(6, 5),
+        obs=pd.DataFrame(
+            {
+                "pert": ["control", "control", "P1", "P1", "drop", "drop"],
+                "rep": ["r1", "r2", "r1", "r2", "r1", "r2"],
+                "type": ["K562"] * 6,
+                "library": [100.0] * 6,
+            },
+            index=[f"cell-{index}" for index in range(6)],
+        ),
+    ).write_h5ad(path)
+    manifest = DatasetManifest(
+        name="bounded",
+        version="1",
+        source_url="https://example.invalid/bounded.h5ad",
+        accession="TEST-BOUNDED",
+        license="CC-BY-4.0",
+        sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        species="human",
+        gene_id_version="symbols-as-reported",
+    )
+    fields = AnnDataFieldMap(
+        "__index__",
+        "unused",
+        "unused",
+        "unused",
+        "unused",
+        "type",
+        "unused",
+        "pert",
+        "unused",
+        "unused",
+        "unused",
+        "rep",
+        ("control",),
+    )
+    constants = {
+        "study": "study-not-reported",
+        "laboratory": "laboratory-not-reported",
+        "donor": "donor-not-reported",
+        "batch": "batch-not-reported",
+        "context": "K562",
+        "perturbation_family": "CRISPRi",
+        "dose": "not-reported",
+        "time": "not-reported",
+    }
+    output = AnnDataAdapter(
+        fields,
+        constant_fields=constants,
+        included_perturbations=("control", "P1", "drop"),
+        excluded_perturbations=("drop",),
+        max_cells_per_perturbation=1,
+        max_genes=3,
+        library_size_field="library",
+        target_sum=100.0,
+        log1p=True,
+        replicate_with_perturbation=True,
+        seed=2,
+    ).load(path, manifest)
+    assert output.expression.shape == (2, 3)
+    assert set(output.obs["perturbation"]) == {"control", "P1"}
+    assert set(output.obs["donor"]) == {"donor-not-reported"}
+    assert output.obs["replicate"].str.contains("::", regex=False).all()
+    assert np.all(output.expression >= 0)

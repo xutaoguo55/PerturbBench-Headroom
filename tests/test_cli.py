@@ -1,8 +1,10 @@
 from pathlib import Path
 
+from test_data import manifest_for
 from typer.testing import CliRunner
 
 from perturbshift_uq.cli import app
+from perturbshift_uq.data import register_manifest
 
 
 def test_synthetic_cpu_smoke_cli_writes_artifacts(tmp_path: Path) -> None:
@@ -16,3 +18,13 @@ def test_synthetic_cpu_smoke_cli_writes_artifacts(tmp_path: Path) -> None:
     assert (tmp_path / "calibration_results.csv").exists()
     assert (tmp_path / "ablation_results.csv").exists()
     assert (tmp_path / "failure_cases.csv").exists()
+
+
+def test_dataset_validate_command(tmp_path: Path) -> None:
+    registry = tmp_path / "registry"
+    register_manifest(registry / "fixture.json", manifest_for(b"fixture"))
+    result = CliRunner().invoke(
+        app, ["dataset", "validate", "--registry-dir", str(registry)]
+    )
+    assert result.exit_code == 0
+    assert "validated 1 dataset manifest" in result.stdout

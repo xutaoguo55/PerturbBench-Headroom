@@ -13,6 +13,8 @@ python3 -m pip install -e '.[dev]'
 python3 -m pytest -q
 python3 -m ruff check src tests
 python3 -m mypy src
+python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
+python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
 ./scripts/run_synthetic_seeds.sh
 ```
@@ -23,4 +25,4 @@ The synthetic CPU smoke command and its three-seed wrapper were executed on 2026
 
 ## Data policy
 
-Raw data, large matrices, checkpoints, and credentials are ignored by Git. Datasets must be registered with provenance, licence, checksum, and access restrictions before use.
+Raw data, large matrices, checkpoints, and credentials are ignored by Git. Datasets must be registered with provenance, licence, checksum, expected size, experimental metadata, and access restrictions before use. `dataset fetch` resumes interrupted HTTPS transfers and only promotes a file after exact size and SHA-256 verification. No real dataset is currently registered or downloaded.

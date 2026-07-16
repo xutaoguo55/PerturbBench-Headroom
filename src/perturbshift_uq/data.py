@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import urllib.error
+import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -28,6 +30,18 @@ class DatasetManifest:
     sha256: str
     species: str
     gene_id_version: str
+    raw_filename: str = "dataset.h5ad"
+    platform: str = "unknown"
+    tissue: str = "unknown"
+    disease: str = "unknown"
+    perturbation_type: str = "unknown"
+    control_definition: str = "unspecified"
+    dose_field: str = "dose"
+    time_field: str = "time"
+    perturbation_field: str = "perturbation"
+    perturbation_family_field: str = "perturbation_family"
+    qc_rules: tuple[str, ...] = field(default_factory=tuple)
+    usage_restrictions: str = "none declared"
     study_field: str = "study"
     laboratory_field: str = "laboratory"
     donor_field: str = "donor"
@@ -57,6 +71,12 @@ class DatasetManifest:
             raise RegistryError("sha256 must be a 64-character hexadecimal checksum")
         if self.expected_size_bytes is not None and self.expected_size_bytes > 50 * 1024**3:
             raise RegistryError("dataset exceeds 50 GiB approval boundary")
+        if self.expected_size_bytes is not None and self.expected_size_bytes <= 0:
+            raise RegistryError("expected_size_bytes must be positive")
+        if Path(self.raw_filename).name != self.raw_filename:
+            raise RegistryError("raw_filename must be a filename without directories")
+        if self.source_url.startswith("http://"):
+            raise RegistryError("external dataset source_url must use HTTPS")
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2, sort_keys=True)
@@ -115,11 +135,69 @@ def register_manifest(path: Path, manifest: DatasetManifest) -> None:
 
 def load_manifest(path: Path) -> DatasetManifest:
     raw = json.loads(path.read_text(encoding="utf-8"))
-    if isinstance(raw.get("train_validation_test_fields"), list):
-        raw["train_validation_test_fields"] = tuple(raw["train_validation_test_fields"])
+    for tuple_field in ("train_validation_test_fields", "qc_rules"):
+        if isinstance(raw.get(tuple_field), list):
+            raw[tuple_field] = tuple(raw[tuple_field])
     manifest = DatasetManifest(**raw)
     manifest.validate()
     return manifest
+
+
+def load_registry(directory: Path) -> dict[str, DatasetManifest]:
+    """Load every JSON manifest and reject ambiguous dataset/version identifiers."""
+    if not directory.is_dir():
+        raise RegistryError(f"registry directory does not exist: {directory}")
+    manifests: dict[str, DatasetManifest] = {}
+    for path in sorted(directory.glob("*.json")):
+        manifest = load_manifest(path)
+        key = f"{manifest.name}@{manifest.version}"
+        if key in manifests:
+            raise RegistryError(f"duplicate registry identifier: {key}")
+        manifests[key] = manifest
+    if not manifests:
+        raise RegistryError(f"registry contains no JSON manifests: {directory}")
+    return manifests
+
+
+def download_registered_file(
+    manifest: DatasetManifest,
+    cache_directory: Path,
+    *,
+    timeout_seconds: float = 60.0,
+) -> Path:
+    """Resume an approved HTTPS download and promote it only after SHA-256 verification."""
+    manifest.validate()
+    destination = cache_directory / manifest.name / manifest.version / manifest.raw_filename
+    if destination.exists():
+        validate_cached_file(destination, manifest)
+        return destination
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    partial = destination.with_suffix(destination.suffix + ".partial")
+    offset = partial.stat().st_size if partial.exists() else 0
+    headers = {"Range": f"bytes={offset}-"} if offset else {}
+    request = urllib.request.Request(manifest.source_url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+            status = getattr(response, "status", 200)
+            append = offset > 0 and status == 206
+            mode = "ab" if append else "wb"
+            with partial.open(mode) as handle:
+                shutil.copyfileobj(response, handle, length=1024 * 1024)
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        message = f"download failed; resumable partial retained at {partial}: {error}"
+        raise RegistryError(message) from error
+    observed_size = partial.stat().st_size
+    if manifest.expected_size_bytes is not None and observed_size != manifest.expected_size_bytes:
+        raise RegistryError(
+            "downloaded size does not match expected_size_bytes; partial retained for audit"
+        )
+    try:
+        validate_cached_file(partial, manifest)
+    except RegistryError:
+        partial.unlink(missing_ok=True)
+        raise
+    partial.replace(destination)
+    return destination
 
 
 def report_unmapped_genes(genes: pd.DataFrame, mapping: dict[str, str]) -> pd.DataFrame:
