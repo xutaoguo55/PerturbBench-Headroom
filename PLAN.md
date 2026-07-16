@@ -69,6 +69,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Registered `DatlingerBock2021_TCR_CRISPR` after a bounded checksum/license/field audit. | Zenodo record 10044268 lists CC-BY-4.0 and an MD5 matching the downloaded 33,600,780-byte file; the independently computed SHA-256 and AnnData observation-field audit are recorded in the manifest. Donor/laboratory remain unreported. |
 | 2026-07-16 | Ran three-seed Datlinger/Bock 2021 perturbation smoke and a five-file leave-study-out direction. | The single-study summary and leave-study summary are committed under `reports/datlinger_bock_2021_smoke_summary/` and `reports/leave_study_datlinger2021_summary/`; both are exploratory negative evidence and use the registered checksum. |
 | 2026-07-16 | Re-ran the five-file Datlinger/Bock 2021 leave-study direction in `context-unavailable` mode from clean commit `653ca74`. | Three seeds evaluated 96 held-out perturbation-context units each using 64 aligned genes. Context residual RMSE was `0.094193` versus no-change `0.058897`; the validation-only null guard exactly matched no-change. This is negative exploratory evidence, not a generalization claim. |
+| 2026-07-16 | Re-ran the four-configuration synthetic capacity/GRN matrix from clean commit `f204fd4`. | Rank 1, rank 2, rank 4, and synthetic-GRN runs completed on CPU with clean manifests; outputs remain ignored generated artifacts under `reports/synthetic_ablation_summary/`. This is engineering validation only. |
 
 ## Milestones and Progress
 
@@ -183,8 +184,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 - Completed: added `scripts/run_synthetic_ablation_matrix.sh`, which runs the common CPU smoke pipeline for rank 1/ensemble 1, rank 2/ensemble 3, rank 4/ensemble 5, and rank 2 with the optional synthetic GRN prior, then aggregates all four runs with the standard report command.
 - Actual verification: the matrix completed on 2026-07-16. Macro RMSE values were 0.138178 (rank 1), 0.164900 (rank 2, no GRN), 0.198905 (rank 4), and 0.1735 (rank 2, GRN; values are from the generated benchmark artifacts). Each run emitted benchmark, calibration, selective-risk, failure-case, and paired-bootstrap artifacts.
-- Negative/result boundary: this is a deterministic synthetic engineering matrix. The runs are not biological evidence, do not establish a preferred capacity, and do not satisfy the pending real-data GRN/no-GRN ablation requirement. The first execution occurred before the script commit and therefore had dirty revision manifests; it must be rerun after the clean commit before any provenance-sensitive use.
-- Next: rerun the matrix from a clean commit, then design matched real-data GRN and capacity ablations only when an external GRN source and frozen real-data split are licensed and registered.
+- Negative/result boundary: this is a deterministic synthetic engineering matrix. The runs are not biological evidence, do not establish a preferred capacity, and do not satisfy the pending real-data GRN/no-GRN ablation requirement. The clean rerun records commit `f204fd4` in all four manifests.
+- Next: retain the matched real-data GRN and capacity artifacts as the relevant ablations; no biological GRN effect or preferred capacity is claimed.
 - Blocker: real-data GRN source/license and broader external OOD strata remain unavailable.
 
 ### M8 (null-guard leave-study matrix)
