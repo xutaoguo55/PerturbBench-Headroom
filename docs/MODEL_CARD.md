@@ -1,0 +1,62 @@
+# Model Card: PerturbShift-UQ Context Residual Smoke Model
+
+## Model Summary
+
+The current primary model is a CPU scikit-learn implementation of:
+
+```text
+prediction = strong baseline + context-conditioned residual
+```
+
+The first-phase target is a gene-level, control-subtracted pseudobulk delta for perturbation-context units. The residual model uses a control-only context representation, perturbation encoding, a low-rank interaction module, a residual connection to the fitted baseline, and uncertainty estimates from ensemble and residual components.
+
+## Intended Use
+
+- Engineering smoke tests for registered single-cell perturbation AnnData files.
+- Fair comparison against simple baselines under frozen perturbation-context splits.
+- Auditing uncertainty calibration and validation-selected abstention behavior.
+
+## Out-of-Scope Use
+
+- Clinical, diagnostic, or treatment decision support.
+- Claims of leave-study, leave-donor, leave-cell-type, cross-platform, cross-species, drug, or combination-perturbation generalization from the current smoke runs.
+- Cell-level generative modeling, responder fraction prediction, pathway enrichment claims, or GRN-derived mechanistic interpretation.
+- Any benchmark where test perturbation outcomes are used for preprocessing, calibration, threshold selection, model selection, or feature selection.
+
+## Inputs
+
+- Canonical `PerturbationDataset` expression matrix and observation metadata.
+- Required metadata include control indicator, perturbation, context, replicate, study, donor, cell type, batch, dose, and time fields or audited constants.
+- Optional external priors are not used in the current validated smoke model.
+
+## Outputs
+
+- Predicted control-subtracted gene-level delta.
+- Epistemic and residual uncertainty components.
+- Split-conformal prediction intervals for configured nominal coverage.
+- OOD score, risk-coverage table, selective-risk table, and validation-selected abstention threshold.
+
+## Current Validation Status
+
+The model has passed CPU unit and smoke tests on synthetic fixtures and bounded public-data smoke configurations. Public-data smoke runs have been executed for:
+
+- `SchraivogelSteinmetz2020_TAP_SCREEN_chr11`
+- `DatlingerBock2017_TCR_CRISPR`
+
+These are exploratory single-study leave-perturbation-out smoke runs. They are not confirmatory external-generalization evidence.
+
+## Known Results
+
+The current public-data smoke results are negative for the main residual model versus the no-change baseline on RMSE. Validation-selected abstention retained all test units in the executed public-data smoke runs and did not reduce risk. See `reports/technical_report.md` and `reports/benchmark_report.md` for the machine-generated summaries.
+
+## Limitations
+
+- CPU scikit-learn backend only; GPU training is not validated.
+- No GRN-prior model is implemented or evaluated.
+- No true leave-study, leave-donor, leave-cell-type, drug, or combination benchmark has been completed.
+- The current context encoder is a compact control pseudobulk representation, not a full cellular distribution model.
+- Calibration has been smoke-tested, but broader domain-aware conformal validation remains pending.
+
+## Ethical and Scientific Use Constraints
+
+Negative results must be retained. Frozen test splits must not be changed to improve apparent performance. Any excluded dataset must be documented with the reason. Reports must distinguish actual runs, exploratory results, confirmatory results, planned work, and limitations.

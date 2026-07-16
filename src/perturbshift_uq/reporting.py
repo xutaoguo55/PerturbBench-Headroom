@@ -106,10 +106,18 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     )
 
     seed_model_summary = (
-        combined["benchmark"].groupby(["seed", "model"], sort=True)["rmse"].mean().reset_index()
+        combined["benchmark"]
+        .groupby(["dataset_id", "seed", "model"], sort=True)["rmse"]
+        .mean()
+        .reset_index()
     )
     model_summary = (
         seed_model_summary.groupby("model", sort=True)["rmse"]
+        .agg(["mean", "std", "count"])
+        .reset_index()
+    )
+    dataset_model_summary = (
+        seed_model_summary.groupby(["dataset_id", "model"], sort=True)["rmse"]
         .agg(["mean", "std", "count"])
         .reset_index()
     )
@@ -128,6 +136,10 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
         "## RMSE Across Seeds",
         "",
         model_summary.to_markdown(index=False, floatfmt=".6f"),
+        "",
+        "## RMSE By Dataset",
+        "",
+        dataset_model_summary.to_markdown(index=False, floatfmt=".6f"),
         "",
         "## Calibration And Abstention",
         "",

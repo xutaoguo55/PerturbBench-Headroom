@@ -15,6 +15,9 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added a generic resumable HTTPS fetcher behind strict registry validation. | M7 requires a reproducible cache path and recovery behavior, but no source-specific manifest or download is authorized until license, size, checksum, and fields are verified. |
 | 2026-07-16 | Registered and executed a bounded Schraivogel/Steinmetz chromosome 11 scPerturb smoke run. | Zenodo record 10044268 provides a small CC-BY-4.0 AnnData file with verified SHA-256 and size. The file is single-study K562 CRISPR data, so only leave-perturbation-out smoke claims are allowed. |
 | 2026-07-16 | Preserved the first public-data negative result. | Across three smoke seeds, the context residual model did not beat no-change on RMSE and validation-selected abstention retained all test units. This is retained as exploratory evidence, not tuned away. |
+| 2026-07-16 | Rejected `AdamsonWeissman2016_GSM2406675_10X001.h5ad` as the second smoke dataset. | The file downloaded and matched Zenodo MD5, but only 10 `nperts == 0` cells had missing perturbation labels and 6 cells had `*`; treating these as controls would make the benchmark semantics fragile. |
+| 2026-07-16 | Registered and executed `DatlingerBock2017_TCR_CRISPR` as the second public-data smoke dataset. | The file is independent of Schraivogel, CC-BY-4.0 under the same Zenodo record, has explicit `control` cells, six replicates, and stimulated/unstimulated context labels. Claims remain limited to single-study leave-perturbation-out smoke. |
+| 2026-07-16 | Fixed benchmark Markdown aggregation to preserve dataset-seed units. | The previous Markdown table grouped by seed and model only, which collapsed different datasets sharing seed IDs. The machine-readable table still had dataset IDs, but the report summary needed a dataset-aware macro unit. |
 
 ## Milestones and Progress
 
@@ -27,9 +30,9 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M4 Evaluation and reporting | Complete | Unit-level delta metrics, macro summaries, and manifest-backed CSV/JSON artifacts are implemented. Validation on 2026-07-16: 22 pytest tests passed; ruff passed. |
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, and two uncertainty sources pass CPU unit test. Validation on 2026-07-16: 23 pytest tests passed; ruff passed. |
 | M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
-| M7 Registered real-data external evaluation | Partial | One licensed, checksum-verified public smoke dataset is registered, fetched, and evaluated for leave-perturbation-out only. Multi-study, donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
-| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, and three public-data smoke seed runs are complete. Hierarchical multi-dataset summaries and GRN/capacity ablations remain pending. |
-| M9 Reproducibility release | In progress | Documentation, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker cannot be built locally because no Docker executable is installed. Model card remains absent and must be added before release. |
+| M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, and evaluated for leave-perturbation-out only. Multi-study, donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
+| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, and six public-data smoke seed runs are complete. Hierarchical external-generalization summaries and GRN/capacity ablations remain pending. |
+| M9 Reproducibility release | In progress | Documentation, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker cannot be built locally because no Docker executable is installed. GPU/backend and true external benchmark documentation remain pending. |
 
 ## Non-negotiable Protocol
 
@@ -99,19 +102,19 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M9 (partial)
 
-- Completed: README development commands, benchmark protocol, limitations, reproducibility checklist, technical report, and synthetic CPU smoke CLI.
+- Completed: README development commands, benchmark protocol, limitations, reproducibility checklist, model card, technical report, and synthetic CPU smoke CLI.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. The output is explicitly classified as synthetic engineering validation.
-- Remaining: model card, Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8.
-- Next: add the missing model card and assess a second independent public dataset for M7 expansion.
-- Blocker: Docker is unavailable locally; a second independent dataset still needs source-specific license, size, checksum, and field verification before registration.
+- Remaining: Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8.
+- Next: add the missing model card and design a true external-generalization dataset matrix beyond same-catalog single-study smoke files.
+- Blocker: Docker is unavailable locally; no true leave-study or leave-donor external benchmark matrix has been registered yet.
 
 ### M8 (partial)
 
 - Completed: paired perturbation-context bootstrap, risk-coverage curve, failure-case table, and three actual synthetic seed runs.
 - Actual verification: `./scripts/run_synthetic_seeds.sh` completed. Macro RMSE was 0.169915, 0.143948, and 0.146497 for seeds 0, 1, and 2. Per-run CSV/JSON artifacts were written to ignored `reports/synthetic_seed_*` directories.
 - Boundary: these are synthetic-fixture results, not real-data statistics or a scientific conclusion.
-- Remaining: hierarchical multi-dataset summaries, larger capacity ablations, and GRN/no-GRN ablations.
-- Blocker: multi-dataset statistics require at least one additional independent registered dataset.
+- Remaining: hierarchical external-generalization summaries, larger capacity ablations, and GRN/no-GRN ablations.
+- Blocker: true external-generalization statistics require comparable multi-study, multi-donor, or multi-cell-type registered data.
 
 ### M9 (additional progress)
 
@@ -123,28 +126,28 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 - Completed: version-keyed registry loading, duplicate detection, expanded experimental provenance fields, HTTPS-only source enforcement, safe cache filenames, resumable `.partial` downloads, exact expected-size checks, SHA-256 promotion, and `dataset validate` / `dataset fetch` CLI commands.
 - Actual verification: `python3 -m pytest -q` returned `32 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 16 source files. Resume behavior was tested with a local in-memory HTTP response; no network request or real dataset download occurred.
-- Negative/result boundary: this infrastructure does not satisfy M7 by itself. There is still no approved concrete dataset manifest, real-data adapter configuration, frozen real-data split, or real-data result.
-- Next: verify one small public dataset's file-level license, size, checksum, and required observation fields, then add its manifest and adapter configuration before fetching it.
-- Blocker: source-specific registration evidence remains incomplete.
+- Negative/result boundary: this infrastructure did not satisfy M7 by itself at the time it was completed. Later M7 records below supersede the then-missing dataset manifest, adapter configuration, split, and real-data result.
+- Next: see the current M7 and M8 records below.
+- Blocker: none for the already implemented data-ingress infrastructure.
 
 ## Current External-Data Gate
 
-M7 has one bounded smoke dataset. The Schraivogel/Steinmetz chromosome 11 scPerturb file is registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. Because it is one single-study K562 CRISPR slice, it does not satisfy external leave-study, donor, cell-type, laboratory, platform, drug, or combination generalization. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
+M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and Datlinger/Bock scPerturb files are registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. Because both are single-study cell-line CRISPR slices, they do not satisfy external leave-study, donor, cell-type, laboratory, platform, drug, or combination generalization. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
 
 ### M7 (partial)
 
-- Completed: registered `SchraivogelSteinmetz2020_TAP_SCREEN_chr11`; fetched the 21,815,981-byte Zenodo file through checksum-verified cache promotion; adapted it through the AnnData smoke configuration; ran seeds 0, 1, and 2 under a frozen leave-perturbation-out split for `CTSD_+_1784725.23-P1P2`.
-- Actual verification: `python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets` validated the registry; three `real-smoke` commands completed and wrote manifests; `python3 -m perturbshift_uq.cli report reports/real_schraivogel_chr11_seed0 reports/real_schraivogel_chr11_seed1 reports/real_schraivogel_chr11_seed2 --output-dir reports` generated aggregate CSV/JSON/Markdown reports.
-- Negative finding: context residual RMSE across public-data smoke seeds was 0.327098 +/- 0.002471, while no-change RMSE was 0.313858 +/- 0.001450. The residual model did not beat no-change in this smoke run.
-- Boundary: this is a single-study leave-perturbation-out smoke result only. It cannot be used for leave-study-out, leave-donor-out, leave-cell-type-out, laboratory, platform, drug, or combination claims.
-- Next: register a second independent public dataset if license, size, checksum, and required fields can be verified within the resource budget.
-- Blocker: no second independent real dataset has yet been registered.
+- Completed: registered `SchraivogelSteinmetz2020_TAP_SCREEN_chr11` and `DatlingerBock2017_TCR_CRISPR`; fetched both Zenodo files through checksum-verified cache promotion; adapted both through AnnData smoke configurations; ran seeds 0, 1, and 2 under frozen leave-perturbation-out splits for `CTSD_+_1784725.23-P1P2` and `Tcrlibrary_REL_2`.
+- Actual verification: `python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets` validated two manifests; six `real-smoke` commands completed and wrote manifests; `python3 -m perturbshift_uq.cli report reports/real_schraivogel_chr11_seed0 reports/real_schraivogel_chr11_seed1 reports/real_schraivogel_chr11_seed2 reports/real_datlinger_bock_2017_seed0 reports/real_datlinger_bock_2017_seed1 reports/real_datlinger_bock_2017_seed2 --output-dir reports` generated aggregate CSV/JSON/Markdown reports.
+- Negative finding: context residual RMSE across the six dataset-seed smoke units was 0.191470 +/- 0.148582, while no-change RMSE was 0.184308 +/- 0.141919. The residual model did not beat no-change in either registered public-data smoke dataset.
+- Boundary: these are single-study leave-perturbation-out smoke results only. They cannot be used for leave-study-out, leave-donor-out, leave-cell-type-out, laboratory, platform, drug, or combination claims.
+- Next: add release documentation gaps and design a true leave-study-capable benchmark once a comparable multi-study grouping is available.
+- Blocker: no true external leave-study or leave-donor dataset matrix has yet been registered.
 
 ### M8 (additional public-data progress)
 
-- Completed: three-seed aggregation, paired bootstrap comparisons, calibration summary, selective-risk summary, and failure-case table for the Schraivogel chromosome 11 smoke configuration.
+- Completed: three-seed aggregation, paired bootstrap comparisons, calibration summary, selective-risk summary, and failure-case table for the Schraivogel chromosome 11 and Datlinger/Bock smoke configurations.
 - Actual verification: aggregate files exist at `reports/benchmark_results.csv`, `reports/calibration_results.csv`, `reports/ablation_results.csv`, `reports/selective_risk_results.csv`, `reports/failure_cases.csv`, `reports/run_manifests.json`, and `reports/benchmark_report.md`.
-- Negative finding: validation-selected abstention retained all test units in every seed, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
+- Negative finding: validation-selected abstention retained all test units in every public-data seed, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
 - Remaining: hierarchical summaries across independent studies, larger ablation matrix, GRN/no-GRN comparison, and multi-context performance heterogeneity.
 
 ## Required Tasks

@@ -32,3 +32,36 @@ def test_aggregate_benchmark_runs_writes_canonical_outputs(tmp_path: Path) -> No
     assert (output / "calibration_results.csv").exists()
     assert (output / "failure_cases.csv").exists()
     assert "exploratory" in (output / "benchmark_report.md").read_text(encoding="utf-8")
+
+
+def test_aggregate_benchmark_report_keeps_dataset_seed_units(tmp_path: Path) -> None:
+    run_dirs = []
+    for dataset_id, rmse in (("d1", 1.0), ("d2", 3.0)):
+        run = tmp_path / dataset_id
+        run.mkdir()
+        manifest = {"run_id": f"{dataset_id}-run", "dataset_id": dataset_id, "seed": 0}
+        (run / "benchmark_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        pd.DataFrame({"model": ["context_residual"], "rmse": [rmse]}).to_csv(
+            run / "benchmark_results.csv", index=False
+        )
+        pd.DataFrame({"nominal_coverage": [0.9], "coverage_error": [0.02]}).to_csv(
+            run / "calibration_results.csv", index=False
+        )
+        pd.DataFrame({"reference": ["no_change"], "point_difference": [0.2]}).to_csv(
+            run / "ablation_results.csv", index=False
+        )
+        pd.DataFrame({"unit_id": ["u"], "rmse": [rmse]}).to_csv(
+            run / "failure_cases.csv", index=False
+        )
+        pd.DataFrame({"coverage": [1.0], "selective_risk": [rmse]}).to_csv(
+            run / "selective_risk.csv", index=False
+        )
+        run_dirs.append(run)
+
+    output = tmp_path / "aggregate"
+    aggregate_benchmark_runs(run_dirs, output)
+
+    report = (output / "benchmark_report.md").read_text(encoding="utf-8")
+    assert "| context_residual | 2.000000 | 1.414214 |       2 |" in report
+    assert "## RMSE By Dataset" in report
+    assert "d1" in report and "d2" in report
