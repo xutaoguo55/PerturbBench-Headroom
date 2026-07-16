@@ -328,6 +328,14 @@ M7 has four bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, P
 
 - Completed: aggregated the 12 registered single-study smoke runs (four datasets, seeds 0--2) without mixing leave-study or capacity estimands.
 - Actual verification: dataset-macro RMSE was `0.114615` for context residual, `0.112457` for no-change, `0.114207` for additive, `0.114088` for ridge, and `0.114219` for low-rank. The dataset-macro 90% coverage error was `0.250016`, dominated by the one-unit PC9 combination smoke; it is not a population calibration estimate.
+
+### M8 (real perturbation-family predictive smoke)
+
+- Completed: ran the predeclared `leave-perturbation-family-out` protocol with `CRISPR-chromosome-11` held out from all four registered datasets, in both `context-available` and `context-unavailable` modes, with seeds 0--2 and 64 aligned genes.
+- Actual verification: each of the six CPU runs completed 27 perturbation-context units and generated benchmark, calibration, selective-risk, failure-case, and manifest artifacts. Aggregates are `reports/real_ood_family_chr11_summary/` and `reports/real_ood_family_chr11_unavail_summary/`.
+- Negative finding: in context-available mode, mean unit RMSE was `0.906843` for context residual versus `0.595406` for no-change; in context-unavailable mode it was `0.600620` versus `0.595406`. Global/context/perturbation means were `0.595382`, additive `0.595760`, ridge `0.596982`, and low-rank `0.597098` (available-mode aggregate; the non-context baselines were identical in the unavailable-mode run). The residual model therefore did not exceed the strongest simple baseline.
+- Calibration/abstention finding: the available-mode 90% coverage was `0.5301`, `0.5260`, and `0.6209` for seeds 0--2 (coverage errors `0.3699`, `0.3740`, `0.2791`); validation-only abstention and selective-risk outputs are retained in the aggregate artifacts. This is not evidence of calibrated population coverage or effective rejection under this OOD family.
+- Boundary: this is an exploratory family-held-out engineering result. `leave-combination-out` remains prediction-unsupported in the four-dataset capability audit, and no donor-resolved, laboratory-held-out, platform-held-out, or cross-species predictive result is claimed.
 - Output: `reports/all_registered_single_study_summary/` and the corresponding section in `reports/technical_report.md`.
 - Boundary: this remains exploratory, with strong heterogeneity and one-unit inference limitations; it is not a confirmatory pooled claim.
 
