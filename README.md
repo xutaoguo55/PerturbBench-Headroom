@@ -9,11 +9,11 @@ Implementation is in progress. No real-data benchmark result is claimed by this 
 ## Development commands
 
 ```bash
-python -m pip install -e '.[dev]'
-pytest -q
-ruff check src tests
-mypy src
-python -m perturbshift_uq.cli smoke --output-dir reports/smoke
+python3 -m pip install -e '.[dev]'
+python3 -m pytest -q
+python3 -m ruff check src tests
+python3 -m mypy src
+python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke
 ```
 
 The synthetic CPU smoke command was executed on 2026-07-16. It is an engineering test, not a real-data benchmark; see `reports/technical_report.md`.
