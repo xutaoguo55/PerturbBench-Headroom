@@ -49,6 +49,7 @@ The model has passed CPU unit and smoke tests on synthetic fixtures and bounded 
 - `DatlingerBock2017_TCR_CRISPR`
 - `PapalexiSatija2021_eccite_arrayed_RNA`
 - `AissaBenevolenskaya2021_PC9_drug`
+- `SciPlex3_A549_drug`
 
 These are exploratory single-study leave-perturbation-out smoke runs, including the independently registered SciPlex3 A549 drug screen. They are not confirmatory external-generalization evidence. The clean-revision two-study null-guard leave-study matrix and the SciPlex3 held-study matrix did not beat no-change on mean RMSE, and the null-dominance summaries show little oracle headroom beyond no-change in the current bounded slice.
 
