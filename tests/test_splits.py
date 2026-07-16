@@ -53,3 +53,5 @@ def test_protocol_capability_audit_covers_all_protocols_and_modes() -> None:
     assert set(results["context_mode"]) == {mode.value for mode in ContextMode}
     assert (results["status"] == "supported").all()
     assert results["audit_checks"].str.contains("partition_disjointness").all()
+    combination = results[results["protocol"] == Protocol.LEAVE_COMBINATION_OUT.value]
+    assert (combination["prediction_status"] == "unsupported").all()

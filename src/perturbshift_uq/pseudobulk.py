@@ -14,6 +14,17 @@ class PseudobulkError(ValueError):
     """Raised when a perturbation group has no permitted matched controls."""
 
 
+def missing_control_contexts(
+    dataset: PerturbationDataset,
+    perturbed_indices: np.ndarray,
+    control_indices: np.ndarray,
+) -> tuple[str, ...]:
+    """Return contexts in ``perturbed_indices`` absent from permitted controls."""
+    required = set(dataset.obs.iloc[perturbed_indices]["context"].astype(str))
+    available = set(dataset.obs.iloc[control_indices]["context"].astype(str))
+    return tuple(sorted(required - available))
+
+
 @dataclass(frozen=True)
 class DeltaTable:
     metadata: pd.DataFrame

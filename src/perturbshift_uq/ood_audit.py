@@ -8,7 +8,8 @@ import pandas as pd
 
 from perturbshift_uq.contracts import PerturbationDataset
 from perturbshift_uq.leakage import audit_split
-from perturbshift_uq.splits import ContextMode, Protocol, SplitError, build_split
+from perturbshift_uq.pseudobulk import missing_control_contexts
+from perturbshift_uq.splits import ContextMode, FrozenSplit, Protocol, SplitError, build_split
 
 
 def protocol_candidates(
@@ -59,6 +60,7 @@ def audit_protocol_matrix(dataset: PerturbationDataset, seed: int = 0) -> pd.Dat
                     "held_out_values": json.dumps(list(held_out)),
                     "context_mode": context_mode.value,
                     "status": "unsupported" if not held_out else "pending",
+                    "prediction_status": "unsupported" if not held_out else "pending",
                     "split_id": "",
                     "train_cells": 0,
                     "calibration_cells": 0,
@@ -66,6 +68,7 @@ def audit_protocol_matrix(dataset: PerturbationDataset, seed: int = 0) -> pd.Dat
                     "test_control_cells_exposed": 0,
                     "audit_checks": "",
                     "error": "no perturbed candidate value" if not held_out else "",
+                    "prediction_error": "no perturbed candidate value" if not held_out else "",
                 }
                 if held_out:
                     try:
@@ -86,5 +89,65 @@ def audit_protocol_matrix(dataset: PerturbationDataset, seed: int = 0) -> pd.Dat
                                 "audit_checks": ";".join(audit.checked),
                             }
                         )
+                        evaluation_controls = _evaluation_controls(dataset, split)
+                        training_controls = dataset.obs.index[
+                            dataset.obs["is_control"].astype(bool)
+                        ].to_numpy()
+                        training_controls = training_controls[
+                            ~dataset.obs.index[training_controls].isin(evaluation_controls)
+                        ]
+                        train_perturbed = split.train_indices[
+                            ~dataset.obs.iloc[split.train_indices]["is_control"].astype(bool).to_numpy()
+                        ]
+                        calibration_perturbed = split.calibration_indices[
+                            ~dataset.obs.iloc[split.calibration_indices]["is_control"]
+                            .astype(bool)
+                            .to_numpy()
+                        ]
+                        missing = sorted(
+                            set(
+                                missing_control_contexts(
+                                    dataset, train_perturbed, training_controls
+                                )
+                            )
+                            | set(
+                                missing_control_contexts(
+                                    dataset, calibration_perturbed, training_controls
+                                )
+                            )
+                        )
+                        if missing:
+                            row["prediction_status"] = "unsupported"
+                            row["prediction_error"] = (
+                                "training/calibration delta construction lacks controls for "
+                                + json.dumps(missing)
+                            )
+                        else:
+                            row["prediction_status"] = "supported"
+                            row["prediction_error"] = ""
                 rows.append(row)
     return pd.DataFrame(rows)
+
+
+def _evaluation_controls(
+    dataset: PerturbationDataset, split: FrozenSplit
+) -> tuple[int, ...] | object:
+    """Return controls needed for offline test labels, including unavailable mode."""
+    is_control = dataset.obs["is_control"].astype(bool).to_numpy()
+    if split.protocol in {
+        Protocol.LEAVE_STUDY_OUT,
+        Protocol.LEAVE_DONOR_OUT,
+        Protocol.LEAVE_CELL_TYPE_OUT,
+    }:
+        column = {
+            Protocol.LEAVE_STUDY_OUT: "study",
+            Protocol.LEAVE_DONOR_OUT: "donor",
+            Protocol.LEAVE_CELL_TYPE_OUT: "cell_type",
+        }[split.protocol]
+        return dataset.obs.index[
+            is_control & dataset.obs[column].isin(split.held_out_values).to_numpy()
+        ].to_numpy()
+    contexts = set(dataset.obs.iloc[split.test_perturbed_indices]["context"])
+    return dataset.obs.index[
+        is_control & dataset.obs["context"].isin(contexts).to_numpy()
+    ].to_numpy()
