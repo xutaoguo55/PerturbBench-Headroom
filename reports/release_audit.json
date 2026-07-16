@@ -11,7 +11,8 @@
     "docs/COMPLETION_AUDIT.md": true,
     "Dockerfile": true,
     "requirements.lock": true,
-    "pyproject.toml": true
+    "pyproject.toml": true,
+    "reports/environment_audit.json": true
   },
   "missing_required_files": [],
   "tracked_files_over_50MB": [],
@@ -20,7 +21,7 @@
       "command": "python3 -m pytest -q",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "   [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n68 passed, 1 warning in 3.81s\n",
+      "stdout_tail": "   [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n68 passed, 1 warning in 3.91s\n",
       "stderr_tail": ""
     },
     {
@@ -45,17 +46,17 @@
       "stderr_tail": ""
     },
     {
-      "command": "python3 -m pip wheel . --no-deps --wheel-dir /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_hxx68j8o",
+      "command": "python3 -m pip wheel . --no-deps --wheel-dir /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_rmckl9lt",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "packages: perturbshift-uq\n  Building wheel for perturbshift-uq (pyproject.toml): started\n  Building wheel for perturbshift-uq (pyproject.toml): finished with status 'done'\n  Created wheel for perturbshift-uq: filename=perturbshift_uq-0.1.0-py3-none-any.whl size=47948 sha256=93a0183e46140d4e280e6a3548064293eec82de8579da8dca9ef10e9d4a8b75e\n  Stored in directory: /Users/guoxutao/Library/Caches/pip/wheels/1c/29/90/dba72e8bb2668f51d82cfe5be9dd5db625f59fe6d02af59cf2\nSuccessfully built perturbshift-uq\n",
+      "stdout_tail": "packages: perturbshift-uq\n  Building wheel for perturbshift-uq (pyproject.toml): started\n  Building wheel for perturbshift-uq (pyproject.toml): finished with status 'done'\n  Created wheel for perturbshift-uq: filename=perturbshift_uq-0.1.0-py3-none-any.whl size=48090 sha256=2987a5e5755737e9a27d8a7d3cba1a36c437dfc0ea8b8b24cdb8204c0aefc75a\n  Stored in directory: /Users/guoxutao/Library/Caches/pip/wheels/1c/29/90/dba72e8bb2668f51d82cfe5be9dd5db625f59fe6d02af59cf2\nSuccessfully built perturbshift-uq\n",
       "stderr_tail": ""
     },
     {
-      "command": "python3 -m pip install --no-deps --target /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_target__jgbefbb /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_hxx68j8o/perturbshift_uq-0.1.0-py3-none-any.whl",
+      "command": "python3 -m pip install --no-deps --target /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_target_qvau30rc /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_rmckl9lt/perturbshift_uq-0.1.0-py3-none-any.whl",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "Processing /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_hxx68j8o/perturbshift_uq-0.1.0-py3-none-any.whl\nInstalling collected packages: perturbshift-uq\nSuccessfully installed perturbshift-uq-0.1.0\n",
+      "stdout_tail": "Processing /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_rmckl9lt/perturbshift_uq-0.1.0-py3-none-any.whl\nInstalling collected packages: perturbshift-uq\nSuccessfully installed perturbshift-uq-0.1.0\n",
       "stderr_tail": ""
     },
     {
