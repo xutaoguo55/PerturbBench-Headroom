@@ -38,7 +38,17 @@ def current_git_revision(directory: Path) -> str:
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=directory, check=False, capture_output=True, text=True
     )
-    return result.stdout.strip() if result.returncode == 0 else "UNCOMMITTED"
+    if result.returncode != 0:
+        return "UNCOMMITTED"
+    revision = result.stdout.strip()
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=directory,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return f"{revision}-dirty" if status.stdout.strip() else revision
 
 
 def write_run_artifacts(

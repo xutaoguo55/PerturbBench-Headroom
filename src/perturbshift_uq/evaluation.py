@@ -13,6 +13,9 @@ from sklearn.metrics import r2_score
 
 from perturbshift_uq.pseudobulk import DeltaTable
 
+DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN = 0.05
+DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION = 0.25
+
 
 @dataclass(frozen=True)
 class MetricRow:
@@ -83,11 +86,14 @@ def null_guarded_prediction(
     test_residual_prediction: np.ndarray,
     test_ood_score: np.ndarray,
     null_prediction: np.ndarray | None = None,
-    minimum_relative_gain: float = 0.05,
+    minimum_relative_gain: float = DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+    minimum_calibration_win_fraction: float = DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION,
 ) -> NullGuardResult:
     """Use residual predictions only where calibration beats a null no-change rule."""
     if not 0 <= minimum_relative_gain < 1:
         raise ValueError("minimum_relative_gain must be in [0, 1)")
+    if not 0 <= minimum_calibration_win_fraction <= 1:
+        raise ValueError("minimum_calibration_win_fraction must be in [0, 1]")
     if calibration_truth.shape != calibration_residual_prediction.shape:
         raise ValueError("calibration truth and residual prediction must match")
     if calibration_truth.shape[0] != calibration_ood_score.shape[0]:
@@ -107,7 +113,7 @@ def null_guarded_prediction(
     residual_wins = residual_rmse < null_rmse * (1.0 - minimum_relative_gain)
     threshold = (
         float(np.max(calibration_ood_score[residual_wins]))
-        if residual_wins.any()
+        if residual_wins.mean() >= minimum_calibration_win_fraction
         else float("-inf")
     )
     use_residual = test_ood_score <= threshold

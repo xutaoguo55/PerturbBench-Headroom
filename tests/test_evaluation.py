@@ -3,6 +3,7 @@ from pathlib import Path
 import numpy as np
 
 from perturbshift_uq.evaluation import (
+    DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION,
     evaluate_predictions,
     macro_summary,
     null_guarded_prediction,
@@ -65,3 +66,18 @@ def test_null_guard_falls_back_to_no_change_when_residual_never_wins() -> None:
     assert guarded.threshold == float("-inf")
     np.testing.assert_allclose(guarded.prediction, np.zeros((2, 3)))
     assert guarded.residual_selected_fraction == 0.0
+
+
+def test_null_guard_requires_a_minimum_calibration_win_fraction() -> None:
+    guarded = null_guarded_prediction(
+        calibration_truth=np.array([[1.0, 1.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]),
+        calibration_residual_prediction=np.array(
+            [[0.0, 0.0], [1.0, 1.0], [1.0, 1.0], [1.0, 1.0]]
+        ),
+        calibration_ood_score=np.array([0.1, 0.2, 0.3, 0.4]),
+        test_residual_prediction=np.ones((1, 2)),
+        test_ood_score=np.array([0.0]),
+    )
+    assert DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION == 0.25
+    assert guarded.threshold == float("-inf")
+    np.testing.assert_allclose(guarded.prediction, np.zeros((1, 2)))

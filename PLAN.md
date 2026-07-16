@@ -29,6 +29,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Made residual rank and ensemble size explicit configuration fields and included them in synthetic run IDs. | Capacity and epistemic-ensemble ablations must be independently identifiable in manifests and aggregate reports; defaults remain rank 2 and ensemble size 3. |
 | 2026-07-16 | Added a validation-only null guard and explicit unit metadata in metric tables. | The guard falls back to no-change unless calibration shows residual improvement at a supported OOD score; study/context/perturbation/replicate fields make macro aggregation auditable. A commit-pinned two-study rerun found no mean-RMSE improvement over no-change. |
 | 2026-07-16 | Re-ran the null-guard leave-study matrix after commit `c45ed76`. | All four two-study summaries now contain commit-pinned manifests and hierarchical macro tables. The guard did not improve mean RMSE over no-change; results are retained as negative evidence. |
+| 2026-07-16 | Required a minimum 5% relative calibration gain in at least 25% of calibration units before null-guard residual use. | This fixed, validation-only guard rule reduces sensitivity to one favorable calibration unit; values are recorded in every run manifest and are not selected on test data. |
 
 ## Milestones and Progress
 
@@ -139,6 +140,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Actual verification: `reports/null_guard_leave_study_schraivogel_summary/`, `reports/null_guard_leave_study_schraivogel_unavailable_summary/`, `reports/null_guard_leave_study_datlinger_summary/`, and `reports/null_guard_leave_study_datlinger_unavailable_summary/` contain manifests whose git revision is `c45ed762667bf56f9982c1085ff67c5c8b1a7745`.
 - Negative finding: with `SchraivogelSteinmetz2020` held out, null-guarded RMSE was 0.620360 in context-available mode and 0.620895 in context-unavailable mode, versus no-change 0.620360. With `DatlingerBock2017` held out, null-guarded RMSE was 0.215933 in both modes, exactly matching no-change. The guard therefore avoided the failed residual in most runs but did not establish improvement or reliable risk reduction.
 - Boundary: these are still two small same-catalog smoke files over 78 common genes, not confirmatory external generalization or a proof of calibrated rejection.
+
+- Guard rule: residual use requires at least `0.05` relative RMSE gain over no-change and at least `0.25` of calibration units meeting that criterion. Otherwise the prediction is no-change.
 
 ### M9 (additional progress)
 

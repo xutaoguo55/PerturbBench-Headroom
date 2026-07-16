@@ -29,6 +29,8 @@ from perturbshift_uq.data import (
     load_registry,
 )
 from perturbshift_uq.evaluation import (
+    DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION,
+    DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
     evaluate_predictions,
     macro_summary,
     null_guarded_prediction,
@@ -254,6 +256,8 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         calibration_ood,
         prediction.mean,
         interval_90.ood_score,
+        minimum_relative_gain=DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+        minimum_calibration_win_fraction=DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION,
     )
     model_metrics = evaluate_predictions(test_table, prediction.mean)
     model_metrics.insert(0, "model", "context_residual")
@@ -287,6 +291,10 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
             **settings.__dict__,
             "null_guard_threshold": guard.threshold,
             "null_guard_residual_selected_fraction": guard.residual_selected_fraction,
+            "null_guard_minimum_relative_gain": DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+            "null_guard_minimum_calibration_win_fraction": (
+                DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION
+            ),
             "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
             "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
         },
@@ -402,6 +410,8 @@ def real_smoke(
         calibration_ood,
         prediction.mean,
         interval_90.ood_score,
+        minimum_relative_gain=DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+        minimum_calibration_win_fraction=DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION,
     )
     guarded_metrics = evaluate_predictions(test_table, guard.prediction)
     guarded_metrics.insert(0, "model", "null_guarded_residual")
@@ -440,6 +450,10 @@ def real_smoke(
             "effective_seed": effective_seed,
             "null_guard_threshold": guard.threshold,
             "null_guard_residual_selected_fraction": guard.residual_selected_fraction,
+            "null_guard_minimum_relative_gain": DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+            "null_guard_minimum_calibration_win_fraction": (
+                DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION
+            ),
             "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
             "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
         },
@@ -610,6 +624,8 @@ def real_study_smoke(
         calibration_ood,
         prediction.mean,
         interval_90.ood_score,
+        minimum_relative_gain=DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+        minimum_calibration_win_fraction=DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION,
     )
     guarded_metrics = evaluate_predictions(test_table, guard.prediction)
     guarded_metrics.insert(0, "model", "null_guarded_residual")
@@ -649,6 +665,10 @@ def real_study_smoke(
             "context_mode": requested_context_mode.value,
             "null_guard_threshold": guard.threshold,
             "null_guard_residual_selected_fraction": guard.residual_selected_fraction,
+            "null_guard_minimum_relative_gain": DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+            "null_guard_minimum_calibration_win_fraction": (
+                DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION
+            ),
             "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
             "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
             "source_datasets": [manifest.name for manifest in manifests],
