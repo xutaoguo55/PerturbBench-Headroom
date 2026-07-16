@@ -40,6 +40,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Corrected the Dockerfile to copy the model card from its actual `docs/` location and added a container-input regression test. | The previous Dockerfile referenced a nonexistent root `MODEL_CARD.md`, which would have caused a build-time failure; Docker execution remains unverified because no container engine is installed locally. |
 | 2026-07-16 | Added `real-ood-audit` to enumerate protocol capability on registered AnnData before model fitting. | It records supported and unsupported held-out values under both context modes and propagates any real leakage-audit failure; this prevents missing donor metadata from being mistaken for a negative model result. |
 | 2026-07-16 | Freeze the OOD capability audit revision before writing output files. | Provenance no longer depends on whether the chosen output directory is tracked, ignored, or new. |
+| 2026-07-16 | Added `real-ood-smoke` for parameterized multi-AnnData predictive OOD runs. | It reuses the common-gene alignment, training-only controls, offline evaluation controls, shared baselines, UQ, null guard, and report artifacts; the first cell-type run is explicitly exploratory. |
 
 ## Milestones and Progress
 
@@ -244,6 +245,14 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Boundary: capability is not predictive performance. Supported rows only prove that a frozen split can be constructed; they do not claim the residual model succeeds on those protocols.
 - Next: rerun the audit from a clean commit and select a bounded, predeclared cell-type/combination predictive smoke only after inspecting unit counts and control support.
 - Blocker: no donor-resolved public data are currently registered.
+
+### M7 (first real cell-type OOD prediction smoke)
+
+- Completed: parameterized `real-ood-smoke` and ran a predeclared `leave-cell-type-out` split with `T cells` held out from the two-dataset, 78-common-gene concatenation. Held-out controls were used for offline test delta labels and, only in `context-available`, context representation; training/calibration controls excluded them.
+- Actual verification: the initial run produced 94 perturbation-context units and all standard benchmark, calibration, selective-risk, failure-case, and paired-bootstrap artifacts. No-change RMSE was `0.215933`; context residual RMSE was `0.268656`; null-guarded residual exactly matched no-change. 90% interval coverage was `0.940125` with coverage error `0.040125`; validation-only abstention retained all units (selective risk `0.268656`).
+- Negative/result boundary: this is one exploratory cell-type direction, not a confirmatory cell-type generalization claim. The initial manifest has a dirty revision because the command was run before the implementation commit; a clean-revision rerun is required and will be recorded separately.
+- Next: clean-rerun this direction, then run the predeclared combination smoke only if its test units and control support remain adequate.
+- Blocker: no donor-resolved data and no independent drug/platform dataset are registered.
 - Negative finding: in both access modes, context residual mean RMSE was 0.279184, while no-change mean RMSE was 0.215933. The residual model beat ridge narrowly but remained far worse than the no-change baseline.
 - Calibration and abstention finding: mean 90% coverage was 0.950309, so interval coverage was conservative in this direction. Validation-selected abstention retained all test units, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
 - Boundary: this closes only the reverse direction of the same two-study smoke. It does not create a confirmatory leave-study benchmark or rescue the method-level claim, because both directions still fail the strongest simple baseline.

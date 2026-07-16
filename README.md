@@ -24,6 +24,7 @@ python3 -m perturbshift_uq.cli real-ood-audit --max-common-genes 78 --output-dir
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 0 --output-dir reports/real_datlinger_bock_2017_seed0
 python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_schraivogel_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
+python3 -m perturbshift_uq.cli real-ood-smoke --protocol leave-cell-type-out --held-out-value 'T cells' --max-common-genes 78 --output-dir reports/real_ood_celltype_tcells configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json
 ./scripts/run_synthetic_seeds.sh
 ./scripts/run_synthetic_ablation_matrix.sh
 ```

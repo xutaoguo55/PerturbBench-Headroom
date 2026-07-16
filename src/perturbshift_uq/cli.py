@@ -609,6 +609,284 @@ def real_smoke(
     )
 
 
+def _run_real_ood_prediction(
+    dataset: PerturbationDataset,
+    settings: AnnDataSmokeConfig,
+    manifests: list[DatasetManifest],
+    split: Any,
+    training_controls: np.ndarray,
+    evaluation_controls: np.ndarray,
+    context_controls: np.ndarray,
+    output_dir: Path,
+    effective_seed: int,
+    protocol: Protocol,
+    held_out_values: tuple[str, ...],
+    selected_gene_count: int,
+) -> None:
+    """Run the shared pseudobulk/UQ pipeline for a frozen multi-study OOD split."""
+    started = datetime.now(timezone.utc).isoformat()
+    start_time = time.perf_counter()
+    train_table = build_delta_table(
+        dataset, _non_control(split.train_indices, dataset), training_controls
+    )
+    calibration_table = build_delta_table(
+        dataset, _non_control(split.calibration_indices, dataset), training_controls
+    )
+    test_table = build_delta_table(
+        dataset, split.test_perturbed_indices, evaluation_controls
+    )
+    metric_tables: list[pd.DataFrame] = []
+    for name, baseline in baseline_catalog().items():
+        baseline.fit(train_table)
+        baseline_metrics = evaluate_predictions(test_table, baseline.predict(test_table.metadata))
+        baseline_metrics.insert(0, "model", name)
+        metric_tables.append(baseline_metrics)
+
+    grn_prior = _optional_grn_prior(
+        settings.grn_prior_path,
+        settings.grn_prior_source,
+        settings.grn_strength,
+        train_table.genes,
+    )
+    model = _fit_context_model(
+        settings,
+        train_table,
+        dataset,
+        training_controls,
+        effective_seed,
+        grn_prior,
+        context_control_indices=context_controls,
+    )
+    calibration_prediction = model.predict(calibration_table.metadata)
+    calibration_scale = np.sqrt(
+        calibration_prediction.epistemic_std**2 + calibration_prediction.residual_std**2
+    )
+    prediction = model.predict(test_table.metadata)
+    test_scale = np.sqrt(prediction.epistemic_std**2 + prediction.residual_std**2)
+    model_metrics = evaluate_predictions(test_table, prediction.mean)
+    model_metrics.insert(0, "model", "context_residual")
+    metric_tables.append(model_metrics)
+
+    calibration_rows: list[dict[str, float]] = []
+    intervals: dict[float, IntervalResult] = {}
+    for coverage in (0.8, 0.9, 0.95):
+        calibrator = SplitConformal(coverage).fit(
+            calibration_table.delta, calibration_prediction.mean, calibration_scale
+        )
+        interval = calibrator.predict_interval(prediction.mean, test_scale)
+        intervals[coverage] = interval
+        calibration_rows.append(
+            {"nominal_coverage": coverage, **interval_metrics(test_table.delta, interval)}
+        )
+    interval_90 = intervals[0.9]
+    calibration_ood = np.mean(calibration_scale, axis=1)
+    guard = null_guarded_prediction(
+        calibration_table.delta,
+        calibration_prediction.mean,
+        calibration_ood,
+        prediction.mean,
+        interval_90.ood_score,
+        minimum_relative_gain=DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+        minimum_calibration_win_fraction=DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION,
+    )
+    guarded_metrics = evaluate_predictions(test_table, guard.prediction)
+    guarded_metrics.insert(0, "model", "null_guarded_residual")
+    metric_tables.append(guarded_metrics)
+    metrics = pd.concat(metric_tables, ignore_index=True)
+    threshold = fit_abstention_threshold(calibration_ood, 0.8)
+    selective = selective_risk(
+        model_metrics["rmse"].to_numpy(), interval_90.ood_score, threshold
+    )
+    model_metrics_with_ood = model_metrics.copy()
+    model_metrics_with_ood["ood_score"] = interval_90.ood_score
+    comparisons = []
+    for name in sorted(set(metrics["model"]) - {"context_residual"}):
+        reference_metrics = metrics.loc[metrics["model"] == name]
+        comparisons.append(
+            paired_bootstrap(
+                model_metrics,
+                reference_metrics,
+                metric="rmse",
+                model="context_residual",
+                reference=name,
+                seed=effective_seed,
+            ).__dict__
+        )
+    label = "__".join(held_out_values).replace("/", "_").replace(" ", "_")
+    run_manifest = RunManifest(
+        run_id=f"multi-study-real-ood__{protocol.value}__{label}",
+        dataset_id=dataset.dataset_id,
+        dataset_version=dataset.dataset_version,
+        dataset_checksum="+".join(manifest.sha256 for manifest in manifests),
+        split_id=split.split_id,
+        seed=effective_seed,
+        configuration={
+            "command": "real-ood-smoke",
+            "protocol": protocol.value,
+            "held_out_values": list(held_out_values),
+            "context_mode": split.context_mode.value,
+            "selected_gene_count": selected_gene_count,
+            "null_guard_threshold": guard.threshold,
+            "null_guard_residual_selected_fraction": guard.residual_selected_fraction,
+            "null_guard_minimum_relative_gain": DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN,
+            "null_guard_minimum_calibration_win_fraction": (
+                DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION
+            ),
+            "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
+            "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
+            "settings": asdict(settings),
+        },
+        git_revision=current_git_revision(Path.cwd()),
+        started_at_utc=started,
+        duration_seconds=time.perf_counter() - start_time,
+        peak_memory_mb=_peak_memory_mb(),
+        gpu_info=f"backend={settings.backend}; device={getattr(model, 'device_name', 'cpu')}",
+    )
+    _write_prediction_artifacts(
+        output_dir,
+        run_manifest,
+        metrics,
+        model_metrics_with_ood,
+        calibration_rows,
+        selective,
+        threshold,
+        interval_90,
+        comparisons,
+    )
+    typer.echo(
+        "real OOD CPU smoke complete; "
+        f"protocol={protocol.value}; held_out={held_out_values}; "
+        f"units={len(model_metrics)}; outputs={output_dir}"
+    )
+
+
+@app.command("real-ood-smoke")
+def real_ood_smoke(
+    configs: list[Path],
+    protocol: str = typer.Option(..., "--protocol"),
+    held_out_value: str = typer.Option(..., "--held-out-value"),
+    output_dir: Path = Path("reports/real_ood_smoke"),
+    seed: int = 0,
+    max_common_genes: int = 256,
+    context_mode: str = ContextMode.AVAILABLE.value,
+) -> None:
+    """Run one frozen multi-AnnData OOD prediction smoke without test-time fitting."""
+    if len(configs) < 2:
+        raise typer.BadParameter("real-ood-smoke requires at least two AnnData configs")
+    try:
+        requested_protocol = Protocol(protocol)
+    except ValueError as error:
+        raise typer.BadParameter(
+            f"protocol must be one of: {', '.join(item.value for item in Protocol)}"
+        ) from error
+    if requested_protocol in {
+        Protocol.LEAVE_STUDY_OUT,
+        Protocol.LEAVE_DONOR_OUT,
+        Protocol.LEAVE_CELL_TYPE_OUT,
+        Protocol.LEAVE_PERTURBATION_OUT,
+        Protocol.LEAVE_PERTURBATION_FAMILY_OUT,
+        Protocol.LEAVE_COMBINATION_OUT,
+    }:
+        held_out_values: tuple[str, ...] = (held_out_value,)
+    else:
+        if "::" not in held_out_value:
+            raise typer.BadParameter(
+                "new-context-new-perturbation requires '<context>::<perturbation>'"
+            )
+        held_out_values = tuple(held_out_value.split("::", 1))
+    if max_common_genes <= 0:
+        raise typer.BadParameter("max_common_genes must be positive")
+    try:
+        requested_context_mode = ContextMode(context_mode)
+    except ValueError as error:
+        raise typer.BadParameter(
+            f"context_mode must be one of: {', '.join(item.value for item in ContextMode)}"
+        ) from error
+    common_genes = set.intersection(*[_read_var_names(config) for config in configs])
+    if not common_genes:
+        raise typer.BadParameter("registered AnnData configs have no shared var_names")
+    selected_genes = tuple(sorted(common_genes)[:max_common_genes])
+    loaded = [_load_anndata_dataset(config, seed, selected_genes) for config in configs]
+    datasets = [item[0] for item in loaded]
+    settings = [item[1] for item in loaded]
+    manifests = [item[2] for item in loaded]
+    model_settings = (
+        "model_rank",
+        "ensemble_size",
+        "backend",
+        "torch_epochs",
+        "torch_learning_rate",
+        "torch_batch_size",
+        "device",
+        "grn_prior_path",
+        "grn_prior_source",
+        "grn_strength",
+    )
+    if any(
+        any(getattr(setting, name) != getattr(settings[0], name) for name in model_settings)
+        for setting in settings[1:]
+    ):
+        raise typer.BadParameter("real-ood-smoke requires identical settings across configs")
+    dataset = concatenate_datasets(
+        datasets,
+        dataset_id="multi_study_real_ood_smoke",
+        dataset_version="+".join(manifest.version for manifest in manifests),
+    )
+    split = build_split(
+        dataset,
+        requested_protocol,
+        held_out_values,
+        requested_context_mode,
+        seed=seed,
+    )
+    audit_split(dataset, split)
+    is_control = dataset.obs["is_control"].astype(bool).to_numpy()
+    test_contexts = set(dataset.obs.iloc[split.test_perturbed_indices]["context"])
+    if requested_protocol in {
+        Protocol.LEAVE_STUDY_OUT,
+        Protocol.LEAVE_DONOR_OUT,
+        Protocol.LEAVE_CELL_TYPE_OUT,
+    }:
+        held_column = {
+            Protocol.LEAVE_STUDY_OUT: "study",
+            Protocol.LEAVE_DONOR_OUT: "donor",
+            Protocol.LEAVE_CELL_TYPE_OUT: "cell_type",
+        }[requested_protocol]
+        evaluation_controls = np.flatnonzero(
+            is_control & dataset.obs[held_column].isin(held_out_values).to_numpy()
+        )
+    else:
+        evaluation_controls = np.flatnonzero(
+            is_control & dataset.obs["context"].isin(test_contexts).to_numpy()
+        )
+    training_controls = np.setdiff1d(
+        np.flatnonzero(is_control), evaluation_controls, assume_unique=False
+    )
+    if not len(training_controls) or not len(evaluation_controls):
+        raise typer.BadParameter(
+            "real-ood-smoke requires non-empty training and evaluation controls"
+        )
+    context_controls = (
+        np.concatenate((training_controls, evaluation_controls))
+        if requested_context_mode == ContextMode.AVAILABLE
+        else training_controls
+    )
+    _run_real_ood_prediction(
+        dataset,
+        settings[0],
+        manifests,
+        split,
+        training_controls,
+        evaluation_controls,
+        context_controls,
+        output_dir,
+        seed,
+        requested_protocol,
+        held_out_values,
+        len(selected_genes),
+    )
+
+
 @app.command("real-study-smoke")
 def real_study_smoke(
     configs: list[Path],
