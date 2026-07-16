@@ -5,6 +5,7 @@ This is a current-state audit of the PerturbShift-UQ goal. A requirement is mark
 | Requirement | Evidence | Status |
 |---|---|---|
 | Canonical data contract, registry, provenance, checksum cache, fixture | `src/perturbshift_uq/data`, `configs/datasets/`, `tests/test_data.py`, `reports/release_audit.json` | Complete |
+| Current environment audit | `scripts/environment_audit.py`, `reports/environment_audit.json`, `docs/ENVIRONMENT_AUDIT.md` | Complete for local snapshot; CUDA/container status remains environment-dependent |
 | Eight OOD protocols (including laboratory-held-out) and both context policies | `src/perturbshift_uq/splits.py`, `src/perturbshift_uq/ood_audit.py`, `/tmp/perturbshift_split_audit_lab` run | Complete for split infrastructure; real laboratory evidence remains metadata-limited |
 | Hard-fail leakage checks | `src/perturbshift_uq/leakage.py`, `tests/test_splits.py`, capability audit manifests | Complete |
 | Required strong baselines | `src/perturbshift_uq/baselines.py`, `tests/test_baselines.py`, aggregate benchmark CSVs | Complete |

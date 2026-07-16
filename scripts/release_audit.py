@@ -23,6 +23,7 @@ REQUIRED_FILES = (
     "Dockerfile",
     "requirements.lock",
     "pyproject.toml",
+    "reports/environment_audit.json",
 )
 
 

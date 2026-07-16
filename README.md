@@ -14,6 +14,7 @@ python3 -m pytest -q
 python3 -m ruff check src tests
 python3 -m mypy src
 python3 scripts/release_audit.py
+python3 scripts/environment_audit.py --output reports/environment_audit.json
 python3 -m pip install -e '.[gpu]'  # optional Torch backend; CUDA is not required for CPU tests
 python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
 python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json

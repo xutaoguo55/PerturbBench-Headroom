@@ -1,6 +1,14 @@
 # Environment Audit
 
-Audited on 2026-07-16 before implementation.
+The reproducible collection command is:
+
+```bash
+python3 scripts/environment_audit.py --output reports/environment_audit.json
+```
+
+The latest committed machine-readable snapshot is `reports/environment_audit.json`. It records the collection timestamp, Git revision, CPU, memory, disk, Python, package versions, and optional Torch device status. It is an environment observation, not a benchmark result.
+
+Initial implementation snapshot (2026-07-16):
 
 - Host: macOS on Apple M1; Metal available.
 - CPU: 8 logical cores; memory: 8 GiB.

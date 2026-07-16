@@ -60,12 +60,13 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Extended the release audit with wheel installation and CLI verification. | The audit now builds with `pip wheel . --no-deps`, installs the produced wheel into a temporary target, and runs `python -m perturbshift_uq.cli --help`; this verifies package assembly and entry-point import without claiming dependency, container, or GPU validation. |
 | 2026-07-16 | Re-ran the configuration-driven synthetic end-to-end chain on the latest commit. | Three synthetic seed smoke runs, report aggregation, and the 16-row split-audit matrix completed in a temporary output directory. The generated metrics are engineering validation only and are not substituted for real-data evidence. |
 | 2026-07-16 | Added an unexecuted GitHub Actions CPU quality/smoke workflow. | `.github/workflows/ci.yml` codifies installation, pytest, Ruff, mypy, three-seed smoke/report aggregation, split-audit, and artifact upload. Remote CI status is intentionally not claimed until a provider runs it. |
+| 2026-07-16 | Added a rerunnable machine-readable environment audit. | `scripts/environment_audit.py` records current Python/CPU/memory/disk, package versions, Git state, and optional Torch CUDA/MPS availability in `reports/environment_audit.json`; it does not infer benchmark or biological results. |
 
 ## Milestones and Progress
 
 | Milestone | Status | Acceptance boundary |
 |---|---|---|
-| M0 Repository and environment audit | Complete | `pyproject.toml`, lock file, README, environment audit, and quality configuration exist. System-Python validation on 2026-07-16: pytest, ruff, and mypy are executable; the current full suite passes. |
+| M0 Repository and environment audit | Complete | `pyproject.toml`, lock file, README, rerunnable `scripts/environment_audit.py`, `reports/environment_audit.json`, and quality configuration exist. The current snapshot records Python 3.9.6, 8 logical CPUs, 8 GiB RAM, MPS available, and CUDA unavailable. |
 | M1 Data contract, fixture, registry | Complete | Synthetic fixture, canonical contract, directory registry validation, local and resumable HTTPS cache/checksum verification, and unmapped-gene reporting implemented. Latest validation on 2026-07-16: 32 total pytest tests passed; no network or real data used. |
 | M2 OOD splits and leakage audit | Complete | Eight OOD protocols (including laboratory-held-out), both context modes, frozen partitions, hard-fail leakage audits, and a matrix CLI are implemented. Validation on 2026-07-16: 67 pytest tests, ruff, and mypy passed; `split-audit` emitted 16 rows with non-empty audit checks and a revision/seed manifest. |
 | M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
