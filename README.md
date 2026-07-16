@@ -4,7 +4,7 @@ PerturbShift-UQ is an auditable research platform for out-of-distribution single
 
 ## Status
 
-Implementation is in progress. Bounded public-data CPU smoke runs have been executed on three registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. A three-dataset leave-study-out smoke holding out Papalexi/Satija has been executed over 64 common genes under both `context-available` and `context-unavailable`. These are exploratory engineering evidence only; they are not leave-donor, leave-cell-type, laboratory, platform, drug, combination, or confirmatory external-generalization results.
+Implementation is in progress. Bounded public-data CPU smoke runs have been executed on four registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. Three-dataset leave-study-out, bounded leave-cell-type-out, and one-unit PC9 drug-combination smokes have also run. These are exploratory engineering evidence only; they are not donor, laboratory, platform, cross-species, broad-combination, or confirmatory external-generalization results.
 
 ## Development commands
 
@@ -23,12 +23,14 @@ python3 -m perturbshift_uq.cli split-audit --output-dir reports/split_audit
 python3 -m perturbshift_uq.cli real-ood-audit --max-common-genes 78 --output-dir reports/real_ood_audit configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 0 --output-dir reports/real_datlinger_bock_2017_seed0
+python3 -m perturbshift_uq.cli real-smoke configs/aissa_benevolenskaya_2021_smoke.json --seed 0 --output-dir reports/real_aissa_seed0
 python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_schraivogel_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
 python3 -m perturbshift_uq.cli real-ood-smoke --protocol leave-cell-type-out --held-out-value 'T cells' --max-common-genes 78 --output-dir reports/real_ood_celltype_tcells configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json
 ./scripts/run_synthetic_seeds.sh
 ./scripts/run_synthetic_ablation_matrix.sh
 ./scripts/run_real_celltype_ood_matrix.sh  # requires the registered files in data/cache
 ./scripts/run_real_papalexi_leave_study_matrix.sh  # requires the three registered files in data/cache
+./scripts/run_real_papalexi_capacity_matrix.sh  # matched real-data capacity matrix
 ```
 
 `split-audit` writes the deterministic synthetic OOD/context matrix, its machine-readable audit checks, and a revision/seed manifest.
