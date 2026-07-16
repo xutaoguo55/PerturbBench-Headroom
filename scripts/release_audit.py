@@ -1,0 +1,101 @@
+"""Audit release inputs and locally executable quality gates without fabricating results."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+REQUIRED_FILES = (
+    "PLAN.md",
+    "README.md",
+    "REPRODUCIBILITY_CHECKLIST.md",
+    "LIMITATIONS.md",
+    "MODEL_CARD.md",
+    "docs/MODEL_CARD.md",
+    "docs/BENCHMARK_PROTOCOL.md",
+    "docs/DATASETS.md",
+    "Dockerfile",
+    "requirements.lock",
+    "pyproject.toml",
+)
+
+
+def command_status(root: Path, command: list[str]) -> dict[str, object]:
+    result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+    return {
+        "command": " ".join(command),
+        "returncode": result.returncode,
+        "passed": result.returncode == 0,
+        "stdout_tail": result.stdout[-500:],
+        "stderr_tail": result.stderr[-500:],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--output", type=Path, default=Path("reports/release_audit.json"))
+    args = parser.parse_args()
+    root = args.root.resolve()
+    required = {path: (root / path).is_file() for path in REQUIRED_FILES}
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True
+    ).stdout.decode().split("\0")
+    oversized = []
+    for relative in tracked:
+        if (
+            relative
+            and (root / relative).is_file()
+            and (root / relative).stat().st_size > 50_000_000
+        ):
+            oversized.append(relative)
+
+    checks = [
+        command_status(root, ["python3", "-m", "pytest", "-q"]),
+        command_status(root, ["python3", "-m", "ruff", "check", "src", "tests"]),
+        command_status(root, ["python3", "-m", "mypy", "src"]),
+        command_status(
+            root,
+            [
+                "python3",
+                "-m",
+                "perturbshift_uq.cli",
+                "dataset",
+                "validate",
+                "--registry-dir",
+                "configs/datasets",
+            ],
+        ),
+    ]
+    engines = {
+        name: shutil.which(name) is not None
+        for name in ("docker", "podman", "apptainer", "singularity")
+    }
+    payload = {
+        "required_files": required,
+        "missing_required_files": [path for path, present in required.items() if not present],
+        "tracked_files_over_50MB": oversized,
+        "quality_checks": checks,
+        "container_engines": engines,
+        "container_build_verified": False,
+        "notes": [
+            "Container build is false unless an image build and smoke are actually executed.",
+            "This audit does not convert missing external data or hardware into a pass.",
+        ],
+    }
+    output = args.output if args.output.is_absolute() else root / args.output
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    failed = bool(payload["missing_required_files"] or oversized) or any(
+        not check["passed"] for check in checks
+    )
+    print(f"release audit written: {output}")
+    print(f"quality={'pass' if not failed else 'fail'}; container_build_verified=false")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

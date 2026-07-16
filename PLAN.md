@@ -196,6 +196,12 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Next: perform a real container build and CPU smoke inside the image when an approved container engine becomes available.
 - Blocker: local container-engine availability.
 
+### M9 (release audit)
+
+- Completed: added `scripts/release_audit.py`, which emits a machine-readable JSON audit for required release files, tracked files over 50 MB, pytest/ruff/mypy, dataset registry validation, and container-engine availability.
+- Actual verification: `PYTHONPATH=src python3 scripts/release_audit.py --output /tmp/release_audit.json` returned quality pass; the audit found no missing required files, no tracked file over 50 MB, all four quality checks passed, and all local container engines unavailable. `container_build_verified` therefore remains false.
+- Boundary: the script intentionally does not claim a container build or GPU run without executing those operations.
+
 ### M1/M7 data-ingress hardening
 
 - Completed: version-keyed registry loading, duplicate detection, expanded experimental provenance fields, HTTPS-only source enforcement, safe cache filenames, resumable `.partial` downloads, exact expected-size checks, SHA-256 promotion, and `dataset validate` / `dataset fetch` CLI commands.
