@@ -25,8 +25,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, and two uncertainty sources pass CPU unit test. Validation on 2026-07-16: 23 pytest tests passed; ruff passed. |
 | M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
 | M7 Registered real-data external evaluation | Pending / blocked by data registration | No licensed, checksum-verified small public dataset is registered yet; no download or benchmark has been attempted. |
-| M8 Statistics, ablations, failures | Pending | Three seeds and paired unit-level bootstrap are reported. |
-| M9 Reproducibility release | In progress | Documentation, model card, limitations, checklist, and CPU smoke CLI exist; container and type check remain incomplete. |
+| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, and three synthetic seed runs are complete; real-data statistics and ablations remain pending. |
+| M9 Reproducibility release | In progress | Documentation, configuration, type check, CPU smoke CLI, and Dockerfile exist; Docker cannot be built locally because no Docker executable is installed. |
 
 ## Non-negotiable Protocol
 
@@ -98,9 +98,23 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 - Completed: README development commands, benchmark protocol, model card, limitations, reproducibility checklist, technical report, and synthetic CPU smoke CLI.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. The output is explicitly classified as synthetic engineering validation.
-- Remaining: Docker/Apptainer, a passing type check, registered public data evaluation, and release-grade documentation updates after M7/M8.
-- Next: commit current validated implementation, rerun smoke with revision provenance, then assess M7 data registration.
+- Remaining: Docker/Apptainer build validation, registered public data evaluation, and release-grade documentation updates after M7/M8.
+- Next: assess a compliant M7 dataset manifest and implement its adapter configuration.
 - Blocker: M7 requires a pre-approved, licensed small public dataset; none has been registered.
+
+### M8 (partial)
+
+- Completed: paired perturbation-context bootstrap, risk-coverage curve, failure-case table, and three actual synthetic seed runs.
+- Actual verification: `./scripts/run_synthetic_seeds.sh` completed. Macro RMSE was 0.169915, 0.143948, and 0.146497 for seeds 0, 1, and 2. Per-run CSV/JSON artifacts were written to ignored `reports/synthetic_seed_*` directories.
+- Boundary: these are synthetic-fixture results, not real-data statistics or a scientific conclusion.
+- Remaining: three-seed real-data analyses, hierarchical dataset summaries, and capacity/GRN ablations.
+- Blocker: M7 dataset registration.
+
+### M9 (additional progress)
+
+- Completed: strict JSON smoke configuration, AnnData local-file adapter, Dockerfile, and an executed `python3 -m mypy src` type check.
+- Actual verification: `python3 -m pytest -q` returned `29 passed`; ruff passed; mypy reported `Success: no issues found in 16 source files`.
+- Finding: Docker is not installed on this host, so the Dockerfile has not been built and this is not reported as verified.
 
 ## Current External-Data Gate
 

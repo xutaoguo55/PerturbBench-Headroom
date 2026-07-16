@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
+
 from perturbshift_uq.contracts import PerturbationDataset
 from perturbshift_uq.splits import ContextMode, FrozenSplit, Protocol
 
@@ -18,7 +20,7 @@ class LeakageAudit:
     checked: tuple[str, ...]
 
 
-def _values(dataset: PerturbationDataset, indices: object, column: str) -> set[str]:
+def _values(dataset: PerturbationDataset, indices: list[int] | np.ndarray, column: str) -> set[str]:
     return set(dataset.obs.iloc[indices][column].astype(str))
 
 

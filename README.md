@@ -13,10 +13,13 @@ python3 -m pip install -e '.[dev]'
 python3 -m pytest -q
 python3 -m ruff check src tests
 python3 -m mypy src
-python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke
+python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
+./scripts/run_synthetic_seeds.sh
 ```
 
-The synthetic CPU smoke command was executed on 2026-07-16. It is an engineering test, not a real-data benchmark; see `reports/technical_report.md`.
+The synthetic CPU smoke command and its three-seed wrapper were executed on 2026-07-16. They are engineering tests, not real-data benchmarks; see `reports/technical_report.md`.
+
+`Dockerfile` defines the release container. Docker is not installed on the audited host, so its build remains unverified.
 
 ## Data policy
 

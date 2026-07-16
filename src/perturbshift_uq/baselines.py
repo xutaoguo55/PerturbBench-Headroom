@@ -5,6 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 import numpy as np
+import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import OneHotEncoder
@@ -17,7 +18,7 @@ class Baseline(ABC):
     def fit(self, table: DeltaTable) -> "Baseline": ...
 
     @abstractmethod
-    def predict(self, metadata: object) -> np.ndarray: ...
+    def predict(self, metadata: pd.DataFrame) -> np.ndarray: ...
 
 
 class MeanBaseline(Baseline):
@@ -36,7 +37,7 @@ class MeanBaseline(Baseline):
             self.means[str(value)] = table.delta[group.index].mean(axis=0)
         return self
 
-    def predict(self, metadata: object) -> np.ndarray:
+    def predict(self, metadata: pd.DataFrame) -> np.ndarray:
         assert self.global_mean is not None
         frame = metadata
         if self.mode == "global":
@@ -50,7 +51,7 @@ class NoChange(Baseline):
         self.n_genes = table.delta.shape[1]
         return self
 
-    def predict(self, metadata: object) -> np.ndarray:
+    def predict(self, metadata: pd.DataFrame) -> np.ndarray:
         return np.zeros((len(metadata), self.n_genes))
 
 
@@ -61,7 +62,7 @@ class LinearBaseline(Baseline):
         self.model = Ridge(alpha=alpha)
         self.pca: PCA | None = None
 
-    def _features(self, metadata: object, fit: bool = False) -> np.ndarray:
+    def _features(self, metadata: pd.DataFrame, fit: bool = False) -> np.ndarray:
         values = metadata[["context", "perturbation"]]
         return self.encoder.fit_transform(values) if fit else self.encoder.transform(values)
 
@@ -74,7 +75,7 @@ class LinearBaseline(Baseline):
         self.model.fit(features, target)
         return self
 
-    def predict(self, metadata: object) -> np.ndarray:
+    def predict(self, metadata: pd.DataFrame) -> np.ndarray:
         prediction = self.model.predict(self._features(metadata))
         return self.pca.inverse_transform(prediction) if self.pca is not None else prediction
 
@@ -92,7 +93,7 @@ class NearestNeighborBaseline(MeanBaseline):
             self.family_means[str(family)] = table.delta[group.index].mean(axis=0)
         return self
 
-    def predict(self, metadata: object) -> np.ndarray:
+    def predict(self, metadata: pd.DataFrame) -> np.ndarray:
         assert self.global_mean is not None
         return np.vstack(
             [

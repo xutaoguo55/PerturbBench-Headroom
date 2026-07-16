@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import asdict, dataclass
+from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
@@ -25,7 +26,9 @@ class MetricRow:
     top_k_recall: float
 
 
-def _safe_correlation(function: object, truth: np.ndarray, prediction: np.ndarray) -> float:
+def _safe_correlation(
+    function: Callable[[np.ndarray, np.ndarray], Any], truth: np.ndarray, prediction: np.ndarray
+) -> float:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", ConstantInputWarning)
         value = function(truth, prediction).statistic
