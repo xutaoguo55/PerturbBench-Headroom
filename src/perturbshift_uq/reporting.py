@@ -92,15 +92,24 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     combined = {
         section: pd.concat(parts, ignore_index=True) for section, parts in tables.items()
     }
+    output_names = {
+        "benchmark": "benchmark_results.csv",
+        "calibration": "calibration_results.csv",
+        "ablation": "ablation_results.csv",
+        "failure_cases": "failure_cases.csv",
+        "selective_risk": "selective_risk_results.csv",
+    }
     for section, table in combined.items():
-        table.to_csv(output_directory / f"{section}_results.csv", index=False)
+        table.to_csv(output_directory / output_names[section], index=False)
     (output_directory / "run_manifests.json").write_text(
         json.dumps(manifests, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
 
+    seed_model_summary = (
+        combined["benchmark"].groupby(["seed", "model"], sort=True)["rmse"].mean().reset_index()
+    )
     model_summary = (
-        combined["benchmark"]
-        .groupby("model", sort=True)["rmse"]
+        seed_model_summary.groupby("model", sort=True)["rmse"]
         .agg(["mean", "std", "count"])
         .reset_index()
     )

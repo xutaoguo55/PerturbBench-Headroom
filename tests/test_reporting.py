@@ -30,4 +30,5 @@ def test_aggregate_benchmark_runs_writes_canonical_outputs(tmp_path: Path) -> No
     aggregate_benchmark_runs([run], output)
     assert (output / "benchmark_results.csv").exists()
     assert (output / "calibration_results.csv").exists()
+    assert (output / "failure_cases.csv").exists()
     assert "exploratory" in (output / "benchmark_report.md").read_text(encoding="utf-8")
