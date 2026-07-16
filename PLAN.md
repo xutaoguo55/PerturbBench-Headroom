@@ -45,6 +45,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Extended `real-ood-audit` with a separate `prediction_status` and control-support error. | A constructible split is not sufficient for a trainable pseudobulk prediction run; the audit now identifies candidates whose training/calibration delta labels would require evaluation-only controls. |
 | 2026-07-16 | Added `scripts/run_real_celltype_ood_matrix.sh`. | The clean three-seed cell-type matrix is now reproducible from one bounded command for both context-access policies; it only uses already registered cached files and does not alter frozen splits or thresholds. |
 | 2026-07-16 | Added a control-supported synthetic combination model contract test. | It removes non-held perturbations from the held context, preserves controls, and verifies the residual model can fit and predict a held combination without requiring evaluation controls for model fitting; the current real CTSD slice does not satisfy this support condition. |
+| 2026-07-16 | Registered the independent Aissa/Benevolenskaya PC9 drug AnnData file after verifying Zenodo provenance, CC-BY-4.0 licensing, size, and SHA-256. | The 45.9 MB file contains explicit control, two single drugs, and one combination. Empty cell-type/replicate metadata and 14,580 non-positive library sizes are recorded limitations; the adapter applies a predeclared `min_library_size=1` QC filter and reports the exclusion. |
+| 2026-07-16 | Preserved the Aissa combination smoke as a one-unit exploratory result and made single-row low-rank predictions obey the shared 2-D contract. | The held combination yields one GEO aggregate unit, so paired bootstrap CIs are not estimable and are recorded as missing (`n_units=1`). The three-seed result is not confirmatory and does not establish drug-combination generalization. |
 
 ## Milestones and Progress
 
@@ -266,6 +268,15 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Negative finding: in both access modes, context residual mean RMSE was 0.279184, while no-change mean RMSE was 0.215933. The residual model beat ridge narrowly but remained far worse than the no-change baseline.
 - Calibration and abstention finding: mean 90% coverage was 0.950309, so interval coverage was conservative in this direction. Validation-selected abstention retained all test units, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
 - Boundary: this closes only the reverse direction of the same two-study smoke. It does not create a confirmatory leave-study benchmark or rescue the method-level claim, because both directions still fail the strongest simple baseline.
+
+### M7 (independent PC9 drug-combination smoke)
+
+- Completed: registered and downloaded `AissaBenevolenskaya2021_PC9_drug` from Zenodo record 10044268. The cached 45,919,115-byte AnnData passed registry checksum validation; SHA-256 is `b15a47195aae031dfcba94c6f7f080f1d7e5c69d46b070d49132ee2a1bb8bb99` and the manifest records CC-BY-4.0 provenance.
+- Actual verification: `real-smoke` completed for seeds 0, 1, and 2 and `report` aggregated `reports/real_aissa_summary/`. The held `osimertinib+crizotinib` test had one perturbation-context/GEO unit per seed. Three-seed RMSE was `0.022727 +/- 0.001130` for context residual, additive, ridge, low-rank, context mean, perturbation mean, global mean, and pathway-neighbor; no-change was `0.031277 +/- 0.003340`.
+- Calibration/abstention boundary: one test unit makes paired bootstrap inference unavailable (`n_units=1`, CI fields missing). The 80/90/95% coverage estimates were all 0 in this single unit, and validation-only abstention retained no unit; these are descriptive diagnostics, not calibrated population claims.
+- Data limitation: `celltype` and `replicate` are empty in the source, so this run cannot support cell-type or donor/replicate generalization claims. The adapter excluded 14,580 cells with `ncounts <= 0` under the manifest's predeclared QC rule.
+- Next: use this file only as an independent drug/combination engineering smoke; obtain a second genuinely independent drug/platform study with informative replicate and context controls before any confirmatory combination or external-generalization analysis.
+- Blocker: no donor-resolved or laboratory/platform-diverse public dataset is currently registered; no real GRN ablation or GPU run has been performed.
 
 ## Required Tasks
 

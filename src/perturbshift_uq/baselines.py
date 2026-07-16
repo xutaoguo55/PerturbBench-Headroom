@@ -77,7 +77,13 @@ class LinearBaseline(Baseline):
 
     def predict(self, metadata: pd.DataFrame) -> np.ndarray:
         prediction = self.model.predict(self._features(metadata))
-        return self.pca.inverse_transform(prediction) if self.pca is not None else prediction
+        if self.pca is not None:
+            # sklearn returns a 1-D vector when a one-component target is
+            # inverse-transformed from a single-row prediction.  Preserve the
+            # shared (n_units, n_genes) prediction contract for all baselines.
+            prediction = np.atleast_2d(prediction)
+            return self.pca.inverse_transform(prediction)
+        return np.atleast_2d(prediction)
 
 
 class NearestNeighborBaseline(MeanBaseline):

@@ -31,3 +31,9 @@ def test_each_baseline_uses_shared_contract_and_shape(
     prediction = baseline_catalog()[name].fit(train).predict(test.metadata)
     assert prediction.shape == test.delta.shape
     assert np.isfinite(prediction).all()
+
+
+def test_low_rank_baseline_preserves_single_row_shape(tables: tuple[object, object]) -> None:
+    train, test = tables
+    prediction = baseline_catalog()["low_rank"].fit(train).predict(test.metadata.iloc[:1])
+    assert prediction.shape == (1, train.delta.shape[1])

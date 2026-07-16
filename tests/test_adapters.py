@@ -136,6 +136,50 @@ def test_anndata_adapter_supports_audited_constants_and_bounded_subset(tmp_path:
     assert np.all(output.expression >= 0)
 
 
+def test_anndata_adapter_filters_nonpositive_library_sizes(tmp_path: Path) -> None:
+    ad = pytest.importorskip("anndata")
+    import numpy as np
+    import pandas as pd
+
+    path = tmp_path / "qc.h5ad"
+    ad.AnnData(
+        X=np.array([[0.0, 0.0], [2.0, 1.0], [3.0, 2.0]]),
+        obs=pd.DataFrame(
+            {
+                "pert": ["control", "control", "P1"],
+                "rep": ["r0", "r1", "r0"],
+                "type": ["K562"] * 3,
+                "library": [0.0, 3.0, 5.0],
+            }
+        ),
+    ).write_h5ad(path)
+    manifest = DatasetManifest(
+        name="qc",
+        version="1",
+        source_url="https://example.invalid/qc.h5ad",
+        accession="TEST-QC",
+        license="CC-BY-4.0",
+        sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        species="human",
+        gene_id_version="symbols-as-reported",
+    )
+    fields = AnnDataFieldMap(
+        "__index__", "unused", "unused", "unused", "unused", "type", "unused",
+        "pert", "unused", "unused", "unused", "rep", ("control",),
+    )
+    output = AnnDataAdapter(
+        fields,
+        constant_fields={
+            "study": "s", "laboratory": "l", "donor": "d", "batch": "b",
+            "context": "ctx", "perturbation_family": "family", "dose": "0", "time": "24",
+        },
+        library_size_field="library",
+        min_library_size=1.0,
+    ).load(path, manifest)
+    assert output.n_cells == 2
+    assert output.obs["perturbation"].tolist() == ["control", "P1"]
+
+
 def test_anndata_adapter_selects_explicit_gene_ids_in_order(tmp_path: Path) -> None:
     ad = pytest.importorskip("anndata")
     import numpy as np

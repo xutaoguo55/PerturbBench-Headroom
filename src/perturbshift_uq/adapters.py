@@ -44,6 +44,7 @@ class AnnDataAdapter:
         max_genes: Optional[int] = None,
         gene_ids: Optional[Sequence[str]] = None,
         library_size_field: Optional[str] = None,
+        min_library_size: Optional[float] = None,
         target_sum: float = 10_000.0,
         log1p: bool = False,
         replicate_with_perturbation: bool = False,
@@ -57,6 +58,7 @@ class AnnDataAdapter:
         self.max_genes = max_genes
         self.gene_ids = tuple(gene_ids) if gene_ids is not None else None
         self.library_size_field = library_size_field
+        self.min_library_size = min_library_size
         self.target_sum = target_sum
         self.log1p = log1p
         self.replicate_with_perturbation = replicate_with_perturbation
@@ -76,6 +78,15 @@ class AnnDataAdapter:
         keep = ~perturbation.isin(self.excluded_perturbations).to_numpy()
         if self.included_perturbations:
             keep &= perturbation.isin(self.included_perturbations).to_numpy()
+        if self.min_library_size is not None:
+            if self.library_size_field is None:
+                raise RegistryError("min_library_size requires library_size_field")
+            if self.library_size_field not in source_obs:
+                raise RegistryError(
+                    f"AnnData obs is missing library-size field: {self.library_size_field}"
+                )
+            library_sizes = source_obs[self.library_size_field].astype(float).to_numpy()
+            keep &= np.isfinite(library_sizes) & (library_sizes >= self.min_library_size)
         selected = np.flatnonzero(keep)
         if self.max_cells_per_perturbation_replicate is not None:
             rng = np.random.default_rng(self.seed)

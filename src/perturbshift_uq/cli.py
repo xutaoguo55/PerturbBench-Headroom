@@ -272,6 +272,7 @@ def _load_anndata_dataset(
         max_genes=None if gene_ids is not None else settings.max_genes,
         gene_ids=gene_ids,
         library_size_field=settings.library_size_field,
+        min_library_size=settings.min_library_size,
         target_sum=settings.target_sum,
         log1p=settings.log1p,
         replicate_with_perturbation=settings.replicate_with_perturbation,
@@ -555,15 +556,38 @@ def real_smoke(
     comparisons = []
     for name in sorted(set(metrics["model"]) - {"context_residual"}):
         reference_metrics = metrics.loc[metrics["model"] == name]
-        comparison = paired_bootstrap(
-            model_metrics,
-            reference_metrics,
-            metric="rmse",
-            model="context_residual",
-            reference=name,
-            seed=effective_seed,
+        shared_units = model_metrics[["unit_id", "rmse"]].merge(
+            reference_metrics[["unit_id", "rmse"]], on="unit_id", how="inner"
+        ).dropna()
+        if len(shared_units) < 2:
+            # Keep the run auditable, but do not invent an inferential CI for
+            # a one-unit smoke split.
+            comparisons.append(
+                {
+                    "metric": "rmse",
+                    "model": "context_residual",
+                    "reference": name,
+                    "point_difference": float(
+                        shared_units["rmse_x"].iloc[0] - shared_units["rmse_y"].iloc[0]
+                    )
+                    if len(shared_units) == 1
+                    else float("nan"),
+                    "ci_lower": float("nan"),
+                    "ci_upper": float("nan"),
+                    "n_units": int(len(shared_units)),
+                }
+            )
+            continue
+        comparisons.append(
+            paired_bootstrap(
+                model_metrics,
+                reference_metrics,
+                metric="rmse",
+                model="context_residual",
+                reference=name,
+                seed=effective_seed,
+            ).__dict__
         )
-        comparisons.append(comparison.__dict__)
 
     run_manifest = RunManifest(
         run_id=f"{manifest.name}-real-cpu-smoke",

@@ -69,6 +69,7 @@ class AnnDataSmokeConfig:
     max_cells_per_perturbation_replicate: int = 100
     max_genes: int = 512
     library_size_field: Optional[str] = None
+    min_library_size: Optional[float] = None
     target_sum: float = 10_000.0
     log1p: bool = True
     replicate_with_perturbation: bool = True
@@ -108,6 +109,10 @@ class AnnDataSmokeConfig:
             raise ValueError("included_perturbations must contain an explicit control value")
         if self.max_cells_per_perturbation_replicate <= 0 or self.max_genes <= 0:
             raise ValueError("smoke subset limits must be positive")
+        if self.min_library_size is not None and self.min_library_size < 0:
+            raise ValueError("min_library_size must be non-negative")
+        if self.min_library_size is not None and self.library_size_field is None:
+            raise ValueError("min_library_size requires library_size_field")
         if not 0 < self.nominal_coverage < 1:
             raise ValueError("nominal_coverage must be between zero and one")
         if self.model_rank <= 0 or self.ensemble_size <= 0:
