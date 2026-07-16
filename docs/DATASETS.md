@@ -49,3 +49,13 @@ python3 -m perturbshift_uq.cli report reports/real_leave_study_schraivogel_unava
 ```
 
 The generated root-level report artifacts, `reports/leave_study_smoke_summary/`, and `reports/leave_study_unavailable_smoke_summary/` artifacts are committed because they are small machine-readable evidence. Per-run directories and raw AnnData caches remain ignored.
+
+## OOD Capability Audit
+
+The capability audit checks which held-out values can form a non-empty split in the registered files without fitting a model:
+
+```bash
+python3 -m perturbshift_uq.cli real-ood-audit --max-common-genes 78 --output-dir reports/real_ood_audit configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json
+```
+
+The audit writes `ood_capability.csv`, `ood_capability.json`, and a revision/seed manifest. On the 2026-07-16 cached-data run, 142 of 144 protocol/value/context combinations were supported and passed the hard leakage audit. The two unsupported combinations were donor-out cases because both manifests explicitly encode donor as `not-reported-in-h5ad`; they are data-capability findings, not model results. This audit does not replace a frozen predictive benchmark.

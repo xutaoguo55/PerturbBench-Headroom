@@ -41,6 +41,7 @@ from perturbshift_uq.fixtures import make_synthetic_dataset
 from perturbshift_uq.grn import GeneNetworkPrior, load_gene_network_prior
 from perturbshift_uq.leakage import audit_split
 from perturbshift_uq.models import ContextResidualModel
+from perturbshift_uq.ood_audit import audit_protocol_matrix
 from perturbshift_uq.pseudobulk import DeltaTable, build_delta_table
 from perturbshift_uq.reporting import (
     RunManifest,
@@ -82,6 +83,55 @@ def fetch_dataset(manifest_path: Path, cache_dir: Path = Path("data/cache")) -> 
     manifest = load_manifest(manifest_path)
     destination = download_registered_file(manifest, cache_dir)
     typer.echo(f"verified dataset cache: {destination}")
+
+
+@app.command("real-ood-audit")
+def real_ood_audit(
+    configs: list[Path],
+    output_dir: Path = Path("reports/real_ood_audit"),
+    seed: int = 0,
+    max_common_genes: int = 256,
+) -> None:
+    """Audit OOD protocol capability on registered AnnData without fitting a model."""
+    if not configs:
+        raise typer.BadParameter("at least one AnnData config is required")
+    if max_common_genes <= 0:
+        raise typer.BadParameter("max_common_genes must be positive")
+    common_genes = set.intersection(*[_read_var_names(config) for config in configs])
+    if not common_genes:
+        raise typer.BadParameter("registered AnnData configs have no shared var_names")
+    selected_genes = tuple(sorted(common_genes)[:max_common_genes])
+    loaded = [_load_anndata_dataset(config, seed, selected_genes) for config in configs]
+    datasets = [item[0] for item in loaded]
+    manifests = [item[2] for item in loaded]
+    dataset = concatenate_datasets(
+        datasets,
+        dataset_id="ood_audit_dataset",
+        dataset_version="+".join(manifest.version for manifest in manifests),
+    )
+    results = audit_protocol_matrix(dataset, seed=seed)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    results.to_csv(output_dir / "ood_capability.csv", index=False)
+    (output_dir / "ood_capability.json").write_text(
+        results.to_json(orient="records", indent=2) + "\n", encoding="utf-8"
+    )
+    manifest = {
+        "git_revision": current_git_revision(Path.cwd()),
+        "configs": [str(config) for config in configs],
+        "source_datasets": [manifest.name for manifest in manifests],
+        "seed": seed,
+        "common_gene_count": len(common_genes),
+        "selected_gene_count": len(selected_genes),
+        "n_rows": len(results),
+        "supported_rows": int((results["status"] == "supported").sum()),
+        "unsupported_rows": int((results["status"] == "unsupported").sum()),
+    }
+    (output_dir / "ood_capability_manifest.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    typer.echo(
+        f"real OOD capability audit complete; rows={len(results)}; outputs={output_dir}"
+    )
 
 
 @app.command("report")

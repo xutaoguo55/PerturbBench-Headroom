@@ -20,6 +20,7 @@ python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --out
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_grn_smoke.json --output-dir reports/smoke_grn
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_torch_cpu_smoke.json --output-dir /tmp/perturbshift_torch_smoke
 python3 -m perturbshift_uq.cli split-audit --output-dir reports/split_audit
+python3 -m perturbshift_uq.cli real-ood-audit --max-common-genes 78 --output-dir reports/real_ood_audit configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 0 --output-dir reports/real_datlinger_bock_2017_seed0
 python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_schraivogel_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020

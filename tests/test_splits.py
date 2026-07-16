@@ -4,6 +4,7 @@ import pytest
 
 from perturbshift_uq.fixtures import make_synthetic_dataset
 from perturbshift_uq.leakage import LeakageError, audit_split
+from perturbshift_uq.ood_audit import audit_protocol_matrix
 from perturbshift_uq.splits import ContextMode, Protocol, build_split
 
 
@@ -43,3 +44,12 @@ def test_replicate_leakage_is_a_hard_failure() -> None:
     )
     with pytest.raises(LeakageError, match="replicate"):
         audit_split(dataset, invalid)
+
+
+def test_protocol_capability_audit_covers_all_protocols_and_modes() -> None:
+    dataset = make_synthetic_dataset()
+    results = audit_protocol_matrix(dataset, seed=0)
+    assert set(results["protocol"]) == {protocol.value for protocol in Protocol}
+    assert set(results["context_mode"]) == {mode.value for mode in ContextMode}
+    assert (results["status"] == "supported").all()
+    assert results["audit_checks"].str.contains("partition_disjointness").all()
