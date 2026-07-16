@@ -37,8 +37,8 @@ class SyntheticSmokeConfig:
             raise ValueError("backend must be sklearn or torch")
         if self.torch_epochs <= 0 or self.torch_learning_rate <= 0 or self.torch_batch_size <= 0:
             raise ValueError("torch training settings must be positive")
-        if self.device not in {"auto", "cpu", "cuda"}:
-            raise ValueError("device must be auto, cpu, or cuda")
+        if self.device not in {"auto", "cpu", "cuda", "mps"}:
+            raise ValueError("device must be auto, cpu, cuda, or mps")
         if not 0 <= self.grn_strength <= 1:
             raise ValueError("grn_strength must be between zero and one")
         if self.grn_prior_path is None and self.grn_strength:
@@ -121,8 +121,8 @@ class AnnDataSmokeConfig:
             raise ValueError("backend must be sklearn or torch")
         if self.torch_epochs <= 0 or self.torch_learning_rate <= 0 or self.torch_batch_size <= 0:
             raise ValueError("torch training settings must be positive")
-        if self.device not in {"auto", "cpu", "cuda"}:
-            raise ValueError("device must be auto, cpu, or cuda")
+        if self.device not in {"auto", "cpu", "cuda", "mps"}:
+            raise ValueError("device must be auto, cpu, cuda, or mps")
         if not 0 <= self.grn_strength <= 1:
             raise ValueError("grn_strength must be between zero and one")
         if self.grn_prior_path is None and self.grn_strength:

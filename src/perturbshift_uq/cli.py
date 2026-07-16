@@ -1,4 +1,4 @@
-"""Command line entry points for synthetic, auditable CPU smoke runs."""
+"""Command line entry points for synthetic and real auditable smoke runs."""
 
 from __future__ import annotations
 
@@ -415,7 +415,7 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
     metrics = pd.concat([model_metrics, guarded_metrics, baseline_metrics], ignore_index=True)
     manifest = RunManifest(
         run_id=(
-            "synthetic-cpu-smoke"
+            "synthetic-smoke"
             f"__rank-{settings.model_rank}__ensemble-{settings.ensemble_size}"
         ),
         dataset_id=dataset.dataset_id,
@@ -463,7 +463,7 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         output_dir / "risk_coverage.csv", index=False
     )
     typer.echo(
-        f"synthetic CPU smoke complete; macro RMSE={summary['rmse']:.4f}; outputs={output_dir}"
+        f"synthetic smoke complete; macro RMSE={summary['rmse']:.4f}; outputs={output_dir}"
     )
 
 

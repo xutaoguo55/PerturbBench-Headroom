@@ -21,7 +21,7 @@ This is a current-state audit of the PerturbShift-UQ goal. A requirement is mark
 | Package, wheel, CLI, tests, lint, type checks | `pyproject.toml`, `requirements.lock`, `scripts/release_audit.py`, `reports/release_audit.json`, latest temporary three-seed CPU smoke/report chain | Complete |
 | Remote CI definition | `.github/workflows/ci.yml` | Defined but not executed in this environment; remote status remains unverified |
 | Container build/runtime | `Dockerfile` input audit; no local container engine | Pending external runtime |
-| GPU execution | Optional Torch backend and CPU test; no CUDA device | Pending GPU hardware |
+| GPU execution | Optional Torch backend, CPU test, and `configs/synthetic_torch_mps_smoke.json` MPS smoke | Apple MPS verified locally; CUDA remains pending hardware |
 | Donor/laboratory/platform-wide external validation | Metadata/capability audit identifies unsupported strata | Pending data |
 | Cell-level distribution prediction | Explicit first-phase non-goal in `PLAN.md` | Deferred by scope |
 

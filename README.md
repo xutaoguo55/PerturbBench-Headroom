@@ -22,6 +22,7 @@ python3 -m perturbshift_uq.cli dataset fetch configs/datasets/sciplex3_a549.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_grn_smoke.json --output-dir reports/smoke_grn
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_torch_cpu_smoke.json --output-dir /tmp/perturbshift_torch_smoke
+python3 -m perturbshift_uq.cli smoke --config configs/synthetic_torch_mps_smoke.json --output-dir /tmp/perturbshift_torch_mps_smoke  # Apple MPS only
 python3 -m perturbshift_uq.cli split-audit --output-dir reports/split_audit
 python3 -m perturbshift_uq.cli real-ood-audit --max-common-genes 78 --output-dir reports/real_ood_audit configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
@@ -101,7 +102,7 @@ All bounded leave-study smoke results are negative exploratory results. With `Sc
 
 The package assembly was checked by building a no-dependency wheel and importing the CLI from a temporary installation target. The wheel check does not replace a full dependency or container build.
 
-The optional `TorchContextResidualModel` mirrors the sklearn model contract and supports `device="cpu"`, `device="cuda"`, or `device="auto"`. Its CPU contract test is included in the suite; no CUDA device is available in the current environment, so GPU execution remains unverified.
+The optional `TorchContextResidualModel` mirrors the sklearn model contract and supports `device="cpu"`, `device="cuda"`, `device="mps"`, or `device="auto"`. CPU and Apple MPS contract/smoke runs are verified in the current environment; CUDA remains unverified.
 
 Residual capacity is configuration-driven. The default synthetic smoke uses `model_rank: 2` and `ensemble_size: 3`; `configs/synthetic_capacity_rank1.json` and `configs/synthetic_capacity_rank4.json` provide two executed synthetic capacity checks. Their aggregate is written to `reports/synthetic_capacity_summary/` when the commands are rerun. These are engineering checks only, not real-data ablation evidence.
 

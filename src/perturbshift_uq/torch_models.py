@@ -32,7 +32,7 @@ def _torch_modules() -> tuple[Any, Any, Any]:
 
 
 class TorchContextResidualModel:
-    """Small trainable residual network with optional CUDA execution.
+    """Small trainable residual network with optional CUDA or Apple MPS execution.
 
     The model predicts a residual mean and log variance. Ensemble member variation
     provides epistemic uncertainty and the learned variance head provides residual
@@ -56,8 +56,8 @@ class TorchContextResidualModel:
             raise ValueError("rank, ensemble_size, epochs, and batch_size must be positive")
         if learning_rate <= 0:
             raise ValueError("learning_rate must be positive")
-        if device not in {"auto", "cpu", "cuda"}:
-            raise ValueError("device must be auto, cpu, or cuda")
+        if device not in {"auto", "cpu", "cuda", "mps"}:
+            raise ValueError("device must be auto, cpu, cuda, or mps")
         if not 0.0 <= grn_strength <= 1.0:
             raise ValueError("grn_strength must be between zero and one")
         self.baseline = baseline or MeanBaseline("global")
@@ -79,9 +79,19 @@ class TorchContextResidualModel:
     def _device(self, torch: Any) -> Any:
         if self.requested_device == "cuda" and not torch.cuda.is_available():
             raise RuntimeError("CUDA was requested but torch.cuda.is_available() is false")
-        name = "cuda" if self.requested_device == "cuda" or (
+        mps_available = bool(
+            hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+        )
+        if self.requested_device == "mps" and not mps_available:
+            raise RuntimeError("MPS was requested but torch.backends.mps.is_available() is false")
+        if self.requested_device == "cuda" or (
             self.requested_device == "auto" and torch.cuda.is_available()
-        ) else "cpu"
+        ):
+            name = "cuda"
+        elif self.requested_device == "mps" or (self.requested_device == "auto" and mps_available):
+            name = "mps"
+        else:
+            name = "cpu"
         self.device_name = name
         return torch.device(name)
 

@@ -43,3 +43,17 @@ def test_torch_backend_rejects_unavailable_cuda() -> None:
     dataset, train, _, controls = _training_tables()
     with pytest.raises(RuntimeError, match="CUDA was requested"):
         TorchContextResidualModel(epochs=1, device="cuda").fit(train, dataset, controls)
+
+
+def test_torch_backend_mps_contract_when_available() -> None:
+    torch = pytest.importorskip("torch")
+    if not hasattr(torch.backends, "mps") or not torch.backends.mps.is_available():
+        pytest.skip("MPS is unavailable")
+    dataset, train, test, controls = _training_tables()
+    model = TorchContextResidualModel(
+        rank=1, ensemble_size=1, epochs=1, batch_size=4, device="mps"
+    ).fit(train, dataset, controls, seed=4)
+    output = model.predict(test.metadata)
+    assert model.device_name == "mps"
+    assert output.mean.shape == test.delta.shape
+    assert np.isfinite(output.mean).all()
