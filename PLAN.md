@@ -47,6 +47,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added a control-supported synthetic combination model contract test. | It removes non-held perturbations from the held context, preserves controls, and verifies the residual model can fit and predict a held combination without requiring evaluation controls for model fitting; the current real CTSD slice does not satisfy this support condition. |
 | 2026-07-16 | Registered the independent Aissa/Benevolenskaya PC9 drug AnnData file after verifying Zenodo provenance, CC-BY-4.0 licensing, size, and SHA-256. | The 45.9 MB file contains explicit control, two single drugs, and one combination. Empty cell-type/replicate metadata and 14,580 non-positive library sizes are recorded limitations; the adapter applies a predeclared `min_library_size=1` QC filter and reports the exclusion. |
 | 2026-07-16 | Preserved the Aissa combination smoke as a one-unit exploratory result and made single-row low-rank predictions obey the shared 2-D contract. | The held combination yields one GEO aggregate unit, so paired bootstrap CIs are not estimable and are recorded as missing (`n_units=1`). The three-seed result is not confirmatory and does not establish drug-combination generalization. |
+| 2026-07-16 | Added a second independent study, Papalexi/Satija 2021 ECCITE arrayed RNA, and ran a three-seed three-dataset leave-study-out matrix in both context modes. | The 52.3 MB CC-BY-4.0 file has explicit controls and `hto` sample labels, but no donor/time/dose/laboratory fields. The matrix uses 64 audited common genes and is exploratory external validation only. |
 
 ## Milestones and Progress
 
@@ -277,6 +278,15 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Data limitation: `celltype` and `replicate` are empty in the source, so this run cannot support cell-type or donor/replicate generalization claims. The adapter excluded 14,580 cells with `ncounts <= 0` under the manifest's predeclared QC rule.
 - Next: use this file only as an independent drug/combination engineering smoke; obtain a second genuinely independent drug/platform study with informative replicate and context controls before any confirmatory combination or external-generalization analysis.
 - Blocker: no donor-resolved or laboratory/platform-diverse public dataset is currently registered; no real GRN ablation or GPU run has been performed.
+
+### M7 (three-dataset leave-study-out matrix)
+
+- Completed: registered `PapalexiSatija2021_eccite_arrayed_RNA` with verified 52,339,395-byte payload, SHA-256 `7f8b06d92955940c453b7bec5dec879d64c1b2e2667aa5b6f7bb4bbc6665d976`, Zenodo record 10044268 provenance, and CC-BY-4.0 metadata. The source contains THP-1 CRISPR perturbations, explicit controls, and `hto` sample labels; donor/time/dose/laboratory are not reported.
+- Actual verification: `real-smoke` completed for seeds 0, 1, and 2 (two held control/sample units per seed), and `reports/real_papalexi_summary/` was generated. The three-seed unit-macro RMSE was `0.052794 +/- 0.002793` for context residual versus `0.049936 +/- 0.003292` for no-change; validation-selected abstention retained zero, zero, and all units across the three seeds.
+- Actual verification: `real-study-smoke` held out Papalexi/Satija from the Schraivogel, Datlinger/Bock, and Papalexi three-dataset concatenation, using 64 sorted common genes. Both `context-available` and `context-unavailable` modes completed for seeds 0, 1, and 2; each run evaluated 12 units. Across the available-mode matrix, context residual RMSE was `0.112872` versus no-change `0.108434`; the null guard matched no-change. Mean 90% coverage was `0.993924` with coverage error `0.093924`.
+- Reproduction artifact: `scripts/run_real_papalexi_leave_study_matrix.sh` reruns both six-run access-policy matrices and aggregates them into `reports/leave_study_papalexi_summary/` and `reports/leave_study_papalexi_unavailable_summary/`.
+- Boundary: the held-out study is independent at the study/data-file level but all files originate from the same scPerturb Zenodo catalogue; this is not a broad confirmatory benchmark. No donor, laboratory, time, dose, or platform claim is supported, and the residual model remains below no-change in this matrix.
+- Next: complete predeclared real GRN/no-GRN and capacity ablations, then perform final statistical/failure-case synthesis without selecting datasets or thresholds on test outcomes.
 
 ## Required Tasks
 

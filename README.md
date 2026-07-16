@@ -4,7 +4,7 @@ PerturbShift-UQ is an auditable research platform for out-of-distribution single
 
 ## Status
 
-Implementation is in progress. Bounded public-data CPU smoke runs have been executed on two registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. Narrow two-dataset leave-study-out smoke runs have also been executed in both directions over the 78 shared genes under `context-available` and `context-unavailable`. These are exploratory engineering evidence only; they are not leave-donor, leave-cell-type, laboratory, platform, drug, combination, or confirmatory external-generalization results.
+Implementation is in progress. Bounded public-data CPU smoke runs have been executed on three registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. A three-dataset leave-study-out smoke holding out Papalexi/Satija has been executed over 64 common genes under both `context-available` and `context-unavailable`. These are exploratory engineering evidence only; they are not leave-donor, leave-cell-type, laboratory, platform, drug, combination, or confirmatory external-generalization results.
 
 ## Development commands
 
@@ -28,6 +28,7 @@ python3 -m perturbshift_uq.cli real-ood-smoke --protocol leave-cell-type-out --h
 ./scripts/run_synthetic_seeds.sh
 ./scripts/run_synthetic_ablation_matrix.sh
 ./scripts/run_real_celltype_ood_matrix.sh  # requires the registered files in data/cache
+./scripts/run_real_papalexi_leave_study_matrix.sh  # requires the three registered files in data/cache
 ```
 
 `split-audit` writes the deterministic synthetic OOD/context matrix, its machine-readable audit checks, and a revision/seed manifest.
@@ -102,4 +103,4 @@ Documentation entry points:
 
 ## Data policy
 
-Raw data, large matrices, checkpoints, and credentials are ignored by Git. Datasets must be registered with provenance, licence, checksum, expected size, experimental metadata, and access restrictions before use. `dataset fetch` resumes interrupted HTTPS transfers and only promotes a file after exact size and SHA-256 verification. The current public-data registry contains small Schraivogel/Steinmetz and Datlinger/Bock smoke files from Zenodo record 10044268; cached `.h5ad` files are not committed.
+Raw data, large matrices, checkpoints, and credentials are ignored by Git. Datasets must be registered with provenance, licence, checksum, expected size, experimental metadata, and access restrictions before use. `dataset fetch` resumes interrupted HTTPS transfers and only promotes a file after exact size and SHA-256 verification. The current public-data registry contains small Schraivogel/Steinmetz, Datlinger/Bock, Papalexi/Satija, and Aissa/Benevolenskaya smoke files from Zenodo record 10044268; cached `.h5ad` files are not committed.

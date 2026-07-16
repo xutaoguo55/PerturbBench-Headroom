@@ -16,8 +16,9 @@ This document records the currently registered public-data smoke inputs and reje
 |---|---|---|---:|---|---|
 | `SchraivogelSteinmetz2020_TAP_SCREEN_chr11` | `configs/datasets/schraivogel_chr11.json` | `configs/schraivogel_chr11_smoke.json` | 21,815,981 bytes | `3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61` | Single-study leave-perturbation-out smoke; with Datlinger/Bock, bounded leave-study-out smoke over 78 shared genes |
 | `DatlingerBock2017_TCR_CRISPR` | `configs/datasets/datlinger_bock_2017.json` | `configs/datlinger_bock_2017_smoke.json` | 39,085,166 bytes | `2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da` | Single-study leave-perturbation-out smoke; with Schraivogel, bounded leave-study-out smoke over 78 shared genes |
+| `PapalexiSatija2021_eccite_arrayed_RNA` | `configs/datasets/papalexi_satija_2021_eccite_arrayed_rna.json` | `configs/papalexi_satija_2021_eccite_arrayed_rna_smoke.json` | 52,339,395 bytes | `7f8b06d92955940c453b7bec5dec879d64c1b2e2667aa5b6f7bb4bbc6665d976` | Bounded THP-1 leave-perturbation-out smoke; held-study matrix over 64 common genes; no donor/time/dose/laboratory claim |
 
-Both registered files are from Zenodo record 10044268 under CC-BY-4.0. Both are harmonized scPerturb 1.3 AnnData files. Their `var_names` intersection contains 78 genes, which is now used by the bounded `real-study-smoke` command in both context-available and context-unavailable modes. They are useful for engineering smoke tests, but they do not establish donor, cell-type, laboratory, cross-platform, drug, combination, or confirmatory broad external generalization.
+All three registered files are from Zenodo record 10044268 under CC-BY-4.0 and are harmonized scPerturb 1.3 AnnData files. The first two share 78 genes; the three-dataset Papalexi held-study matrix uses 64 sorted common genes. These files are useful for engineering smoke tests, but they do not establish donor, cell-type, laboratory, cross-platform, drug, combination, or confirmatory broad external generalization.
 
 ## Rejected Candidates
 
@@ -31,6 +32,7 @@ Both registered files are from Zenodo record 10044268 under CC-BY-4.0. Both are 
 python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
 python3 -m perturbshift_uq.cli dataset fetch configs/datasets/schraivogel_chr11.json
 python3 -m perturbshift_uq.cli dataset fetch configs/datasets/datlinger_bock_2017.json
+python3 -m perturbshift_uq.cli dataset fetch configs/datasets/papalexi_satija_2021_eccite_arrayed_rna.json
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 1 --output-dir reports/real_schraivogel_chr11_seed1
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 2 --output-dir reports/real_schraivogel_chr11_seed2
@@ -47,6 +49,7 @@ python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --context-mode context-
 python3 -m perturbshift_uq.cli real-study-smoke --seed 1 --context-mode context-unavailable --output-dir reports/real_leave_study_schraivogel_unavailable_seed1 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
 python3 -m perturbshift_uq.cli real-study-smoke --seed 2 --context-mode context-unavailable --output-dir reports/real_leave_study_schraivogel_unavailable_seed2 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
 python3 -m perturbshift_uq.cli report reports/real_leave_study_schraivogel_unavailable_seed0 reports/real_leave_study_schraivogel_unavailable_seed1 reports/real_leave_study_schraivogel_unavailable_seed2 --output-dir reports/leave_study_unavailable_smoke_summary
+./scripts/run_real_papalexi_leave_study_matrix.sh
 ```
 
 The generated root-level report artifacts, `reports/leave_study_smoke_summary/`, and `reports/leave_study_unavailable_smoke_summary/` artifacts are committed because they are small machine-readable evidence. Per-run directories and raw AnnData caches remain ignored.

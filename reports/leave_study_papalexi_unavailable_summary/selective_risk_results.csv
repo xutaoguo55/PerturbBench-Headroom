@@ -1,0 +1,4 @@
+dataset_id,run_id,seed,threshold,coverage,selective_risk
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,0,0.4379398118071467,1.0,0.1321104266956589
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,1,0.4101160251701003,1.0,0.136504092562723
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,2,0.4016232933356277,1.0,0.1227422019120589

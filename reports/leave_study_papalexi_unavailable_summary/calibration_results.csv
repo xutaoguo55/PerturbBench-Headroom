@@ -1,0 +1,10 @@
+dataset_id,run_id,seed,nominal_coverage,coverage,coverage_error,interval_width
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,0,0.8,0.9557291666666666,0.1557291666666665,0.6928760183272084
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,0,0.9,0.9908854166666666,0.0908854166666666,1.0674441316888057
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,0,0.95,0.99609375,0.04609375,1.4573339902494773
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,1,0.8,0.9674479166666666,0.1674479166666665,0.802240465013138
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,1,0.9,0.9947916666666666,0.0947916666666666,1.222090553417207
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,1,0.95,0.9986979166666666,0.0486979166666666,1.8874024008194812
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,2,0.8,0.98828125,0.1882812499999999,0.8441470676673205
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,2,0.9,0.99609375,0.0960937499999999,1.4114440664223755
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-PapalexiSatija2021,2,0.95,0.9986979166666666,0.0486979166666666,1.8709728880540275
