@@ -5,7 +5,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_178
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,global_mean,0.6545009309132191,0.4123746716977763,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,low_rank,0.6544464068911017,0.41222171993394857,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,no_change,0.6525951794432795,0.4099305445582164,6
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,null_guarded_residual,0.653454903736783,0.41129323498308834,6
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,null_guarded_residual,0.6525951794432795,0.4099305445582164,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,pathway_neighbor,0.6545009309132191,0.4123746716977763,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,perturbation_mean,0.6545009309132191,0.4123746716977763,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,CTSD_+_1784725.23-P1P2,ridge,0.6545608555762258,0.41266388586395675,6
@@ -15,7 +15,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,global_mean,0.5923907302473109,0.4614348181230025,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,low_rank,0.592528156902697,0.4614197231381244,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,no_change,0.5911306920697991,0.46438606822965095,6
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,null_guarded_residual,0.5914745863128469,0.4634675603963473,6
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,null_guarded_residual,0.5911306920697991,0.46438606822965095,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,pathway_neighbor,0.5923907302473109,0.4614348181230025,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,perturbation_mean,0.5923907302473109,0.4614348181230025,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,IFITM2_-_308368.23-P1P2,ridge,0.5929961333475052,0.4609359463926555,6
@@ -25,7 +25,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,cont
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,global_mean,0.15162230475154093,0.012790589971905303,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,low_rank,0.15176048859442684,0.012809413183019355,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,no_change,0.1504775959850663,0.013448939881821713,3
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,null_guarded_residual,0.15093848593465511,0.014227009773429888,3
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,null_guarded_residual,0.1504775959850663,0.013448939881821713,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,pathway_neighbor,0.15162230475154093,0.012790589971905303,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,perturbation_mean,0.15162230475154093,0.012790589971905303,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,MYC-A,ridge,0.15259053305409598,0.01255068444351158,3
@@ -35,7 +35,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_5
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,global_mean,0.8843044483441788,0.44372103358372994,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,low_rank,0.8843767258223588,0.4437515340885207,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,no_change,0.8810703979467106,0.4455684980982528,12
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,null_guarded_residual,0.8822097751022927,0.4453629288739307,12
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,null_guarded_residual,0.8810703979467106,0.4455684980982528,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,pathway_neighbor,0.8843044483441788,0.44372103358372994,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,perturbation_mean,0.8843044483441788,0.44372103358372994,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RASSF7_+_561000.23-P1P2,ridge,0.8848675156652006,0.4440543543005105,12
@@ -45,7 +45,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_662
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,global_mean,0.5267124546780999,0.22134134841342173,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,low_rank,0.5268524437247663,0.2214018420244605,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,no_change,0.525578060118871,0.22235262183472285,9
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,null_guarded_residual,0.5253994001812052,0.22185548676200914,9
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,null_guarded_residual,0.525578060118871,0.22235262183472285,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,pathway_neighbor,0.5267124546780999,0.22134134841342173,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,perturbation_mean,0.5267124546780999,0.22134134841342173,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_+_6624578.23-P1P2,ridge,0.5270953484741011,0.22123541358575524,9
@@ -55,7 +55,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_662
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,global_mean,0.6195180593660534,0.30706389612762686,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,low_rank,0.6196207094513666,0.30714625966593534,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,no_change,0.6177922036269856,0.3068108533572671,9
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,null_guarded_residual,0.6181640513123687,0.30706225200886694,9
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,null_guarded_residual,0.6177922036269856,0.3068108533572671,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,pathway_neighbor,0.6195180593660534,0.30706389612762686,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,perturbation_mean,0.6195180593660534,0.30706389612762686,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,RRP8_-_6624794.23-P1P2,ridge,0.6200143164135672,0.3069453827570172,9
@@ -65,7 +65,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_38
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,global_mean,0.5500187268291721,0.4600918056953828,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,low_rank,0.5502257983161538,0.4601037468023179,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,no_change,0.5481363074313538,0.46049619944098685,6
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,null_guarded_residual,0.5491136150043632,0.46035934470504997,6
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,null_guarded_residual,0.5481363074313538,0.46049619944098685,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,pathway_neighbor,0.5500187268291721,0.4600918056953828,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,perturbation_mean,0.5500187268291721,0.4600918056953828,6
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,STIM1_-_3876975.23-P1P2,ridge,0.5505484079404218,0.45978524452673797,6
@@ -75,7 +75,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_228
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,global_mean,0.1392886064759958,0.01235190262994929,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,low_rank,0.13946390726341798,0.012396656907836945,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,no_change,0.13662655632795048,0.013046905390259156,3
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,null_guarded_residual,0.13735775163112424,0.014302928285486252,3
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,null_guarded_residual,0.13662655632795048,0.013046905390259156,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,pathway_neighbor,0.1392886064759958,0.01235190262994929,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,perturbation_mean,0.1392886064759958,0.01235190262994929,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,SVIP_-_22851323.23-P1P2,ridge,0.13967550946602722,0.012236056465886224,3
@@ -85,7 +85,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,global_mean,0.24331947707126136,0.00662586197065114,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,low_rank,0.2433413131154889,0.006791797752082793,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,no_change,0.24288546592824642,0.006676875072529907,3
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,null_guarded_residual,0.24339922043867177,0.006668026347216535,3
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,null_guarded_residual,0.24288546592824642,0.006676875072529907,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,pathway_neighbor,0.24331947707126136,0.00662586197065114,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,perturbation_mean,0.24331947707126136,0.00662586197065114,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TIMM10B_-_6503082.23-P1P2,ridge,0.24340215577457966,0.0065632891821042075,3
@@ -95,7 +95,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,global_mean,0.7684380073469345,0.38196438236438324,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,low_rank,0.7684519774978003,0.3819755859675083,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,no_change,0.7650244604581279,0.3821711188389863,12
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,null_guarded_residual,0.7663860186094625,0.3822852352748142,12
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,null_guarded_residual,0.7650244604581279,0.3821711188389863,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,pathway_neighbor,0.7684380073469345,0.38196438236438324,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,perturbation_mean,0.7684380073469345,0.38196438236438324,12
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TMEM41B_+_9336110.23-P1P2,ridge,0.768645182822045,0.38177191677203437,12
@@ -105,7 +105,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_8
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,global_mean,0.2767343275864911,0.007990467863373716,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,low_rank,0.2767512101040706,0.007629665610649431,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,no_change,0.2731052158583311,0.008260302949704375,3
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,null_guarded_residual,0.2739078796006935,0.00891365548611213,3
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,null_guarded_residual,0.2731052158583311,0.008260302949704375,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,pathway_neighbor,0.2767343275864911,0.007990467863373716,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,perturbation_mean,0.2767343275864911,0.007990467863373716,3
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,TSPAN4_+_843278.23-P1,ridge,0.2769194982088982,0.007661005410850475,3
@@ -115,7 +115,7 @@ multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,global_mean,0.7806225625797478,0.4760192463771437,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,low_rank,0.7806610728988131,0.476007304856715,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,no_change,0.7828036054113111,0.4763287927599228,9
-multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,null_guarded_residual,0.7818040861966198,0.47661017877546064,9
+multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,null_guarded_residual,0.7828036054113111,0.4763287927599228,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,pathway_neighbor,0.7806225625797478,0.4760192463771437,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,perturbation_mean,0.7806225625797478,0.4760192463771437,9
 multi_study_real_smoke,SchraivogelSteinmetz2020,K562|CML|CRISPR-chr11,ZBED5_+_10879136.23-P1P2,ridge,0.7803649873544187,0.47568118830980727,9

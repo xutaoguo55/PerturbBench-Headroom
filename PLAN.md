@@ -28,7 +28,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Ran the reverse two-dataset leave-study smoke with `DatlingerBock2017` held out. | This closes the obvious single-direction loophole in the bounded two-study smoke. The result is still negative: no-change remains the strongest baseline, context residual is worse, and validation-selected abstention retains all test units. |
 | 2026-07-16 | Made residual rank and ensemble size explicit configuration fields and included them in synthetic run IDs. | Capacity and epistemic-ensemble ablations must be independently identifiable in manifests and aggregate reports; defaults remain rank 2 and ensemble size 3. |
 | 2026-07-16 | Added a validation-only null guard and explicit unit metadata in metric tables. | The guard falls back to no-change unless calibration shows residual improvement at a supported OOD score; study/context/perturbation/replicate fields make macro aggregation auditable. A revision-recorded two-study rerun found no mean-RMSE improvement over no-change. |
-| 2026-07-16 | Re-ran the null-guard leave-study matrix after revision `58606f2-dirty`. | All four two-study summaries now contain dirty-state manifests and hierarchical macro tables. The guard exactly matched no-change and did not improve mean RMSE; results are retained as negative evidence. |
+| 2026-07-16 | Re-ran the null-guard leave-study matrix after clean commit `d826d65`. | All four two-study summaries contain clean commit-pinned manifests and hierarchical macro/null-dominance tables. The guard exactly matched no-change and did not improve mean RMSE; results are retained as negative evidence. |
 | 2026-07-16 | Required a minimum 5% relative calibration gain in at least 50% of calibration units before null-guard residual use. | This fixed, validation-only guard rule reduces sensitivity to one favorable calibration unit; values are recorded in every run manifest and are not selected on test data. |
 
 ## Milestones and Progress
@@ -136,8 +136,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M8 (null-guard leave-study matrix)
 
-- Completed: re-ran both held-out study directions in `context-available` and `context-unavailable` modes for seeds 0, 1, and 2 after revision `58606f2-dirty`. Each run includes the validation-only `null_guarded_residual` row and explicit unit metadata; four aggregate directories include `benchmark_macro_summary.csv`.
-- Actual verification: `reports/null_guard_leave_study_schraivogel_summary/`, `reports/null_guard_leave_study_schraivogel_unavailable_summary/`, `reports/null_guard_leave_study_datlinger_summary/`, and `reports/null_guard_leave_study_datlinger_unavailable_summary/` contain manifests whose git revision is `58606f2c653d1ad0b87576607d97d667cf28002f-dirty`.
+- Completed: re-ran both held-out study directions in `context-available` and `context-unavailable` modes for seeds 0, 1, and 2 after clean commit `d826d65`. Each run includes the validation-only `null_guarded_residual` row and explicit unit metadata; four aggregate directories include `benchmark_macro_summary.csv` and `null_dominance_results.csv`.
+- Actual verification: all 12 seed manifests under `reports/null_guard_leave_study_*_seed*/benchmark_manifest.json` record clean revision `d826d65`.
 - Negative finding: with `SchraivogelSteinmetz2020` held out, null-guarded RMSE was 0.620360 in both context modes, exactly matching no-change at 0.620360. With `DatlingerBock2017` held out, null-guarded RMSE was 0.215933 in both modes, exactly matching no-change. The guard therefore avoided the failed residual but did not establish improvement or reliable risk reduction beyond a no-change fallback.
 - Boundary: these are still two small same-catalog smoke files over 78 common genes, not confirmatory external generalization or a proof of calibrated rejection.
 

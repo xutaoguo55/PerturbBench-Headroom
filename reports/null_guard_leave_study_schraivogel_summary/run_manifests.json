@@ -11,6 +11,8 @@
       "grn_mapped_edges": 0,
       "grn_unmapped_edges": 0,
       "held_out_study": "SchraivogelSteinmetz2020",
+      "null_guard_minimum_calibration_win_fraction": 0.5,
+      "null_guard_minimum_relative_gain": 0.05,
       "null_guard_residual_selected_fraction": 0.0,
       "null_guard_threshold": -Infinity,
       "selected_gene_count": 78,
@@ -224,17 +226,17 @@
     "dataset_checksum": "3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61+2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da",
     "dataset_id": "multi_study_real_smoke",
     "dataset_version": "scPerturb-1.3-zenodo-10044268+scPerturb-1.3-zenodo-10044268",
-    "duration_seconds": 18.552940874999997,
+    "duration_seconds": 3.0119465419999996,
     "exceptions": [],
     "exclusions": [],
-    "git_revision": "c45ed762667bf56f9982c1085ff67c5c8b1a7745",
+    "git_revision": "d826d6532f32e4c9c20bdf0661f3d36af05faf6d",
     "gpu_info": "not used; CPU real-study-smoke command",
-    "peak_memory_mb": 334.421875,
+    "peak_memory_mb": 1172.03125,
     "run_id": "multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020",
     "seed": 0,
     "software": "3.9.6",
     "split_id": "leave-study-out__SchraivogelSteinmetz2020__seed0",
-    "started_at_utc": "2026-07-16T10:51:35.719542+00:00"
+    "started_at_utc": "2026-07-16T11:06:15.581848+00:00"
   },
   {
     "configuration": {
@@ -248,6 +250,8 @@
       "grn_mapped_edges": 0,
       "grn_unmapped_edges": 0,
       "held_out_study": "SchraivogelSteinmetz2020",
+      "null_guard_minimum_calibration_win_fraction": 0.5,
+      "null_guard_minimum_relative_gain": 0.05,
       "null_guard_residual_selected_fraction": 0.0,
       "null_guard_threshold": -Infinity,
       "selected_gene_count": 78,
@@ -461,17 +465,17 @@
     "dataset_checksum": "3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61+2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da",
     "dataset_id": "multi_study_real_smoke",
     "dataset_version": "scPerturb-1.3-zenodo-10044268+scPerturb-1.3-zenodo-10044268",
-    "duration_seconds": 18.440250833,
+    "duration_seconds": 2.782268416,
     "exceptions": [],
     "exclusions": [],
-    "git_revision": "c45ed762667bf56f9982c1085ff67c5c8b1a7745",
+    "git_revision": "d826d6532f32e4c9c20bdf0661f3d36af05faf6d",
     "gpu_info": "not used; CPU real-study-smoke command",
-    "peak_memory_mb": 255.546875,
+    "peak_memory_mb": 1484.203125,
     "run_id": "multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020",
     "seed": 1,
     "software": "3.9.6",
     "split_id": "leave-study-out__SchraivogelSteinmetz2020__seed1",
-    "started_at_utc": "2026-07-16T10:51:35.765718+00:00"
+    "started_at_utc": "2026-07-16T11:06:19.936812+00:00"
   },
   {
     "configuration": {
@@ -485,8 +489,10 @@
       "grn_mapped_edges": 0,
       "grn_unmapped_edges": 0,
       "held_out_study": "SchraivogelSteinmetz2020",
+      "null_guard_minimum_calibration_win_fraction": 0.5,
+      "null_guard_minimum_relative_gain": 0.05,
       "null_guard_residual_selected_fraction": 0.0,
-      "null_guard_threshold": 0.20693843653928468,
+      "null_guard_threshold": -Infinity,
       "selected_gene_count": 78,
       "selected_genes": [
         "AKIP1",
@@ -698,16 +704,16 @@
     "dataset_checksum": "3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61+2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da",
     "dataset_id": "multi_study_real_smoke",
     "dataset_version": "scPerturb-1.3-zenodo-10044268+scPerturb-1.3-zenodo-10044268",
-    "duration_seconds": 18.58179625,
+    "duration_seconds": 2.764112375,
     "exceptions": [],
     "exclusions": [],
-    "git_revision": "c45ed762667bf56f9982c1085ff67c5c8b1a7745",
+    "git_revision": "d826d6532f32e4c9c20bdf0661f3d36af05faf6d",
     "gpu_info": "not used; CPU real-study-smoke command",
-    "peak_memory_mb": 267.15625,
+    "peak_memory_mb": 1483.765625,
     "run_id": "multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020",
     "seed": 2,
     "software": "3.9.6",
     "split_id": "leave-study-out__SchraivogelSteinmetz2020__seed2",
-    "started_at_utc": "2026-07-16T10:51:35.621855+00:00"
+    "started_at_utc": "2026-07-16T11:06:24.071354+00:00"
   }
 ]

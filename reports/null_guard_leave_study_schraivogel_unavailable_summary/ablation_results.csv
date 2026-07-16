@@ -22,7 +22,7 @@ multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz
 multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,global_mean,0.0002787732593316,-0.000182681089367,0.0007008375005736,27
 multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,low_rank,0.0002448433379628,-0.0002272875883417,0.0006698717656348,27
 multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,no_change,0.0016061225057129,0.0005364445698335,0.002545200709949,27
-multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,null_guarded_residual,0.0,0.0,0.0,27
+multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,null_guarded_residual,0.0016061225057129,0.0005364445698335,0.002545200709949,27
 multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,pathway_neighbor,0.0002787732593316,-0.000182681089367,0.0007008375005736,27
 multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,perturbation_mean,0.0002787732593316,-0.000182681089367,0.0007008375005736,27
 multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020,2,rmse,context_residual,ridge,0.0001332370412996,-0.0002919006917469,0.000550060702087,27

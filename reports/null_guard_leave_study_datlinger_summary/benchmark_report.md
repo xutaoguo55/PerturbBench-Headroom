@@ -40,4 +40,12 @@ Mean 90% coverage error: 0.050309.
 Mean retained fraction at validation-selected threshold: 1.000000.
 Mean selective RMSE: 0.279184.
 
+## Null Dominance And Headroom
+
+Fraction of benchmark units where no-change is the oracle-best model: 0.992908.
+Mean no-change RMSE: 0.215933.
+Mean oracle-best RMSE: 0.215915.
+Mean context-residual RMSE minus no-change RMSE: 0.063252.
+Mean null-guarded RMSE minus no-change RMSE: 0.000000.
+
 The report preserves failures and does not imply improvement over baselines.

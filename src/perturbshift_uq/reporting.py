@@ -163,7 +163,8 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     for section, table in combined.items():
         table.to_csv(output_directory / output_names[section], index=False)
     null_dominance: pd.DataFrame | None = None
-    if {"dataset_id", "seed", "unit_id", "model", "rmse"}.issubset(combined["benchmark"].columns):
+    dominance_columns = {"dataset_id", "seed", "unit_id", "model", "rmse"}
+    if dominance_columns.issubset(combined["benchmark"].columns):
         null_dominance = null_dominance_table(combined["benchmark"])
         null_dominance.to_csv(output_directory / "null_dominance_results.csv", index=False)
     macro_columns = {"dataset_id", "study", "context", "perturbation", "model", "rmse"}
@@ -239,10 +240,13 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
             "mean_context_residual_delta_vs_null": null_dominance[
                 "context_residual_delta_vs_null"
             ].mean(),
-            "mean_null_guarded_delta_vs_null": null_dominance["null_guarded_delta_vs_null"].mean(),
+            "mean_null_guarded_delta_vs_null": null_dominance[
+                "null_guarded_delta_vs_null"
+            ].mean(),
         }
         lines[insert_at:insert_at] = [
-            "## Null Dominance And Headroom", "",
+            "## Null Dominance And Headroom",
+            "",
             "Fraction of benchmark units where no-change is the oracle-best model: "
             f"{summary['null_oracle_fraction']:.6f}.",
             f"Mean no-change RMSE: {summary['mean_no_change_rmse']:.6f}.",
