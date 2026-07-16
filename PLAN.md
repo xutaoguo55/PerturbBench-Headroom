@@ -154,6 +154,12 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank1.json --output-dir reports/synthetic_capacity_rank1` completed with context-residual RMSE 0.138178; `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank4.json --output-dir reports/synthetic_capacity_rank4` completed with RMSE 0.198905; `python3 -m perturbshift_uq.cli report reports/synthetic_capacity_rank1 reports/synthetic_capacity_rank4 --output-dir reports/synthetic_capacity_summary` completed. Both runs retained all test units under the validation-selected threshold.
 - Boundary: these are synthetic engineering capacity checks, not real-data ablations or evidence that either capacity is scientifically preferable. No GPU implementation is implied.
 
+### M8 (real Papalexi capacity matrix)
+- Input: the registered Papalexi/Satija 2021 file, identical ETV7 leave-perturbation-out split, 512 genes, CPU sklearn backend, and three seeds for each capacity configuration.
+- Output: `configs/papalexi_satija_2021_capacity_rank1.json`, `configs/papalexi_satija_2021_capacity_rank4.json`, `scripts/run_real_papalexi_capacity_matrix.sh`, and the aggregate report under `reports/real_papalexi_capacity_summary/`.
+- Actual verification: nine runs completed on clean commit `b63ae6a`. Context-residual RMSE was `0.053938 +/- 0.002481` for rank 1/ensemble 1, `0.052794 +/- 0.002793` for rank 2/ensemble 3, and `0.051942 +/- 0.001574` for rank 4/ensemble 5 (unit-level standard deviations across six held-out units per capacity). No-change remained `0.049936 +/- 0.003092` across the matrix.
+- Boundary: all configurations are the same one-cell-line smoke slice and use a held-out perturbation rather than an external context. These results are exploratory capacity diagnostics, not evidence of a generally preferred rank or improved biology; the rank-4 mean is still worse than no-change.
+
 ### M8 (synthetic ablation matrix)
 
 - Completed: added `scripts/run_synthetic_ablation_matrix.sh`, which runs the common CPU smoke pipeline for rank 1/ensemble 1, rank 2/ensemble 3, rank 4/ensemble 5, and rank 2 with the optional synthetic GRN prior, then aggregates all four runs with the standard report command.

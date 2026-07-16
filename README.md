@@ -88,6 +88,8 @@ The optional `TorchContextResidualModel` mirrors the sklearn model contract and 
 
 Residual capacity is configuration-driven. The default synthetic smoke uses `model_rank: 2` and `ensemble_size: 3`; `configs/synthetic_capacity_rank1.json` and `configs/synthetic_capacity_rank4.json` provide two executed synthetic capacity checks. Their aggregate is written to `reports/synthetic_capacity_summary/` when the commands are rerun. These are engineering checks only, not real-data ablation evidence.
 
+The registered Papalexi/Satija real-data capacity matrix is reproducible with `./scripts/run_real_papalexi_capacity_matrix.sh`. It runs rank 1/ensemble 1, rank 2/ensemble 3, and rank 4/ensemble 5 for seeds 0--2 and writes `reports/real_papalexi_capacity_summary/`; this is a bounded exploratory one-cell-line diagnostic, not a general capacity claim.
+
 Smoke reports also include `null_guarded_residual`. Its fallback threshold is learned from calibration units only: residual use requires at least 5% relative RMSE gain over no-change in at least 50% of calibration units, and each test OOD score must be supported; otherwise the prediction is no-change. The leave-study reruns exactly matched no-change and did not improve mean RMSE, so this is an auditable fallback with a negative result, not evidence of method improvement. `benchmark_macro_summary.csv` preserves RMSE macro units by dataset, study, context, perturbation, and model. `null_dominance_results.csv` reports whether no-change is already oracle-best per benchmark unit, `headroom_strata_summary.csv` separates null-dominated, near-null, and response-headroom regimes, and `headroom_decision_summary.csv` scores prediction-vs-null decisions without rewarding tiny near-null gains.
 
 Documentation entry points:
