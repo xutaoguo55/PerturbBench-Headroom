@@ -30,6 +30,36 @@
     "prediction_error":""
   },
   {
+    "protocol":"leave-laboratory-out",
+    "held_out_values":"[\"scPerturb-sciplex3\"]",
+    "context_mode":"context-available",
+    "status":"unsupported",
+    "prediction_status":"pending",
+    "split_id":"",
+    "train_cells":0,
+    "calibration_cells":0,
+    "test_perturbed_cells":0,
+    "test_control_cells_exposed":0,
+    "audit_checks":"",
+    "error":"no training candidates remain after holding out test data and controls",
+    "prediction_error":""
+  },
+  {
+    "protocol":"leave-laboratory-out",
+    "held_out_values":"[\"scPerturb-sciplex3\"]",
+    "context_mode":"context-unavailable",
+    "status":"unsupported",
+    "prediction_status":"pending",
+    "split_id":"",
+    "train_cells":0,
+    "calibration_cells":0,
+    "test_perturbed_cells":0,
+    "test_control_cells_exposed":0,
+    "audit_checks":"",
+    "error":"no training candidates remain after holding out test data and controls",
+    "prediction_error":""
+  },
+  {
     "protocol":"leave-donor-out",
     "held_out_values":"[\"not-reported-in-h5ad\"]",
     "context_mode":"context-available",

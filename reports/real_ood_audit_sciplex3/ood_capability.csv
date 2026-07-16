@@ -1,6 +1,8 @@
 protocol,held_out_values,context_mode,status,prediction_status,split_id,train_cells,calibration_cells,test_perturbed_cells,test_control_cells_exposed,audit_checks,error,prediction_error
 leave-study-out,"[""SciPlex3_A549""]",context-available,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
 leave-study-out,"[""SciPlex3_A549""]",context-unavailable,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
+leave-laboratory-out,"[""scPerturb-sciplex3""]",context-available,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
+leave-laboratory-out,"[""scPerturb-sciplex3""]",context-unavailable,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
 leave-donor-out,"[""not-reported-in-h5ad""]",context-available,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
 leave-donor-out,"[""not-reported-in-h5ad""]",context-unavailable,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,
 leave-cell-type-out,"[""A549""]",context-available,unsupported,pending,,0,0,0,0,,no training candidates remain after holding out test data and controls,

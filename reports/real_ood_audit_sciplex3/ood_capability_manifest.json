@@ -3,13 +3,13 @@
   "configs": [
     "configs/sciplex3_a549_smoke.json"
   ],
-  "git_revision": "bce6f716268e2ed1b45f330096e3a4b808c19ffc",
-  "n_rows": 26,
+  "git_revision": "ef13b29a21b3e09855cf2cb4082fd67d119eb0c5",
+  "n_rows": 28,
   "seed": 0,
   "selected_gene_count": 20,
   "source_datasets": [
     "SciPlex3_A549_drug"
   ],
   "supported_rows": 8,
-  "unsupported_rows": 18
+  "unsupported_rows": 20
 }
