@@ -76,7 +76,7 @@ All bounded leave-study smoke results are negative exploratory results. With `Sc
 
 Residual capacity is configuration-driven. The default synthetic smoke uses `model_rank: 2` and `ensemble_size: 3`; `configs/synthetic_capacity_rank1.json` and `configs/synthetic_capacity_rank4.json` provide two executed synthetic capacity checks. Their aggregate is written to `reports/synthetic_capacity_summary/` when the commands are rerun. These are engineering checks only, not real-data ablation evidence.
 
-Smoke reports also include `null_guarded_residual`. Its fallback threshold is learned from calibration units only: residual use requires at least 5% relative RMSE gain over no-change in at least 25% of calibration units, and each test OOD score must be supported; otherwise the prediction is no-change. The commit-pinned leave-study reruns did not improve mean RMSE over no-change, so this is an auditable fallback with a negative result, not evidence of method improvement. `benchmark_macro_summary.csv` preserves RMSE macro units by dataset, study, context, perturbation, and model.
+Smoke reports also include `null_guarded_residual`. Its fallback threshold is learned from calibration units only: residual use requires at least 5% relative RMSE gain over no-change in at least 50% of calibration units, and each test OOD score must be supported; otherwise the prediction is no-change. The leave-study reruns exactly matched no-change and did not improve mean RMSE, so this is an auditable fallback with a negative result, not evidence of method improvement. `benchmark_macro_summary.csv` preserves RMSE macro units by dataset, study, context, perturbation, and model.
 
 Documentation entry points:
 

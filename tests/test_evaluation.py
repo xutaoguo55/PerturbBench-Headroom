@@ -78,6 +78,6 @@ def test_null_guard_requires_a_minimum_calibration_win_fraction() -> None:
         test_residual_prediction=np.ones((1, 2)),
         test_ood_score=np.array([0.0]),
     )
-    assert DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION == 0.25
+    assert DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION == 0.5
     assert guarded.threshold == float("-inf")
     np.testing.assert_allclose(guarded.prediction, np.zeros((1, 2)))

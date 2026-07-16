@@ -14,7 +14,7 @@ from sklearn.metrics import r2_score
 from perturbshift_uq.pseudobulk import DeltaTable
 
 DEFAULT_NULL_GUARD_MINIMUM_RELATIVE_GAIN = 0.05
-DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION = 0.25
+DEFAULT_NULL_GUARD_MINIMUM_CALIBRATION_WIN_FRACTION = 0.5
 
 
 @dataclass(frozen=True)

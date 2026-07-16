@@ -64,6 +64,57 @@ def write_run_artifacts(
     return metrics_path, manifest_path
 
 
+def null_dominance_table(metrics: pd.DataFrame) -> pd.DataFrame:
+    """Compare every model against the no-change null at the same benchmark unit."""
+    required = {"dataset_id", "seed", "unit_id", "model", "rmse"}
+    if not required.issubset(metrics.columns):
+        raise ReportingError(
+            "null dominance analysis requires dataset_id, seed, unit_id, model, rmse"
+        )
+    pivot = metrics.pivot_table(
+        index=["dataset_id", "seed", "unit_id"],
+        columns="model",
+        values="rmse",
+        aggfunc="mean",
+    )
+    if "no_change" not in pivot.columns:
+        raise ReportingError("null dominance analysis requires a no_change model")
+    non_null_columns = [column for column in pivot.columns if column != "no_change"]
+    if not non_null_columns:
+        raise ReportingError("null dominance analysis requires at least one non-null model")
+    non_null = pivot[non_null_columns]
+    rows = pivot.reset_index()
+    rows["no_change_rmse"] = pivot["no_change"].to_numpy()
+    rows["best_model"] = non_null.idxmin(axis=1).to_numpy()
+    rows["best_non_null_rmse"] = non_null.min(axis=1).to_numpy()
+    rows["oracle_best_rmse"] = pivot.min(axis=1).to_numpy()
+    rows["null_is_oracle_best"] = rows["no_change_rmse"] <= rows["best_non_null_rmse"]
+    rows["context_residual_delta_vs_null"] = (
+        pivot["context_residual"].to_numpy() - rows["no_change_rmse"].to_numpy()
+        if "context_residual" in pivot.columns
+        else float("nan")
+    )
+    rows["null_guarded_delta_vs_null"] = (
+        pivot["null_guarded_residual"].to_numpy() - rows["no_change_rmse"].to_numpy()
+        if "null_guarded_residual" in pivot.columns
+        else float("nan")
+    )
+    return rows[
+        [
+            "dataset_id",
+            "seed",
+            "unit_id",
+            "no_change_rmse",
+            "best_model",
+            "best_non_null_rmse",
+            "oracle_best_rmse",
+            "null_is_oracle_best",
+            "context_residual_delta_vs_null",
+            "null_guarded_delta_vs_null",
+        ]
+    ]
+
+
 def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path) -> None:
     """Aggregate actual run artifacts and generate a compact auditable Markdown report."""
     if not run_directories:
@@ -111,6 +162,10 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     }
     for section, table in combined.items():
         table.to_csv(output_directory / output_names[section], index=False)
+    null_dominance: pd.DataFrame | None = None
+    if {"dataset_id", "seed", "unit_id", "model", "rmse"}.issubset(combined["benchmark"].columns):
+        null_dominance = null_dominance_table(combined["benchmark"])
+        null_dominance.to_csv(output_directory / "null_dominance_results.csv", index=False)
     macro_columns = {"dataset_id", "study", "context", "perturbation", "model", "rmse"}
     if macro_columns.issubset(combined["benchmark"].columns):
         macro = (
@@ -173,6 +228,31 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
         "",
         "The report preserves failures and does not imply improvement over baselines.",
     ]
+    if null_dominance is not None:
+        insert_at = lines.index(
+            "The report preserves failures and does not imply improvement over baselines."
+        )
+        summary = {
+            "null_oracle_fraction": null_dominance["null_is_oracle_best"].mean(),
+            "mean_no_change_rmse": null_dominance["no_change_rmse"].mean(),
+            "mean_oracle_best_rmse": null_dominance["oracle_best_rmse"].mean(),
+            "mean_context_residual_delta_vs_null": null_dominance[
+                "context_residual_delta_vs_null"
+            ].mean(),
+            "mean_null_guarded_delta_vs_null": null_dominance["null_guarded_delta_vs_null"].mean(),
+        }
+        lines[insert_at:insert_at] = [
+            "## Null Dominance And Headroom", "",
+            "Fraction of benchmark units where no-change is the oracle-best model: "
+            f"{summary['null_oracle_fraction']:.6f}.",
+            f"Mean no-change RMSE: {summary['mean_no_change_rmse']:.6f}.",
+            f"Mean oracle-best RMSE: {summary['mean_oracle_best_rmse']:.6f}.",
+            "Mean context-residual RMSE minus no-change RMSE: "
+            f"{summary['mean_context_residual_delta_vs_null']:.6f}.",
+            "Mean null-guarded RMSE minus no-change RMSE: "
+            f"{summary['mean_null_guarded_delta_vs_null']:.6f}.",
+            "",
+        ]
     (output_directory / "benchmark_report.md").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
