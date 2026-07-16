@@ -68,6 +68,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added unit coverage for both conditional container-audit branches. | Tests simulate command construction only; they do not replace an actual image build. |
 | 2026-07-16 | Registered `DatlingerBock2021_TCR_CRISPR` after a bounded checksum/license/field audit. | Zenodo record 10044268 lists CC-BY-4.0 and an MD5 matching the downloaded 33,600,780-byte file; the independently computed SHA-256 and AnnData observation-field audit are recorded in the manifest. Donor/laboratory remain unreported. |
 | 2026-07-16 | Ran three-seed Datlinger/Bock 2021 perturbation smoke and a five-file leave-study-out direction. | The single-study summary and leave-study summary are committed under `reports/datlinger_bock_2021_smoke_summary/` and `reports/leave_study_datlinger2021_summary/`; both are exploratory negative evidence and use the registered checksum. |
+| 2026-07-16 | Re-ran the five-file Datlinger/Bock 2021 leave-study direction in `context-unavailable` mode from clean commit `653ca74`. | Three seeds evaluated 96 held-out perturbation-context units each using 64 aligned genes. Context residual RMSE was `0.094193` versus no-change `0.058897`; the validation-only null guard exactly matched no-change. This is negative exploratory evidence, not a generalization claim. |
 
 ## Milestones and Progress
 
@@ -231,7 +232,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ## Current External-Data Gate
 
-M7 has six bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock 2017, Datlinger/Bock 2021, Papalexi/Satija, Aissa/Benevolenskaya, and SciPlex3 A549 files are registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. They support bounded leave-perturbation-out, leave-study, leave-cell-type, and one-unit drug-combination runs under the documented access contract. They still do not satisfy donor, laboratory, platform, or confirmatory broad external-generalization claims. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
+M7 has six bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock 2017, Datlinger/Bock 2021, Papalexi/Satija, Aissa/Benevolenskaya, and SciPlex3 A549 files are registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. They support bounded leave-perturbation-out, leave-study, leave-cell-type, and one-unit drug-combination runs under the documented access contract. The Datlinger/Bock 2021 leave-study matrix has now run in both context modes with three seeds. They still do not satisfy donor, laboratory, platform, or confirmatory broad external-generalization claims. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
 
 ### M7 (partial)
 

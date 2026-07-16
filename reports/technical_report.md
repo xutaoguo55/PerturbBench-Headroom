@@ -46,6 +46,8 @@ An additional Datlinger/Bock 2021 Jurkat CRISPR file was registered after verify
 
 The same file was then held out as a study in a five-file, 64-common-gene, context-available leave-study smoke for seeds 0, 1, and 2. The aggregate contained 288 held-out units: no-change RMSE was `0.058897`, low-rank `0.070482`, ridge `0.074014`, context mean `0.074274`, and context residual `0.086004`; the null guard exactly matched no-change. This is exploratory negative study-level evidence from a shared scPerturb catalogue, not donor, laboratory, platform, or confirmatory external-generalization evidence. Outputs are under `reports/leave_study_datlinger2021_summary/`.
 
+The same five-file leave-study protocol was executed with the Datlinger/Bock 2021 study held out and all test context cells unavailable to the model. Three clean seeds evaluated 96 held-out units each over 64 aligned genes. Context residual RMSE was `0.094193`, compared with `0.058897` for no-change, `0.070446` for global mean, `0.071168` for additive, `0.074014` for ridge, and `0.070482` for low-rank; the null guard exactly matched no-change. Held-out controls were used only to construct offline test labels, never for fitting, context encoding, calibration, or threshold selection. This is a negative exploratory result from a shared catalogue; it does not establish context-unavailable generalization. Reproduction is encoded in `scripts/run_real_datlinger2021_leave_study_matrix.sh`, with outputs under `reports/leave_study_datlinger2021_unavailable_summary/`.
+
 ## Confirmatory Results
 
 None. The current public-data runs are bounded smoke tests and are not confirmatory external-generalization evidence.
