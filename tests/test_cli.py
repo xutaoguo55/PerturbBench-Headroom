@@ -83,4 +83,7 @@ def test_container_inputs_exist() -> None:
     dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
     for source in ("pyproject.toml", "README.md", "requirements.lock", "docs/MODEL_CARD.md"):
         assert (root / source).exists()
+    assert "FROM python:3.9-slim" in dockerfile
+    assert "pip install --no-cache-dir -r requirements.lock" in dockerfile
+    assert "pip install --no-cache-dir --no-deps ." in dockerfile
     assert "COPY docs/MODEL_CARD.md ./MODEL_CARD.md" in dockerfile

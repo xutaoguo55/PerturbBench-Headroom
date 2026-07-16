@@ -63,6 +63,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added a rerunnable machine-readable environment audit. | `scripts/environment_audit.py` records current Python/CPU/memory/disk, package versions, Git state, and optional Torch CUDA/MPS availability in `reports/environment_audit.json`; it does not infer benchmark or biological results. |
 | 2026-07-16 | Added explicit Apple MPS support to the optional Torch backend. | `device=mps` is now validated in both config classes and the model; the MPS contract test and `configs/synthetic_torch_mps_smoke.json` completed locally. This is bounded engineering validation, not CUDA or scientific evidence. |
 | 2026-07-16 | Refreshed the environment and release audit reports after the MPS commit. | The latest local audit records revision `ac2782a292b131dee835d061555f0e0c5ba78f62`; the release quality gates passed, while container-engine detection remains false. |
+| 2026-07-16 | Made the Dockerfile consume the committed lock file and match the audited Python 3.9 contract. | The image now installs `requirements.lock` before the package with `--no-deps`; this improves deterministic inputs without claiming an image build on a host with no container engine. |
 
 ## Milestones and Progress
 
@@ -202,7 +203,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M9 (container input audit)
 
-- Completed: corrected the Dockerfile model-card source path and added a regression test for all documented container inputs.
+- Completed: corrected the Dockerfile model-card source path, aligned the base image with the Python 3.9 contract, installed the committed lock file, and added a regression test for all documented container inputs.
 - Actual verification: `python3 -m pytest -q` returned `58 passed`; the Dockerfile input audit and `git diff --check` passed. The Dockerfile now references the existing `docs/MODEL_CARD.md` source.
 - Boundary: no container image was built. `docker`, `podman`, `apptainer`, and `singularity` are unavailable on the current host, so build/runtime reproducibility remains unverified.
 - Next: perform a real container build and CPU smoke inside the image when an approved container engine becomes available.
