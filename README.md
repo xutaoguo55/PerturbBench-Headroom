@@ -4,7 +4,7 @@ PerturbShift-UQ is an auditable research platform for out-of-distribution single
 
 ## Status
 
-Implementation is in progress. Bounded public-data CPU smoke runs have been executed on five registered scPerturb/Zenodo AnnData files and are recorded in `reports/technical_report.md` with run manifests. Four-/five-dataset leave-study-out, bounded leave-cell-type-out, perturbation-family/joint OOD, and one-unit PC9 drug-combination smokes have also run. These are exploratory engineering evidence only; they are not donor, laboratory, platform, cross-species, broad-combination, or confirmatory external-generalization results.
+Implementation is in progress. Bounded public-data CPU smoke runs have been executed on six registered scPerturb/Zenodo AnnData files and are recorded in `reports/technical_report.md` with run manifests. Four-/five-dataset leave-study-out, the new Datlinger/Bock 2021 held-study direction, bounded leave-cell-type-out, perturbation-family/joint OOD, and one-unit PC9 drug-combination smokes have also run. These are exploratory engineering evidence only; they are not donor, laboratory, platform, cross-species, broad-combination, or confirmatory external-generalization results.
 
 ## Development commands
 

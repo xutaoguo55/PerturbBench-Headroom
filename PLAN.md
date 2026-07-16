@@ -231,7 +231,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ## Current External-Data Gate
 
-M7 has five bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, Papalexi/Satija, Aissa/Benevolenskaya, and SciPlex3 A549 files are registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. They support bounded leave-perturbation-out, leave-study, leave-cell-type, and one-unit drug-combination runs under the documented access contract. They still do not satisfy donor, laboratory, platform, or confirmatory broad external-generalization claims. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
+M7 has six bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock 2017, Datlinger/Bock 2021, Papalexi/Satija, Aissa/Benevolenskaya, and SciPlex3 A549 files are registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. They support bounded leave-perturbation-out, leave-study, leave-cell-type, and one-unit drug-combination runs under the documented access contract. They still do not satisfy donor, laboratory, platform, or confirmatory broad external-generalization claims. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
 
 ### M7 (partial)
 
