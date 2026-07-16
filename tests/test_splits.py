@@ -55,3 +55,11 @@ def test_protocol_capability_audit_covers_all_protocols_and_modes() -> None:
     assert results["audit_checks"].str.contains("partition_disjointness").all()
     combination = results[results["protocol"] == Protocol.LEAVE_COMBINATION_OUT.value]
     assert (combination["prediction_status"] == "unsupported").all()
+
+
+def test_protocol_capability_audit_uses_positional_indices() -> None:
+    dataset = make_synthetic_dataset()
+    dataset.obs.index = [f"row-{i}" for i in range(len(dataset.obs))]
+    results = audit_protocol_matrix(dataset, seed=0)
+    assert len(results) > 0
+    assert results["split_id"].ne("").any()

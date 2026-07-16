@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pandas as pd
 
 from perturbshift_uq.contracts import PerturbationDataset
@@ -90,12 +91,12 @@ def audit_protocol_matrix(dataset: PerturbationDataset, seed: int = 0) -> pd.Dat
                             }
                         )
                         evaluation_controls = _evaluation_controls(dataset, split)
-                        training_controls = dataset.obs.index[
-                            dataset.obs["is_control"].astype(bool)
-                        ].to_numpy()
-                        training_controls = training_controls[
-                            ~dataset.obs.index[training_controls].isin(evaluation_controls)
-                        ]
+                        training_controls = np.flatnonzero(
+                            dataset.obs["is_control"].astype(bool).to_numpy()
+                        )
+                        training_controls = np.setdiff1d(
+                            training_controls, evaluation_controls, assume_unique=False
+                        )
                         train_perturbed = split.train_indices[
                             ~dataset.obs.iloc[split.train_indices]["is_control"].astype(bool).to_numpy()
                         ]
@@ -131,7 +132,7 @@ def audit_protocol_matrix(dataset: PerturbationDataset, seed: int = 0) -> pd.Dat
 
 def _evaluation_controls(
     dataset: PerturbationDataset, split: FrozenSplit
-) -> tuple[int, ...] | object:
+) -> np.ndarray:
     """Return controls needed for offline test labels, including unavailable mode."""
     is_control = dataset.obs["is_control"].astype(bool).to_numpy()
     if split.protocol in {
@@ -144,10 +145,8 @@ def _evaluation_controls(
             Protocol.LEAVE_DONOR_OUT: "donor",
             Protocol.LEAVE_CELL_TYPE_OUT: "cell_type",
         }[split.protocol]
-        return dataset.obs.index[
+        return np.flatnonzero(
             is_control & dataset.obs[column].isin(split.held_out_values).to_numpy()
-        ].to_numpy()
+        )
     contexts = set(dataset.obs.iloc[split.test_perturbed_indices]["context"])
-    return dataset.obs.index[
-        is_control & dataset.obs["context"].isin(contexts).to_numpy()
-    ].to_numpy()
+    return np.flatnonzero(is_control & dataset.obs["context"].isin(contexts).to_numpy())
