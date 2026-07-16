@@ -98,6 +98,8 @@ All bounded leave-study smoke results are negative exploratory results. With `Sc
 
 `Dockerfile` defines the release container. Docker is not installed on the audited host, so its build remains unverified.
 
+`DatlingerBock2021_TCR_CRISPR` is an independently registered 33.6 MB Jurkat CRISPR file with explicit sample and stimulation-context labels. Its donor and laboratory fields are constant/unreported, so it is used only for bounded perturbation and study smoke checks.
+
 `scripts/release_audit.py` writes a machine-readable release audit. It verifies required files, tracked-file size policy, local quality checks, dataset manifests, a no-dependency wheel build, temporary target installation, and CLI help. When Docker or Podman is available, it additionally builds the image and runs the synthetic smoke inside it; otherwise container status remains explicitly pending.
 
 The package assembly was checked by building a no-dependency wheel and importing the CLI from a temporary installation target. The wheel check does not replace a full dependency or container build.

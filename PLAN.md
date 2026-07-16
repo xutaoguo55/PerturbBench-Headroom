@@ -66,6 +66,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Made the Dockerfile consume the committed lock file and match the audited Python 3.9 contract. | The image now installs `requirements.lock` before the package with `--no-deps`; this improves deterministic inputs without claiming an image build on a host with no container engine. |
 | 2026-07-16 | Extended `scripts/release_audit.py` to execute a real Docker/Podman build and synthetic container smoke when a compatible engine is available. | On the current host no Docker-compatible engine is present, so `container_checks` is empty and `container_build_verified=false`; this is an explicit pending state, not a pass. |
 | 2026-07-16 | Added unit coverage for both conditional container-audit branches. | Tests simulate command construction only; they do not replace an actual image build. |
+| 2026-07-16 | Registered `DatlingerBock2021_TCR_CRISPR` after a bounded checksum/license/field audit. | Zenodo record 10044268 lists CC-BY-4.0 and an MD5 matching the downloaded 33,600,780-byte file; the independently computed SHA-256 and AnnData observation-field audit are recorded in the manifest. Donor/laboratory remain unreported. |
 
 ## Milestones and Progress
 
