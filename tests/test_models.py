@@ -35,6 +35,33 @@ def test_context_residual_model_outputs_mean_and_two_uncertainty_sources() -> No
     assert np.all(output.residual_std >= 0)
 
 
+def test_context_residual_model_supports_control_supported_combination_holdout() -> None:
+    dataset = make_synthetic_dataset()
+    target_context = "S1|D1|T"
+    keep = ~(
+        (dataset.obs["context"] == target_context)
+        & (dataset.obs["perturbation"].isin(["P1", "P2"]))
+    )
+    dataset = dataset.subset(np.flatnonzero(keep.to_numpy()))
+    split = build_split(dataset, Protocol.LEAVE_COMBINATION_OUT, ("P1+P2",), ContextMode.AVAILABLE)
+    controls = np.flatnonzero(
+        dataset.obs["is_control"].to_numpy()
+        & (dataset.obs["context"] != target_context).to_numpy()
+    )
+    train_perturbed = split.train_indices[
+        ~dataset.obs.iloc[split.train_indices]["is_control"].to_numpy()
+    ]
+    train = build_delta_table(dataset, train_perturbed, controls)
+    test = build_delta_table(dataset, split.test_perturbed_indices, split.test_control_indices)
+    output = (
+        ContextResidualModel(rank=2, ensemble_size=2)
+        .fit(train, dataset, controls)
+        .predict(test.metadata)
+    )
+    assert output.mean.shape == test.delta.shape
+    assert np.isfinite(output.mean).all()
+
+
 def test_context_encoder_handles_one_context_without_pca_warning() -> None:
     dataset = make_synthetic_dataset(seed=3)
     context = str(dataset.obs.loc[dataset.obs["is_control"], "context"].iloc[0])

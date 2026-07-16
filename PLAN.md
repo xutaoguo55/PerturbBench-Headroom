@@ -44,6 +44,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Kept real combination OOD fail-closed when training delta labels require an evaluation-only context control. | The predeclared CTSD combination command stopped before metric generation with an explicit unsupported-capability error. Evaluation controls will not be reused for model fitting; a future combination adapter must provide independent training controls or remove the affected context from model partitions. |
 | 2026-07-16 | Extended `real-ood-audit` with a separate `prediction_status` and control-support error. | A constructible split is not sufficient for a trainable pseudobulk prediction run; the audit now identifies candidates whose training/calibration delta labels would require evaluation-only controls. |
 | 2026-07-16 | Added `scripts/run_real_celltype_ood_matrix.sh`. | The clean three-seed cell-type matrix is now reproducible from one bounded command for both context-access policies; it only uses already registered cached files and does not alter frozen splits or thresholds. |
+| 2026-07-16 | Added a control-supported synthetic combination model contract test. | It removes non-held perturbations from the held context, preserves controls, and verifies the residual model can fit and predict a held combination without requiring evaluation controls for model fitting; the current real CTSD slice does not satisfy this support condition. |
 
 ## Milestones and Progress
 
@@ -258,6 +259,7 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Reproduction artifact: `scripts/run_real_celltype_ood_matrix.sh` reruns these six bounded CPU experiments and writes `reports/real_ood_celltype_summary/` plus `reports/real_ood_celltype_unavailable_summary/`.
 - Negative/result boundary: this is one exploratory cell-type direction, not a confirmatory cell-type generalization claim. The clean rerun at commit `ca2e2ca` is stored under ignored `reports/real_ood_celltype_tcells/` with a non-dirty manifest.
 - Combination boundary: the predeclared CTSD combination command was attempted after the capability audit but stopped before metric generation because the held context had no permitted training control for non-held perturbations. This is recorded as unsupported, not as a model result.
+- Synthetic combination verification: the new unit test exercises `leave-combination-out` through delta construction and residual prediction on a control-supported fixture; it is an engineering contract test, not biological evidence.
 - Actual verification: the command exited with code 2 and wrote no `benchmark_results.csv`; the new preflight test is included in the full suite.
 - Next: design a control-supported combination split or register data with independent controls before attempting combination prediction again.
 - Blocker: no donor-resolved data and no independent drug/platform dataset are registered.
