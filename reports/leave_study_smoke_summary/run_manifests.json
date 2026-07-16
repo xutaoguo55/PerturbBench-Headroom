@@ -209,17 +209,17 @@
     "dataset_checksum": "3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61+2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da",
     "dataset_id": "multi_study_real_smoke",
     "dataset_version": "scPerturb-1.3-zenodo-10044268+scPerturb-1.3-zenodo-10044268",
-    "duration_seconds": 4.775549584,
+    "duration_seconds": 7.976111167,
     "exceptions": [],
     "exclusions": [],
-    "git_revision": "882f2929fd9c1697b9c81f2aec19392cdb57469f",
+    "git_revision": "9f6ea249c46d24a9f199b1847be62c642772565a",
     "gpu_info": "not used; CPU real-study-smoke command",
-    "peak_memory_mb": 857.140625,
+    "peak_memory_mb": 375.328125,
     "run_id": "multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020",
     "seed": 0,
     "software": "3.9.6",
     "split_id": "leave-study-out__SchraivogelSteinmetz2020__seed0",
-    "started_at_utc": "2026-07-16T09:50:19.441346+00:00"
+    "started_at_utc": "2026-07-16T09:54:26.334649+00:00"
   },
   {
     "configuration": {
@@ -431,17 +431,17 @@
     "dataset_checksum": "3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61+2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da",
     "dataset_id": "multi_study_real_smoke",
     "dataset_version": "scPerturb-1.3-zenodo-10044268+scPerturb-1.3-zenodo-10044268",
-    "duration_seconds": 5.982434125000001,
+    "duration_seconds": 7.975719875000001,
     "exceptions": [],
     "exclusions": [],
-    "git_revision": "882f2929fd9c1697b9c81f2aec19392cdb57469f",
+    "git_revision": "9f6ea249c46d24a9f199b1847be62c642772565a",
     "gpu_info": "not used; CPU real-study-smoke command",
-    "peak_memory_mb": 549.203125,
+    "peak_memory_mb": 379.984375,
     "run_id": "multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020",
     "seed": 1,
     "software": "3.9.6",
     "split_id": "leave-study-out__SchraivogelSteinmetz2020__seed1",
-    "started_at_utc": "2026-07-16T09:50:34.938243+00:00"
+    "started_at_utc": "2026-07-16T09:54:26.334531+00:00"
   },
   {
     "configuration": {
@@ -653,16 +653,16 @@
     "dataset_checksum": "3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61+2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da",
     "dataset_id": "multi_study_real_smoke",
     "dataset_version": "scPerturb-1.3-zenodo-10044268+scPerturb-1.3-zenodo-10044268",
-    "duration_seconds": 5.982456375,
+    "duration_seconds": 7.976262290999999,
     "exceptions": [],
     "exclusions": [],
-    "git_revision": "882f2929fd9c1697b9c81f2aec19392cdb57469f",
+    "git_revision": "9f6ea249c46d24a9f199b1847be62c642772565a",
     "gpu_info": "not used; CPU real-study-smoke command",
-    "peak_memory_mb": 555.109375,
+    "peak_memory_mb": 428.4375,
     "run_id": "multi-study-real-cpu-smoke__held-out-SchraivogelSteinmetz2020",
     "seed": 2,
     "software": "3.9.6",
     "split_id": "leave-study-out__SchraivogelSteinmetz2020__seed2",
-    "started_at_utc": "2026-07-16T09:50:34.938234+00:00"
+    "started_at_utc": "2026-07-16T09:54:26.334420+00:00"
   }
 ]
