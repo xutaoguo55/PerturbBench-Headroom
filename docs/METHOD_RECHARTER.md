@@ -21,6 +21,8 @@ The four null-guard leave-study summaries now include `null_dominance_results.cs
 
 The same reports stratify oracle headroom using a fixed 5% relative RMSE threshold. There are no `response_headroom` units in the current matrix. Schraivogel has 23/81 `near_null` units in context-available mode and 27/81 in context-unavailable mode; Datlinger has only 2/282 `near_null` units in each access mode. All remaining units are `null_dominated`.
 
+The generated `headroom_decision_summary.csv` files add an evaluation-only decision score. The score rewards relative RMSE improvement over no-change only in `response_headroom` units and penalizes overreach in `null_dominated` or `near_null` units. In the current matrix, every model has `response_headroom_units = 0`. The no-change and null-guarded predictions have utility 0.000000, while fitted predictive models have negative utility because they overpredict in regimes where no meaningful headroom exists.
+
 This pattern says the current benchmark slice is largely null-dominated or near-null. In such a regime, improving the residual predictor is the wrong primary claim unless additional non-null, identifiable regimes are added and predeclared.
 
 ## Rechartered Contribution
@@ -29,7 +31,7 @@ The credible upgrade is to move from a failed response predictor to a headroom-a
 
 1. Null-dominance diagnosis: report when no-change is already oracle-best or nearly oracle-best, so benchmark wins cannot be manufactured by weak baselines.
 2. Validation-only selective prediction: use calibration units to decide whether residual prediction has enough supported gain to override no-change.
-3. Headroom-aware benchmarking: separate null-dominated units from response-identifiable units before claiming model improvement.
+3. Headroom-aware decision scoring: reward prediction only in response-headroom regimes and penalize overreach in null or near-null regimes.
 4. Failure-preserving reports: keep negative residual, calibration, abstention, and null-guard findings as first-class outputs.
 5. Regime discovery target: explicitly search for independent OOD strata that contain `response_headroom`, because the current two-study slice does not.
 
@@ -41,6 +43,7 @@ For a stronger methods paper, the repository needs a benchmark expansion that de
 - donor, cell-type, platform, laboratory, drug, and combination splits where possible;
 - predeclared metrics for no-change oracle fraction, oracle headroom, selective risk, calibration, and retained fraction;
 - a decision target that rewards correct prediction only when headroom exists and rewards abstention/null response when it does not;
+- benchmark expansion that proves the decision score is not trivially won by always returning no-change;
 - biological analysis of why some perturbation-context units are non-identifiable across studies.
 
 ## Current Claim Boundary
