@@ -50,7 +50,7 @@ The model has passed CPU unit and smoke tests on synthetic fixtures and bounded 
 
 These are exploratory single-study leave-perturbation-out smoke runs. They are not confirmatory external-generalization evidence. The clean-revision two-study null-guard leave-study matrix also did not beat no-change on mean RMSE, and the null-dominance summaries show little oracle headroom beyond no-change in the current bounded slice.
 
-An optional GRN-prior path has passed a synthetic fixture smoke run. No real external GRN source has been registered or evaluated, and no GRN/no-GRN biological ablation has been completed.
+An optional TRRUST v2 human edge-list prior has also passed a provenance-tracked Papalexi/Satija CPU smoke. Retrieval used a documented mirror because the official host refused the connection; only two edges mapped to the 512-gene smoke set. The matched three-seed comparison is exploratory engineering evidence, not a biological GRN claim.
 
 ## Known Results
 
@@ -59,7 +59,7 @@ The current public-data smoke results are negative for the main residual model v
 ## Limitations
 
 - CPU scikit-learn backend only; GPU training is not validated.
-- GRN support is limited to optional soft output smoothing and synthetic engineering validation.
+- GRN support is limited to optional soft output smoothing. The current real-data check is sparse (2 mapped edges), and no mechanistic interpretation or general biological benefit is claimed.
 - No true leave-study, leave-donor, leave-cell-type, drug, or combination benchmark has been completed.
 - The current context encoder is a compact control pseudobulk representation, not a full cellular distribution model.
 - Calibration has been smoke-tested, but broader domain-aware conformal validation remains pending.

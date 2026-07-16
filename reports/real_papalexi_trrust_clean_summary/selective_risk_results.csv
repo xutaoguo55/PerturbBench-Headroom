@@ -1,0 +1,4 @@
+dataset_id,run_id,seed,threshold,coverage,selective_risk
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,0,0.0439675922904597,0.0,
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,1,0.0418158025195964,0.0,
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,2,0.0431117327442453,1.0,0.050384331164213

@@ -24,6 +24,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Preserved the leave-study-out negative result and abstention failure. | Across seeds 0, 1, and 2, context residual RMSE was worse than no-change and split-conformal 90% coverage was far below nominal; validation-selected abstention retained zero test units. No threshold was selected on the test set. |
 | 2026-07-16 | Added and ran `context-unavailable` leave-study smoke. | Offline test delta construction still uses held-out controls as labels, but the model/context encoder receives only training-study controls. This explicit separation prevents silently treating evaluation labels as test-time cellular context. |
 | 2026-07-16 | Added optional GRN soft-prior support behind explicit configuration. | GRN edge lists must declare source provenance, are aligned to the frozen model gene set, report mapped and unmapped edges, and are used only as optional output smoothing. A synthetic fixture smoke has run; no real GRN prior or biological GRN ablation has been evaluated. |
+| 2026-07-16 | Registered a TRRUST v2 human edge-list mirror and ran a matched Papalexi real-data GRN smoke. | The official TRRUST host refused the connection during retrieval; the exact GitLab mirror URL, SHA-256, CC-BY-SA-4.0 attribution, DOI, filtering rule, and limitations are recorded in `configs/grn/trrust_v2_papalexi512.provenance.json`. Only two of 512 model genes formed mapped edges, so this is an engineering ablation, not a complete regulatory prior. |
 | 2026-07-16 | Standardized synthetic smoke calibration output to 80%, 90%, and 95% intervals. | Real-data smoke commands already emitted all three nominal levels; synthetic smoke now follows the same machine-readable contract for M6/M9 reproducibility. |
 | 2026-07-16 | Ran the reverse two-dataset leave-study smoke with `DatlingerBock2017` held out. | This closes the obvious single-direction loophole in the bounded two-study smoke. The result is still negative: no-change remains the strongest baseline, context residual is worse, and validation-selected abstention retains all test units. |
 | 2026-07-16 | Made residual rank and ensemble size explicit configuration fields and included them in synthetic run IDs. | Capacity and epistemic-ensemble ablations must be independently identifiable in manifests and aggregate reports; defaults remain rank 2 and ensemble size 3. |
@@ -215,6 +216,13 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Actual verification: aggregate files exist at `reports/benchmark_results.csv`, `reports/calibration_results.csv`, `reports/ablation_results.csv`, `reports/selective_risk_results.csv`, `reports/failure_cases.csv`, `reports/run_manifests.json`, and `reports/benchmark_report.md`.
 - Negative finding: validation-selected abstention retained all test units in every public-data seed, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
 - Remaining: hierarchical summaries across independent studies, larger ablation matrix, GRN/no-GRN comparison, and multi-context performance heterogeneity.
+
+### M8 (real TRRUST GRN smoke)
+- Input: frozen Papalexi/Satija ETV7 leave-perturbation-out CPU smoke, identical to the no-GRN three-seed runs, with 512 deposited genes and TRRUST v2 human soft prior (`grn_strength=0.2`).
+- Output: `configs/papalexi_satija_2021_trrust_grn_smoke.json`, provenance-tracked edge lists under `configs/grn/`, and clean three-seed artifacts under `reports/real_papalexi_trrust_clean_summary/`.
+- Actual verification: seeds 0, 1, and 2 completed on commit `f9c6ce7`; each run mapped 2 edges and 0 edges were unmapped. Mean context-residual RMSE was `0.052825` with GRN versus `0.052794` without GRN; no-change remained `0.049936`. This is a small exploratory engineering result and does not support a biological improvement claim.
+- Failure/boundary: the first attempted prior was filtered to a different 64-gene set and correctly failed the strict no-mapped-edge check; it produced no metrics and was replaced by the gene-aligned 512-gene configuration. The external mirror is not treated as proof that the official host was reachable.
+- Next: complete real capacity comparison and final paired/bootstrap synthesis; retain all negative results.
 
 ### M5/M8 (synthetic GRN-prior engineering smoke)
 

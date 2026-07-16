@@ -1,0 +1,10 @@
+dataset_id,run_id,seed,nominal_coverage,coverage,coverage_error,interval_width
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,0,0.8,0.841796875,0.0417968749999999,0.1169282575223695
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,0,0.9,0.89453125,0.00546875,0.1534508640501095
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,0,0.95,0.9638671875,0.0138671875,0.2093972894054213
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,1,0.8,0.916015625,0.1160156249999999,0.1499661222551189
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,1,0.9,0.9697265625,0.0697265624999999,0.2141650930307939
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,1,0.95,0.9921875,0.0421875,0.3106361590094276
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,2,0.8,0.85546875,0.0554687499999999,0.1124465294568924
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,2,0.9,0.9443359375,0.0443359374999999,0.1673137728626046
+PapalexiSatija2021_eccite_arrayed_RNA,PapalexiSatija2021_eccite_arrayed_RNA-real-cpu-smoke,2,0.95,0.974609375,0.024609375,0.2259345832676937
