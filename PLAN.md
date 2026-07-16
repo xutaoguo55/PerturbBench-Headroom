@@ -146,8 +146,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 - Completed: README development commands, benchmark protocol, dataset registry notes, limitations, reproducibility checklist, model card, technical report, and synthetic CPU smoke CLI.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. `configs/synthetic_torch_cpu_smoke.json` also completed with `backend=torch`, `device=cpu`, and two training epochs; the output is explicitly classified as synthetic engineering validation.
-- Remaining: Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8. The optional PyTorch backend is not a substitute for a CUDA run.
-- Next: add the missing model card and design a true external-generalization dataset matrix beyond same-catalog single-study smoke files.
+- Remaining: Docker/Apptainer build validation, remote CI execution, CUDA execution, and broader registered public-data external validation. The optional PyTorch backend is not a substitute for a CUDA run.
+- Next: obtain an approved container/GPU environment or a donor/platform-resolved licensed dataset; no unsupported scientific claim is inferred from the current smoke evidence.
 - Blocker: Docker/Apptainer/Singularity are unavailable locally; no true leave-study or leave-donor external benchmark matrix has been registered yet.
 
 ### M8 (partial)
@@ -155,7 +155,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Completed: paired perturbation-context bootstrap, risk-coverage curve, failure-case table, and three actual synthetic seed runs.
 - Actual verification: `./scripts/run_synthetic_seeds.sh` completed. Macro RMSE was 0.169915, 0.143948, and 0.146497 for seeds 0, 1, and 2. Per-run CSV/JSON artifacts were written to ignored `reports/synthetic_seed_*` directories.
 - Boundary: these are synthetic-fixture results, not real-data statistics or a scientific conclusion.
-- Remaining: hierarchical external-generalization summaries, larger capacity ablations, and GRN/no-GRN ablations.
+- Remaining: broader external-generalization strata, donor/laboratory/platform evidence, and sufficiently powered combination evidence.
 - Blocker: true external-generalization statistics require comparable multi-study, multi-donor, or multi-cell-type registered data.
 
 ### M8 (capacity configuration smoke)
@@ -231,29 +231,29 @@ M7 has five bounded smoke datasets. The Schraivogel/Steinmetz, Datlinger/Bock, P
 - Actual verification: `python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets` validated two manifests; six `real-smoke` commands completed and wrote manifests; `python3 -m perturbshift_uq.cli report reports/real_schraivogel_chr11_seed0 reports/real_schraivogel_chr11_seed1 reports/real_schraivogel_chr11_seed2 reports/real_datlinger_bock_2017_seed0 reports/real_datlinger_bock_2017_seed1 reports/real_datlinger_bock_2017_seed2 --output-dir reports` generated aggregate CSV/JSON/Markdown reports.
 - Negative finding: context residual RMSE across the six dataset-seed smoke units was 0.191470 +/- 0.148582, while no-change RMSE was 0.184308 +/- 0.141919. The residual model did not beat no-change in either registered public-data smoke dataset.
 - Boundary: these are single-study leave-perturbation-out smoke results only. They cannot be used for leave-study-out, leave-donor-out, leave-cell-type-out, laboratory, platform, drug, or combination claims.
-- Next: add release documentation gaps and design a true leave-study-capable benchmark once a comparable multi-study grouping is available.
-- Blocker: no true external leave-study or leave-donor dataset matrix has yet been registered.
+- Next: retain this historical negative result and use the later leave-study, capability-audit, and sensitivity records as the current evidence.
+- Blocker: this historical two-dataset slice was narrow; no donor-resolved matrix is available in the registered data.
 
 ### M8 (additional public-data progress)
 
 - Completed: three-seed aggregation, paired bootstrap comparisons, calibration summary, selective-risk summary, and failure-case table for the Schraivogel chromosome 11 and Datlinger/Bock smoke configurations.
 - Actual verification: aggregate files exist at `reports/benchmark_results.csv`, `reports/calibration_results.csv`, `reports/ablation_results.csv`, `reports/selective_risk_results.csv`, `reports/failure_cases.csv`, `reports/run_manifests.json`, and `reports/benchmark_report.md`.
 - Negative finding: validation-selected abstention retained all test units in every public-data seed, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
-- Remaining: hierarchical summaries across independent studies, larger ablation matrix, GRN/no-GRN comparison, and multi-context performance heterogeneity.
+- Remaining: the later hierarchical and dataset-selection summaries are complete for the frozen four-dataset aggregate; broader study/context heterogeneity remains limited by available metadata and sample size.
 
 ### M8 (real TRRUST GRN smoke)
 - Input: frozen Papalexi/Satija ETV7 leave-perturbation-out CPU smoke, identical to the no-GRN three-seed runs, with 512 deposited genes and TRRUST v2 human soft prior (`grn_strength=0.2`).
 - Output: `configs/papalexi_satija_2021_trrust_grn_smoke.json`, provenance-tracked edge lists under `configs/grn/`, and clean three-seed artifacts under `reports/real_papalexi_trrust_clean_summary/`.
 - Actual verification: seeds 0, 1, and 2 completed on commit `f9c6ce7`; each run mapped 2 edges and 0 edges were unmapped. Mean context-residual RMSE was `0.052825` with GRN versus `0.052794` without GRN; no-change remained `0.049936`. This is a small exploratory engineering result and does not support a biological improvement claim.
 - Failure/boundary: the first attempted prior was filtered to a different 64-gene set and correctly failed the strict no-mapped-edge check; it produced no metrics and was replaced by the gene-aligned 512-gene configuration. The external mirror is not treated as proof that the official host was reachable.
-- Next: complete real capacity comparison and final paired/bootstrap synthesis; retain all negative results.
+- Next: retain this completed negative GRN comparison and its later capacity/statistical synthesis; no biological GRN improvement is claimed.
 
 ### M5/M8 (synthetic GRN-prior engineering smoke)
 
 - Completed: optional GRN prior loader, mapped/unmapped edge accounting, model gene-order alignment checks, explicit GRN source provenance, configuration validation, and synthetic fixture edge list.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_grn_smoke.json --output-dir reports/smoke_grn` completed with macro RMSE 0.1735. The manifest recorded `grn_mapped_edges = 3`, `grn_unmapped_edges = 1`, `grn_strength = 0.2`, and source `synthetic fixture GRN for unit and smoke testing only`.
 - Boundary: this is a synthetic engineering smoke only. It is not a real GRN prior, not a GRN/no-GRN biological ablation, and not evidence of improved generalization.
-- Remaining: register an external GRN source with license/provenance, run matched no-GRN versus GRN configurations on frozen real-data splits, and report any negative result.
+- Remaining: no additional bounded GRN engineering task; broader GRN claims require denser, independently validated regulatory priors and remain out of scope for the current smoke data.
 
 ### M7 (bounded leave-study-out smoke)
 
