@@ -3,7 +3,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from perturbshift_uq.reporting import aggregate_benchmark_runs, null_dominance_table
+from perturbshift_uq.reporting import (
+    aggregate_benchmark_runs,
+    headroom_strata_table,
+    null_dominance_table,
+)
 
 
 def test_aggregate_benchmark_runs_writes_canonical_outputs(tmp_path: Path) -> None:
@@ -36,6 +40,7 @@ def test_aggregate_benchmark_runs_writes_canonical_outputs(tmp_path: Path) -> No
     assert (output / "calibration_results.csv").exists()
     assert (output / "failure_cases.csv").exists()
     assert (output / "null_dominance_results.csv").exists()
+    assert (output / "headroom_strata_summary.csv").exists()
     assert "exploratory" in (output / "benchmark_report.md").read_text(encoding="utf-8")
 
 
@@ -127,3 +132,23 @@ def test_null_dominance_table_quantifies_headroom() -> None:
     assert dominance["null_is_oracle_best"].tolist() == [True, False]
     assert dominance["best_model"].tolist() == ["context_residual", "context_residual"]
     assert dominance["context_residual_delta_vs_null"].tolist() == [0.5, -1.0]
+
+
+def test_headroom_strata_table_separates_null_near_null_and_response() -> None:
+    dominance = pd.DataFrame(
+        {
+            "dataset_id": ["d", "d", "d"],
+            "no_change_rmse": [1.0, 1.0, 1.0],
+            "oracle_best_rmse": [1.0, 0.99, 0.8],
+            "null_is_oracle_best": [True, False, False],
+            "context_residual_delta_vs_null": [0.1, -0.01, -0.2],
+            "null_guarded_delta_vs_null": [0.0, 0.0, -0.2],
+        }
+    )
+
+    strata = headroom_strata_table(dominance, minimum_relative_headroom=0.05)
+
+    observed = dict(zip(strata["headroom_stratum"], strata["n_units"]))
+    assert observed == {"near_null": 1, "null_dominated": 1, "response_headroom": 1}
+    fractions = dict(zip(strata["headroom_stratum"], strata["unit_fraction"]))
+    assert fractions["response_headroom"] == 1 / 3

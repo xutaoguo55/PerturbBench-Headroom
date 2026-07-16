@@ -28,9 +28,11 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Ran the reverse two-dataset leave-study smoke with `DatlingerBock2017` held out. | This closes the obvious single-direction loophole in the bounded two-study smoke. The result is still negative: no-change remains the strongest baseline, context residual is worse, and validation-selected abstention retains all test units. |
 | 2026-07-16 | Made residual rank and ensemble size explicit configuration fields and included them in synthetic run IDs. | Capacity and epistemic-ensemble ablations must be independently identifiable in manifests and aggregate reports; defaults remain rank 2 and ensemble size 3. |
 | 2026-07-16 | Added a validation-only null guard and explicit unit metadata in metric tables. | The guard falls back to no-change unless calibration shows residual improvement at a supported OOD score; study/context/perturbation/replicate fields make macro aggregation auditable. A revision-recorded two-study rerun found no mean-RMSE improvement over no-change. |
-| 2026-07-16 | Re-ran the null-guard leave-study matrix after clean commit `d826d65`. | All four two-study summaries contain clean commit-pinned manifests and hierarchical macro/null-dominance tables. The guard exactly matched no-change and did not improve mean RMSE; results are retained as negative evidence. |
+| 2026-07-16 | Re-ran the null-guard leave-study matrix after clean commit `d826d65`. | All four two-study summaries contain clean revision-recorded manifests and hierarchical macro/null-dominance tables. The guard exactly matched no-change and did not improve mean RMSE; results are retained as negative evidence. |
 | 2026-07-16 | Required a minimum 5% relative calibration gain in at least 50% of calibration units before null-guard residual use. | This fixed, validation-only guard rule reduces sensitivity to one favorable calibration unit; values are recorded in every run manifest and are not selected on test data. |
 | 2026-07-16 | Rechartered the method direction around null dominance and prediction headroom. | The current two-study matrix is largely no-change dominated, so the credible next contribution is headroom-aware selective prediction rather than claiming the residual model is already superior. |
+| 2026-07-16 | Added an optional PyTorch context-residual backend with a heteroscedastic head and explicit `cpu`/`cuda`/`auto` device selection. | The default sklearn CPU path remains unchanged; the backend provides a bounded GPU-capable implementation without introducing a large foundation model. CUDA availability is environment-dependent and is not claimed as locally verified. |
+| 2026-07-16 | Added headroom strata to aggregate reports. | Null-dominated, near-null, and response-headroom units are now separated as an audit diagnostic; oracle labels are never used for model or threshold selection. |
 
 ## Milestones and Progress
 
@@ -41,11 +43,11 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M2 OOD splits and leakage audit | Complete | Seven required OOD protocols, both context modes, frozen partitions, and hard-fail leakage audits are implemented. Validation on 2026-07-16: 13 pytest tests passed; ruff passed. |
 | M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
 | M4 Evaluation and reporting | Complete | Unit-level delta metrics with explicit study/context/perturbation/replicate fields, macro summaries, hierarchical benchmark aggregation, null-dominance headroom tables, and manifest-backed CSV/JSON artifacts are implemented. Latest validation on 2026-07-16: 51 pytest tests passed; ruff and mypy passed. |
-| M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, and optional audited GRN soft-prior smoothing pass CPU tests. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
+| M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, optional audited GRN soft-prior smoothing, and optional PyTorch heteroscedastic backend pass CPU tests. Latest validation on 2026-07-16: 54 pytest tests passed; ruff and mypy passed. |
 | M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, validation-only abstention threshold, and an optional validation-only null guard are implemented. Latest validation on 2026-07-16: 51 pytest tests passed; ruff and mypy passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
 | M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, the revision-recorded null-guard leave-study matrix, and one synthetic GRN-prior engineering smoke are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
-| M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. GPU/backend and true external benchmark documentation remain pending. |
+| M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, optional GPU backend, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. True external benchmark documentation remains pending. |
 
 ## Non-negotiable Protocol
 
@@ -102,7 +104,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 - Completed: control-only context encoder, perturbation one-hot encoder, low-rank context-perturbation interaction residual, baseline residual connection, bootstrap ensemble epistemic standard deviation, residual standard deviation, and optional GRN soft-prior output smoothing from an audited edge list.
 - Actual verification: `python3 -m pytest -q` returned `51 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files.
-- Limitation: the validated implementation is CPU/scikit-learn. A GPU PyTorch backend has not yet been implemented or claimed.
+- Limitation: the default and validated smoke implementation is CPU/scikit-learn. The optional PyTorch backend now has a CPU contract smoke; CUDA execution is not available on this host and remains unverified.
 - Next: M6 calibration and abstention.
 - Blocker: none.
 
@@ -117,7 +119,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 - Completed: README development commands, benchmark protocol, dataset registry notes, limitations, reproducibility checklist, model card, technical report, and synthetic CPU smoke CLI.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. The output is explicitly classified as synthetic engineering validation.
-- Remaining: Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8.
+- Remaining: Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8. The optional PyTorch backend is not a substitute for a CUDA run.
 - Next: add the missing model card and design a true external-generalization dataset matrix beyond same-catalog single-study smoke files.
 - Blocker: Docker/Apptainer/Singularity are unavailable locally; no true leave-study or leave-donor external benchmark matrix has been registered yet.
 
@@ -144,7 +146,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Boundary: these are still two small same-catalog smoke files over 78 common genes, not confirmatory external generalization or a proof of calibrated rejection.
 - Recharter: see `docs/METHOD_RECHARTER.md`. The next credible methods claim is headroom-aware selective prediction under registered OOD splits, not a superior residual predictor on the current evidence.
 
-- Guard rule: residual use requires at least `0.05` relative RMSE gain over no-change and at least `0.50` of calibration units meeting that criterion. Otherwise the prediction is no-change. The increase from 0.25 to 0.50 is a conservative, pre-test revision recorded here; it is not tuned on held-out test units.
+- Guard rule: residual use requires at least `0.05` relative RMSE gain over no-change and at least `0.50` of calibration units meeting that criterion. Otherwise the prediction is no-change. The increase from the earlier lower support fraction to the current majority-support rule is a conservative, pre-test revision recorded here; it is not tuned on held-out test units.
 
 ### M9 (additional progress)
 

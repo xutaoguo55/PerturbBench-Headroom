@@ -10,6 +10,8 @@ prediction = strong baseline + context-conditioned residual
 
 The first-phase target is a gene-level, control-subtracted pseudobulk delta for perturbation-context units. The residual model uses a control-only context representation, perturbation encoding, a low-rank interaction module, a residual connection to the fitted baseline, and uncertainty estimates from ensemble and residual components.
 
+An optional `TorchContextResidualModel` provides the same input/output contract with a compact trainable heteroscedastic network and `cpu`/`cuda`/`auto` device selection. It is exposed through the `gpu` extra (`pip install -e '.[gpu]'`); CUDA execution is not verified on the current host.
+
 ## Intended Use
 
 - Engineering smoke tests for registered single-cell perturbation AnnData files.
@@ -44,7 +46,7 @@ The model has passed CPU unit and smoke tests on synthetic fixtures and bounded 
 - `SchraivogelSteinmetz2020_TAP_SCREEN_chr11`
 - `DatlingerBock2017_TCR_CRISPR`
 
-These are exploratory single-study leave-perturbation-out smoke runs. They are not confirmatory external-generalization evidence. The commit-pinned two-study null-guard leave-study matrix also did not beat no-change on mean RMSE.
+These are exploratory single-study leave-perturbation-out smoke runs. They are not confirmatory external-generalization evidence. The clean-revision two-study null-guard leave-study matrix also did not beat no-change on mean RMSE, and the null-dominance summaries show little oracle headroom beyond no-change in the current bounded slice.
 
 An optional GRN-prior path has passed a synthetic fixture smoke run. No real external GRN source has been registered or evaluated, and no GRN/no-GRN biological ablation has been completed.
 
@@ -59,7 +61,7 @@ The current public-data smoke results are negative for the main residual model v
 - No true leave-study, leave-donor, leave-cell-type, drug, or combination benchmark has been completed.
 - The current context encoder is a compact control pseudobulk representation, not a full cellular distribution model.
 - Calibration has been smoke-tested, but broader domain-aware conformal validation remains pending.
-- The null guard has been exercised on synthetic fixtures only; committed public-data aggregates must be regenerated before interpreting its real-data behavior.
+- The null guard has been exercised on the bounded two-study smoke matrix, where it exactly matched no-change and did not demonstrate reliable improvement or rejection.
 
 ## Ethical and Scientific Use Constraints
 

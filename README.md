@@ -13,6 +13,7 @@ python3 -m pip install -e '.[dev]'
 python3 -m pytest -q
 python3 -m ruff check src tests
 python3 -m mypy src
+python3 -m pip install -e '.[gpu]'  # optional Torch backend; CUDA is not required for CPU tests
 python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
 python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
@@ -73,6 +74,8 @@ python3 -m perturbshift_uq.cli report reports/real_leave_study_datlinger_unavail
 All bounded leave-study smoke results are negative exploratory results. With `SchraivogelSteinmetz2020` held out, the residual model was worse than all simple baselines in context-available mode and remained worse than no-change in context-unavailable mode. With `DatlingerBock2017` held out, context residual mean RMSE was 0.279184 in both modes, while no-change mean RMSE was 0.215933; abstention retained all test units and did not reduce risk. See `reports/leave_study_smoke_summary/benchmark_report.md`, `reports/leave_study_unavailable_smoke_summary/benchmark_report.md`, `reports/leave_study_datlinger_smoke_summary/benchmark_report.md`, and `reports/leave_study_datlinger_unavailable_smoke_summary/benchmark_report.md`.
 
 `Dockerfile` defines the release container. Docker is not installed on the audited host, so its build remains unverified.
+
+The optional `TorchContextResidualModel` mirrors the sklearn model contract and supports `device="cpu"`, `device="cuda"`, or `device="auto"`. Its CPU contract test is included in the suite; no CUDA device is available in the current environment, so GPU execution remains unverified.
 
 Residual capacity is configuration-driven. The default synthetic smoke uses `model_rank: 2` and `ensemble_size: 3`; `configs/synthetic_capacity_rank1.json` and `configs/synthetic_capacity_rank4.json` provide two executed synthetic capacity checks. Their aggregate is written to `reports/synthetic_capacity_summary/` when the commands are rerun. These are engineering checks only, not real-data ablation evidence.
 

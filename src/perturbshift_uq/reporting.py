@@ -115,6 +115,73 @@ def null_dominance_table(metrics: pd.DataFrame) -> pd.DataFrame:
     ]
 
 
+def headroom_strata_table(
+    null_dominance: pd.DataFrame, minimum_relative_headroom: float = 0.05
+) -> pd.DataFrame:
+    """Summarize whether benchmark units have meaningful oracle headroom over no-change."""
+    required = {
+        "dataset_id",
+        "no_change_rmse",
+        "oracle_best_rmse",
+        "null_is_oracle_best",
+        "context_residual_delta_vs_null",
+        "null_guarded_delta_vs_null",
+    }
+    if not required.issubset(null_dominance.columns):
+        raise ReportingError("headroom strata analysis requires null dominance columns")
+    if minimum_relative_headroom < 0:
+        raise ReportingError("minimum_relative_headroom must be non-negative")
+
+    rows = null_dominance.copy()
+    rows["oracle_headroom_rmse"] = rows["no_change_rmse"] - rows["oracle_best_rmse"]
+    rows["oracle_relative_headroom"] = rows["oracle_headroom_rmse"].where(
+        rows["no_change_rmse"] == 0, rows["oracle_headroom_rmse"] / rows["no_change_rmse"]
+    )
+    rows.loc[rows["no_change_rmse"] == 0, "oracle_relative_headroom"] = 0.0
+    rows["headroom_stratum"] = "response_headroom"
+    rows.loc[rows["null_is_oracle_best"], "headroom_stratum"] = "null_dominated"
+    rows.loc[
+        (~rows["null_is_oracle_best"])
+        & (rows["oracle_relative_headroom"] < minimum_relative_headroom),
+        "headroom_stratum",
+    ] = "near_null"
+
+    summary = (
+        rows.groupby(["dataset_id", "headroom_stratum"], sort=True)
+        .agg(
+            n_units=("headroom_stratum", "size"),
+            mean_no_change_rmse=("no_change_rmse", "mean"),
+            mean_oracle_best_rmse=("oracle_best_rmse", "mean"),
+            mean_oracle_headroom_rmse=("oracle_headroom_rmse", "mean"),
+            mean_oracle_relative_headroom=("oracle_relative_headroom", "mean"),
+            mean_context_residual_delta_vs_null=(
+                "context_residual_delta_vs_null",
+                "mean",
+            ),
+            mean_null_guarded_delta_vs_null=("null_guarded_delta_vs_null", "mean"),
+        )
+        .reset_index()
+    )
+    dataset_totals = rows.groupby("dataset_id", sort=True).agg(dataset_units=("dataset_id", "size"))
+    summary = summary.merge(dataset_totals, on="dataset_id")
+    summary["unit_fraction"] = summary["n_units"] / summary["dataset_units"]
+    return summary[
+        [
+            "dataset_id",
+            "headroom_stratum",
+            "n_units",
+            "dataset_units",
+            "unit_fraction",
+            "mean_no_change_rmse",
+            "mean_oracle_best_rmse",
+            "mean_oracle_headroom_rmse",
+            "mean_oracle_relative_headroom",
+            "mean_context_residual_delta_vs_null",
+            "mean_null_guarded_delta_vs_null",
+        ]
+    ]
+
+
 def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path) -> None:
     """Aggregate actual run artifacts and generate a compact auditable Markdown report."""
     if not run_directories:
@@ -167,6 +234,8 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     if dominance_columns.issubset(combined["benchmark"].columns):
         null_dominance = null_dominance_table(combined["benchmark"])
         null_dominance.to_csv(output_directory / "null_dominance_results.csv", index=False)
+        headroom_strata = headroom_strata_table(null_dominance)
+        headroom_strata.to_csv(output_directory / "headroom_strata_summary.csv", index=False)
     macro_columns = {"dataset_id", "study", "context", "perturbation", "model", "rmse"}
     if macro_columns.issubset(combined["benchmark"].columns):
         macro = (
@@ -255,6 +324,18 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
             f"{summary['mean_context_residual_delta_vs_null']:.6f}.",
             "Mean null-guarded RMSE minus no-change RMSE: "
             f"{summary['mean_null_guarded_delta_vs_null']:.6f}.",
+            "",
+            "## Headroom Strata",
+            "",
+            (
+                "Headroom strata use oracle RMSE only as a diagnostic: "
+                "`null_dominated` means no-change is oracle-best; `near_null` means "
+                "a non-null model is oracle-best but improves no-change by less than 5% "
+                "relative RMSE; `response_headroom` means the oracle relative improvement "
+                "is at least 5%."
+            ),
+            "",
+            headroom_strata.to_markdown(index=False, floatfmt=".6f"),
             "",
         ]
     (output_directory / "benchmark_report.md").write_text(
