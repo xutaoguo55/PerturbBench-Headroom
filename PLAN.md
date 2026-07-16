@@ -32,7 +32,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, and evaluated for leave-perturbation-out only. Multi-study, donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
 | M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, and six public-data smoke seed runs are complete. Hierarchical external-generalization summaries and GRN/capacity ablations remain pending. |
-| M9 Reproducibility release | In progress | Documentation, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker cannot be built locally because no Docker executable is installed. GPU/backend and true external benchmark documentation remain pending. |
+| M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker cannot be built locally because no Docker executable is installed. GPU/backend and true external benchmark documentation remain pending. |
 
 ## Non-negotiable Protocol
 
@@ -102,7 +102,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M9 (partial)
 
-- Completed: README development commands, benchmark protocol, limitations, reproducibility checklist, model card, technical report, and synthetic CPU smoke CLI.
+- Completed: README development commands, benchmark protocol, dataset registry notes, limitations, reproducibility checklist, model card, technical report, and synthetic CPU smoke CLI.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --output-dir reports/smoke` completed and wrote benchmark CSV and manifest. The output is explicitly classified as synthetic engineering validation.
 - Remaining: Docker/Apptainer build validation, multi-study registered public data evaluation, and release-grade documentation updates after M7/M8.
 - Next: add the missing model card and design a true external-generalization dataset matrix beyond same-catalog single-study smoke files.

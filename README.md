@@ -40,6 +40,7 @@ python3 -m perturbshift_uq.cli report reports/real_schraivogel_chr11_seed0 repor
 Documentation entry points:
 
 - `docs/BENCHMARK_PROTOCOL.md`
+- `docs/DATASETS.md`
 - `docs/DATA_CONTRACT.md`
 - `docs/MODEL_CARD.md`
 - `LIMITATIONS.md`

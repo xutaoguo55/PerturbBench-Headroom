@@ -1,0 +1,43 @@
+# Dataset Registry and Smoke Data
+
+This document records the currently registered public-data smoke inputs and rejected candidates. It is not a claim that the project has completed external generalization benchmarking.
+
+## Data Policy
+
+- Raw `.h5ad` files are cached under `data/cache/` and are ignored by Git.
+- A dataset must have a manifest under `configs/datasets/` before it is used by a benchmark command.
+- Each manifest records source URL, accession, license, expected size, SHA-256 checksum, provenance fields, QC rules, and allowed split fields.
+- `python3 -m perturbshift_uq.cli dataset fetch <manifest>` is the required path for cache promotion because it verifies expected size and SHA-256.
+- Any candidate rejected during audit remains documented rather than silently disappearing.
+
+## Registered Smoke Datasets
+
+| Dataset | Manifest | Smoke config | Size | SHA-256 | Allowed claim |
+|---|---|---|---:|---|---|
+| `SchraivogelSteinmetz2020_TAP_SCREEN_chr11` | `configs/datasets/schraivogel_chr11.json` | `configs/schraivogel_chr11_smoke.json` | 21,815,981 bytes | `3fa86ab3ff23232da931e8adebb38c985c906982b8a84e83ddba96557c14cd61` | Single-study leave-perturbation-out smoke only |
+| `DatlingerBock2017_TCR_CRISPR` | `configs/datasets/datlinger_bock_2017.json` | `configs/datlinger_bock_2017_smoke.json` | 39,085,166 bytes | `2ee8b95ef1b2567ce5cbf83fc3a20bf4318f32dc007e1228f064fe428125f7da` | Single-study leave-perturbation-out smoke only |
+
+Both registered files are from Zenodo record 10044268 under CC-BY-4.0. Both are harmonized scPerturb 1.3 AnnData files. They are useful for bounded engineering smoke tests, but they do not establish leave-study, leave-donor, leave-cell-type, cross-platform, drug, or combination perturbation generalization.
+
+## Rejected Candidates
+
+| Candidate | Audit result | Decision |
+|---|---|---|
+| `AdamsonWeissman2016_GSM2406675_10X001.h5ad` | Downloaded candidate matched Zenodo MD5 and had SHA-256 `119e3c1cf7dede4e13f887b86f9bcd797a9dc29213ee57d36aa80012d93f1c1c`, but only 10 `nperts == 0` cells had missing perturbation labels and 6 cells had `*`. | Not registered. Treating these sparse ambiguous labels as controls would make smoke semantics fragile. |
+
+## Verified Commands
+
+```bash
+python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
+python3 -m perturbshift_uq.cli dataset fetch configs/datasets/schraivogel_chr11.json
+python3 -m perturbshift_uq.cli dataset fetch configs/datasets/datlinger_bock_2017.json
+python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
+python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 1 --output-dir reports/real_schraivogel_chr11_seed1
+python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 2 --output-dir reports/real_schraivogel_chr11_seed2
+python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 0 --output-dir reports/real_datlinger_bock_2017_seed0
+python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 1 --output-dir reports/real_datlinger_bock_2017_seed1
+python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 2 --output-dir reports/real_datlinger_bock_2017_seed2
+python3 -m perturbshift_uq.cli report reports/real_schraivogel_chr11_seed0 reports/real_schraivogel_chr11_seed1 reports/real_schraivogel_chr11_seed2 reports/real_datlinger_bock_2017_seed0 reports/real_datlinger_bock_2017_seed1 reports/real_datlinger_bock_2017_seed2 --output-dir reports
+```
+
+The generated root-level report artifacts are committed because they are small machine-readable evidence. Per-run directories and raw AnnData caches remain ignored.

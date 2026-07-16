@@ -9,6 +9,7 @@
 - [x] Registered public-data smoke runs executed on the Schraivogel chromosome 11 and Datlinger/Bock scPerturb files
 - [x] Three-seed public-data aggregation, paired bootstrap comparisons, calibration table, selective-risk table, and failure-case table generated for both smoke configurations
 - [x] Model card documents intended use, validation status, negative results, and limitations
+- [x] Dataset documentation records registered smoke datasets and rejected Adamson candidate
 - [ ] Container build
 - [ ] Multi-study or multi-donor external-generalization run
 - [ ] GPU backend validation
