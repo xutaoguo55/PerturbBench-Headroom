@@ -62,5 +62,5 @@ def evaluate_predictions(table: DeltaTable, prediction: np.ndarray, top_k: int =
 
 
 def macro_summary(metrics: pd.DataFrame) -> pd.Series:
-    numeric = metrics.drop(columns=["unit_id"])
-    return numeric.mean(axis=0, skipna=True)
+    numeric = metrics.drop(columns=["unit_id", "model"], errors="ignore")
+    return numeric.mean(axis=0, skipna=True, numeric_only=True)

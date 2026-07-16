@@ -1,10 +1,17 @@
 import numpy as np
+import pytest
 
 from perturbshift_uq.fixtures import make_synthetic_dataset
 from perturbshift_uq.grn import GeneNetworkPrior
 from perturbshift_uq.models import ContextResidualModel, ControlContextEncoder
 from perturbshift_uq.pseudobulk import build_delta_table
 from perturbshift_uq.splits import ContextMode, Protocol, build_split
+
+
+@pytest.mark.parametrize("kwargs", [{"rank": 0}, {"ensemble_size": 0}])
+def test_context_residual_model_rejects_nonpositive_capacity(kwargs: dict[str, int]) -> None:
+    with pytest.raises(ValueError, match="rank and ensemble_size"):
+        ContextResidualModel(**kwargs)
 
 
 def test_context_residual_model_outputs_mean_and_two_uncertainty_sources() -> None:

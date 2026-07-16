@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -19,8 +20,12 @@ def test_synthetic_cpu_smoke_cli_writes_artifacts(tmp_path: Path) -> None:
     assert (tmp_path / "calibration_results.csv").exists()
     assert (tmp_path / "ablation_results.csv").exists()
     assert (tmp_path / "failure_cases.csv").exists()
+    assert (tmp_path / "selective_risk.csv").exists()
     calibration = pd.read_csv(tmp_path / "calibration_results.csv")
     assert calibration["nominal_coverage"].tolist() == [0.8, 0.9, 0.95]
+    manifest = json.loads((tmp_path / "benchmark_manifest.json").read_text())
+    assert manifest["configuration"]["model_rank"] == 2
+    assert manifest["configuration"]["ensemble_size"] == 3
 
 
 def test_synthetic_cpu_smoke_cli_accepts_grn_prior(tmp_path: Path) -> None:

@@ -217,8 +217,8 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         train_table.genes,
     )
     model = ContextResidualModel(
-        rank=2,
-        ensemble_size=3,
+        rank=settings.model_rank,
+        ensemble_size=settings.ensemble_size,
         grn_prior=grn_prior,
         grn_strength=settings.grn_strength,
     ).fit(
@@ -243,17 +243,26 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
             }
         )
     interval_90 = intervals[0.9]
-    metrics = evaluate_predictions(test_table, prediction.mean)
+    model_metrics = evaluate_predictions(test_table, prediction.mean)
+    model_metrics.insert(0, "model", "context_residual")
     baseline_metrics = evaluate_predictions(test_table, model.baseline.predict(test_table.metadata))
-    summary = macro_summary(metrics).to_dict()
+    baseline_metrics.insert(0, "model", "global_mean")
+    summary = macro_summary(model_metrics).to_dict()
     summary.update(interval_metrics(test_table.delta, interval_90))
     threshold = fit_abstention_threshold(
         np.mean(calibration_scale, axis=1), 0.8
     )
-    summary.update(selective_risk(metrics["rmse"].to_numpy(), interval_90.ood_score, threshold))
-    metrics["ood_score"] = interval_90.ood_score
+    selective = selective_risk(
+        model_metrics["rmse"].to_numpy(), interval_90.ood_score, threshold
+    )
+    summary.update(selective)
+    model_metrics["ood_score"] = interval_90.ood_score
+    metrics = pd.concat([model_metrics, baseline_metrics], ignore_index=True)
     manifest = RunManifest(
-        run_id="synthetic-cpu-smoke",
+        run_id=(
+            "synthetic-cpu-smoke"
+            f"__rank-{settings.model_rank}__ensemble-{settings.ensemble_size}"
+        ),
         dataset_id=dataset.dataset_id,
         dataset_version=dataset.dataset_version,
         dataset_checksum=f"synthetic-deterministic-seed-{settings.dataset_seed}",
@@ -273,7 +282,7 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
     )
     write_run_artifacts(output_dir, manifest, metrics)
     comparison = paired_bootstrap(
-        metrics,
+        model_metrics,
         baseline_metrics,
         metric="rmse",
         model="context_residual",
@@ -282,9 +291,14 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         seed=settings.split_seed,
     )
     pd.DataFrame([comparison.__dict__]).to_csv(output_dir / "ablation_results.csv", index=False)
-    failure_cases(metrics).to_csv(output_dir / "failure_cases.csv", index=False)
+    failure_cases(model_metrics).to_csv(output_dir / "failure_cases.csv", index=False)
     pd.DataFrame(calibration_rows).to_csv(output_dir / "calibration_results.csv", index=False)
-    risk_coverage_curve(metrics["rmse"].to_numpy(), interval_90.ood_score).to_csv(
+    pd.DataFrame([{"threshold": threshold, **selective}]).to_csv(
+        output_dir / "selective_risk.csv", index=False
+    )
+    risk_coverage_curve(
+        model_metrics["rmse"].to_numpy(), interval_90.ood_score
+    ).to_csv(
         output_dir / "risk_coverage.csv", index=False
     )
     typer.echo(
@@ -333,8 +347,8 @@ def real_smoke(
         train_table.genes,
     )
     model = ContextResidualModel(
-        rank=2,
-        ensemble_size=3,
+        rank=settings.model_rank,
+        ensemble_size=settings.ensemble_size,
         grn_prior=grn_prior,
         grn_strength=settings.grn_strength,
     ).fit(
@@ -505,13 +519,19 @@ def real_study_smoke(
     grn_path = settings[0].grn_prior_path
     grn_source = settings[0].grn_prior_source
     grn_strength = settings[0].grn_strength
+    model_rank = settings[0].model_rank
+    ensemble_size = settings[0].ensemble_size
     for setting in settings[1:]:
         if (
             setting.grn_prior_path != grn_path
             or setting.grn_prior_source != grn_source
             or setting.grn_strength != grn_strength
+            or setting.model_rank != model_rank
+            or setting.ensemble_size != ensemble_size
         ):
-            raise typer.BadParameter("real-study-smoke requires identical GRN settings")
+            raise typer.BadParameter(
+                "real-study-smoke requires identical GRN and model settings"
+            )
     grn_prior = _optional_grn_prior(
         grn_path,
         grn_source,
@@ -519,8 +539,8 @@ def real_study_smoke(
         train_table.genes,
     )
     model = ContextResidualModel(
-        rank=2,
-        ensemble_size=3,
+        rank=model_rank,
+        ensemble_size=ensemble_size,
         grn_prior=grn_prior,
         grn_strength=grn_strength,
     ).fit(

@@ -97,6 +97,8 @@ class ContextResidualModel:
         grn_strength: float = 0.0,
     ) -> None:
         self.baseline = baseline or MeanBaseline("global")
+        if rank <= 0 or ensemble_size <= 0:
+            raise ValueError("rank and ensemble_size must be positive")
         self.rank = rank
         self.ensemble_size = ensemble_size
         if not 0.0 <= grn_strength <= 1.0:

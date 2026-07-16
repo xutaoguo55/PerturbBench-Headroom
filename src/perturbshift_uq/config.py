@@ -15,6 +15,8 @@ class SyntheticSmokeConfig:
     held_out_study: str = "S2"
     context_mode: str = "context-available"
     nominal_coverage: float = 0.9
+    model_rank: int = 2
+    ensemble_size: int = 3
     grn_prior_path: Optional[str] = None
     grn_prior_source: str = ""
     grn_strength: float = 0.0
@@ -24,6 +26,8 @@ class SyntheticSmokeConfig:
             raise ValueError("context_mode must be context-available or context-unavailable")
         if not 0 < self.nominal_coverage < 1:
             raise ValueError("nominal_coverage must be between zero and one")
+        if self.model_rank <= 0 or self.ensemble_size <= 0:
+            raise ValueError("model_rank and ensemble_size must be positive")
         if not 0 <= self.grn_strength <= 1:
             raise ValueError("grn_strength must be between zero and one")
         if self.grn_prior_path is None and self.grn_strength:
@@ -59,6 +63,8 @@ class AnnDataSmokeConfig:
     replicate_with_perturbation: bool = True
     split_seed: int = 0
     nominal_coverage: float = 0.9
+    model_rank: int = 2
+    ensemble_size: int = 3
     grn_prior_path: Optional[str] = None
     grn_prior_source: str = ""
     grn_strength: float = 0.0
@@ -88,6 +94,8 @@ class AnnDataSmokeConfig:
             raise ValueError("smoke subset limits must be positive")
         if not 0 < self.nominal_coverage < 1:
             raise ValueError("nominal_coverage must be between zero and one")
+        if self.model_rank <= 0 or self.ensemble_size <= 0:
+            raise ValueError("model_rank and ensemble_size must be positive")
         if not 0 <= self.grn_strength <= 1:
             raise ValueError("grn_strength must be between zero and one")
         if self.grn_prior_path is None and self.grn_strength:

@@ -25,6 +25,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added and ran `context-unavailable` leave-study smoke. | Offline test delta construction still uses held-out controls as labels, but the model/context encoder receives only training-study controls. This explicit separation prevents silently treating evaluation labels as test-time cellular context. |
 | 2026-07-16 | Added optional GRN soft-prior support behind explicit configuration. | GRN edge lists must declare source provenance, are aligned to the frozen model gene set, report mapped and unmapped edges, and are used only as optional output smoothing. A synthetic fixture smoke has run; no real GRN prior or biological GRN ablation has been evaluated. |
 | 2026-07-16 | Standardized synthetic smoke calibration output to 80%, 90%, and 95% intervals. | Real-data smoke commands already emitted all three nominal levels; synthetic smoke now follows the same machine-readable contract for M6/M9 reproducibility. |
+| 2026-07-16 | Ran the reverse two-dataset leave-study smoke with `DatlingerBock2017` held out. | This closes the obvious single-direction loophole in the bounded two-study smoke. The result is still negative: no-change remains the strongest baseline, context residual is worse, and validation-selected abstention retains all test units. |
+| 2026-07-16 | Made residual rank and ensemble size explicit configuration fields and included them in synthetic run IDs. | Capacity and epistemic-ensemble ablations must be independently identifiable in manifests and aggregate reports; defaults remain rank 2 and ensemble size 3. |
 
 ## Milestones and Progress
 
@@ -38,7 +40,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, and optional audited GRN soft-prior smoothing pass CPU tests. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
 | M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
-| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, and one synthetic GRN-prior engineering smoke are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
+| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, and one synthetic GRN-prior engineering smoke are complete. A two-point synthetic rank/ensemble capacity smoke is now executable and recorded; real GRN/capacity ablations and broader hierarchical summaries remain pending. |
 | M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. GPU/backend and true external benchmark documentation remain pending. |
 
 ## Non-negotiable Protocol
@@ -123,6 +125,12 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Remaining: hierarchical external-generalization summaries, larger capacity ablations, and GRN/no-GRN ablations.
 - Blocker: true external-generalization statistics require comparable multi-study, multi-donor, or multi-cell-type registered data.
 
+### M8 (capacity configuration smoke)
+
+- Completed: exposed `model_rank` and `ensemble_size` in synthetic and AnnData smoke configurations, validated positive values, required consistent values across multi-study configs, and included them in synthetic run IDs. Synthetic runs now emit the standard `selective_risk.csv` artifact required by report aggregation.
+- Actual verification: `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank1.json --output-dir reports/synthetic_capacity_rank1` completed with context-residual RMSE 0.138178; `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank4.json --output-dir reports/synthetic_capacity_rank4` completed with RMSE 0.198905; `python3 -m perturbshift_uq.cli report reports/synthetic_capacity_rank1 reports/synthetic_capacity_rank4 --output-dir reports/synthetic_capacity_summary` completed. Both runs retained all test units under the validation-selected threshold.
+- Boundary: these are synthetic engineering capacity checks, not real-data ablations or evidence that either capacity is scientifically preferable. No GPU implementation is implied.
+
 ### M9 (additional progress)
 
 - Completed: strict JSON smoke configuration, AnnData local-file adapter, Dockerfile, and an executed `python3 -m mypy src` type check.
@@ -139,7 +147,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ## Current External-Data Gate
 
-M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and Datlinger/Bock scPerturb files are registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. They support bounded engineering smoke tests for single-study leave-perturbation-out and two-dataset leave-study-out runs using the 78 shared genes under context-available and context-unavailable modes. They still do not satisfy donor, cell-type, laboratory, platform, drug, combination, or confirmatory broad external-generalization claims. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
+M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and Datlinger/Bock scPerturb files are registered with source URL, accession, CC-BY-4.0 license, expected size, SHA-256 checksum, provenance, and intended split fields. They support bounded engineering smoke tests for single-study leave-perturbation-out and two-dataset leave-study-out runs using the 78 shared genes under context-available and context-unavailable modes. Both leave-study directions have now been executed. They still do not satisfy donor, cell-type, laboratory, platform, drug, combination, or confirmatory broad external-generalization claims. Any additional public dataset must pass the same license, size, checksum, and field audit before download or evaluation.
 
 ### M7 (partial)
 
@@ -181,6 +189,14 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Negative finding: context residual mean RMSE was 0.622086 +/- 0.002293, essentially tied with global/context mean and worse than no-change at 0.620360 +/- 0.002413.
 - Calibration and abstention finding: mean 90% coverage error was 0.353783. Validation-selected abstention retained all test units, so selective RMSE equaled unselective context residual RMSE and did not reduce risk.
 - Boundary: this is a protocol-access smoke, not evidence that context-unavailable extrapolation works.
+
+### M7 (reverse bounded leave-study-out smoke)
+
+- Completed: ran the reverse two-dataset leave-study smoke with `DatlingerBock2017` held out and `SchraivogelSteinmetz2020` used for training/calibration. Both `context-available` and `context-unavailable` modes were executed for seeds 0, 1, and 2 over the same 78 shared genes.
+- Actual verification: `python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_datlinger_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json DatlingerBock2017` completed with 94 test units; the same command completed for seeds 1 and 2. The context-unavailable counterpart completed for seeds 0, 1, and 2. Aggregates were generated at `reports/leave_study_datlinger_smoke_summary/` and `reports/leave_study_datlinger_unavailable_smoke_summary/`.
+- Negative finding: in both access modes, context residual mean RMSE was 0.279184, while no-change mean RMSE was 0.215933. The residual model beat ridge narrowly but remained far worse than the no-change baseline.
+- Calibration and abstention finding: mean 90% coverage was 0.950309, so interval coverage was conservative in this direction. Validation-selected abstention retained all test units, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
+- Boundary: this closes only the reverse direction of the same two-study smoke. It does not create a confirmatory leave-study benchmark or rescue the method-level claim, because both directions still fail the strongest simple baseline.
 
 ## Required Tasks
 
