@@ -20,7 +20,7 @@
       "command": "python3 -m pytest -q",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "   [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n68 passed, 1 warning in 3.90s\n",
+      "stdout_tail": "   [100%]\n=============================== warnings summary ===============================\ntests/test_adapters.py::test_anndata_adapter_filters_nonpositive_library_sizes\n  /Users/guoxutao/Library/Python/3.9/lib/python/site-packages/anndata/_core/aligned_df.py:67: ImplicitModificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n68 passed, 1 warning in 3.81s\n",
       "stderr_tail": ""
     },
     {
@@ -43,7 +43,17 @@
       "passed": true,
       "stdout_tail": "validated 5 dataset manifest(s)\n",
       "stderr_tail": ""
+    },
+    {
+      "command": "python3 -m pip wheel . --no-deps --wheel-dir /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_3k6k39dz",
+      "returncode": 0,
+      "passed": true,
+      "stdout_tail": "packages: perturbshift-uq\n  Building wheel for perturbshift-uq (pyproject.toml): started\n  Building wheel for perturbshift-uq (pyproject.toml): finished with status 'done'\n  Created wheel for perturbshift-uq: filename=perturbshift_uq-0.1.0-py3-none-any.whl size=47948 sha256=72cd931cd634fe25de72978a89c6292a18eb309f223bd2a92578d11afdc5479c\n  Stored in directory: /Users/guoxutao/Library/Caches/pip/wheels/1c/29/90/dba72e8bb2668f51d82cfe5be9dd5db625f59fe6d02af59cf2\nSuccessfully built perturbshift-uq\n",
+      "stderr_tail": ""
     }
+  ],
+  "wheel_files": [
+    "perturbshift_uq-0.1.0-py3-none-any.whl"
   ],
   "container_engines": {
     "docker": false,

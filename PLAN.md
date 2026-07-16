@@ -57,6 +57,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Ran the SciPlex3-only real OOD capability audit across all eight protocols and both context policies. | `reports/real_ood_audit_sciplex3/` contains 28 rows. Leave-study, laboratory, donor, cell-type, family, and joint protocols are unsupported with one study; leave-combination is unsupported due to no held combination candidate; leave-perturbation splits are constructible but prediction-unsupported because training/calibration controls are unavailable under the frozen contract. This is a capability audit, not a predictive result. |
 | 2026-07-16 | Added `leave-laboratory-out` as an eighth frozen OOD protocol. | Laboratory-held-out splits now share the donor/study control-access and leakage-audit contract, while constant or unreported laboratory metadata remain unsupported in real-data audits. The synthetic fixture supplies two laboratories for a positive protocol test. |
 | 2026-07-16 | Added fixed dataset-selection sensitivity analysis for the frozen four-dataset single-study aggregate. | The analysis reports the full registered set and every leave-one-dataset-out subset without performance-based selection. Context residual is worse than no-change in the full set and three leave-one-out subsets, but the direction reverses when Schraivogel is excluded, demonstrating heterogeneity rather than a stable improvement. Sparse two-dataset null-guard rows are not treated as four-dataset evidence. |
+| 2026-07-16 | Extended the release audit with an actual no-dependency wheel build. | `pip wheel . --no-deps` now runs as a machine-readable quality check and records the produced wheel; this verifies package assembly without claiming dependency, container, or GPU validation. |
 
 ## Milestones and Progress
 
@@ -205,7 +206,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 ### M9 (release audit)
 
 - Completed: added `scripts/release_audit.py`, which emits a machine-readable JSON audit for required release files, tracked files over 50 MB, pytest/ruff/mypy, dataset registry validation, and container-engine availability.
-- Actual verification: `PYTHONPATH=src python3 scripts/release_audit.py` returned quality pass and wrote `reports/release_audit.json`; the audit found no missing required files, no tracked file over 50 MB, all four quality checks passed, and all local container engines unavailable. `container_build_verified` therefore remains false.
+- Actual verification: `python3 scripts/release_audit.py --output reports/release_audit.json` returned quality pass; pytest (68 tests), Ruff, mypy, dataset validation, and `pip wheel . --no-deps` all passed. The audit found no missing required files, no tracked file over 50 MB, and all local container engines unavailable. `container_build_verified` therefore remains false.
 - Boundary: the script intentionally does not claim a container build or GPU run without executing those operations.
 - Packaging verification: `python3 -m pip wheel --no-deps . -w /tmp/perturbshift_wheel` built `perturbshift_uq-0.1.0-py3-none-any.whl`; installing that wheel into a clean target directory and running `python3 -m perturbshift_uq.cli --help` passed. This validates package assembly only, not dependency installation or container reproducibility.
 

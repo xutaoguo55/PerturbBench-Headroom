@@ -6,6 +6,7 @@ import argparse
 import json
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 REQUIRED_FILES = (
@@ -54,23 +55,29 @@ def main() -> int:
         ):
             oversized.append(relative)
 
-    checks = [
-        command_status(root, ["python3", "-m", "pytest", "-q"]),
-        command_status(root, ["python3", "-m", "ruff", "check", "src", "tests"]),
-        command_status(root, ["python3", "-m", "mypy", "src"]),
-        command_status(
-            root,
-            [
-                "python3",
-                "-m",
-                "perturbshift_uq.cli",
-                "dataset",
-                "validate",
-                "--registry-dir",
-                "configs/datasets",
-            ],
-        ),
-    ]
+    with tempfile.TemporaryDirectory(prefix="perturbshift_uq_wheel_") as wheel_dir:
+        checks = [
+            command_status(root, ["python3", "-m", "pytest", "-q"]),
+            command_status(root, ["python3", "-m", "ruff", "check", "src", "tests"]),
+            command_status(root, ["python3", "-m", "mypy", "src"]),
+            command_status(
+                root,
+                [
+                    "python3",
+                    "-m",
+                    "perturbshift_uq.cli",
+                    "dataset",
+                    "validate",
+                    "--registry-dir",
+                    "configs/datasets",
+                ],
+            ),
+            command_status(
+                root,
+                ["python3", "-m", "pip", "wheel", ".", "--no-deps", "--wheel-dir", wheel_dir],
+            ),
+        ]
+        wheel_files = sorted(Path(wheel_dir).glob("*.whl"))
     engines = {
         name: shutil.which(name) is not None
         for name in ("docker", "podman", "apptainer", "singularity")
@@ -80,6 +87,7 @@ def main() -> int:
         "missing_required_files": [path for path, present in required.items() if not present],
         "tracked_files_over_50MB": oversized,
         "quality_checks": checks,
+        "wheel_files": [path.name for path in wheel_files],
         "container_engines": engines,
         "container_build_verified": False,
         "notes": [
