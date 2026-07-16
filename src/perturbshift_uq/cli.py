@@ -24,7 +24,12 @@ from perturbshift_uq.fixtures import make_synthetic_dataset
 from perturbshift_uq.leakage import audit_split
 from perturbshift_uq.models import ContextResidualModel
 from perturbshift_uq.pseudobulk import build_delta_table
-from perturbshift_uq.reporting import RunManifest, current_git_revision, write_run_artifacts
+from perturbshift_uq.reporting import (
+    RunManifest,
+    aggregate_benchmark_runs,
+    current_git_revision,
+    write_run_artifacts,
+)
 from perturbshift_uq.splits import ContextMode, Protocol, build_split
 from perturbshift_uq.statistics import failure_cases, paired_bootstrap, risk_coverage_curve
 from perturbshift_uq.uncertainty import (
@@ -58,6 +63,13 @@ def fetch_dataset(manifest_path: Path, cache_dir: Path = Path("data/cache")) -> 
     manifest = load_manifest(manifest_path)
     destination = download_registered_file(manifest, cache_dir)
     typer.echo(f"verified dataset cache: {destination}")
+
+
+@app.command("report")
+def report(run_directories: list[Path], output_dir: Path = Path("reports")) -> None:
+    """Aggregate completed run directories into canonical benchmark artifacts."""
+    aggregate_benchmark_runs(run_directories, output_dir)
+    typer.echo(f"aggregated {len(run_directories)} run(s); outputs={output_dir}")
 
 
 def _non_control(indices: np.ndarray, dataset: PerturbationDataset) -> np.ndarray:
