@@ -18,3 +18,4 @@
 - [ ] GPU backend validation
 - [x] GRN-prior ablation (sparse real TRRUST engineering check and synthetic fixture check)
 - [x] Release audit script checks required files, quality gates, dataset manifests, and tracked-file size without treating unavailable containers as verified
+- [x] Wheel build and no-dependency target installation followed by CLI help verification

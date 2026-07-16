@@ -89,6 +89,8 @@ All bounded leave-study smoke results are negative exploratory results. With `Sc
 
 `scripts/release_audit.py` writes a machine-readable release audit. It verifies required files, tracked-file size policy, local quality checks, and dataset manifests; it leaves container and GPU status explicitly unverified unless they are actually run.
 
+The package assembly was checked by building a no-dependency wheel and importing the CLI from a temporary installation target. The wheel check does not replace a full dependency or container build.
+
 The optional `TorchContextResidualModel` mirrors the sklearn model contract and supports `device="cpu"`, `device="cuda"`, or `device="auto"`. Its CPU contract test is included in the suite; no CUDA device is available in the current environment, so GPU execution remains unverified.
 
 Residual capacity is configuration-driven. The default synthetic smoke uses `model_rank: 2` and `ensemble_size: 3`; `configs/synthetic_capacity_rank1.json` and `configs/synthetic_capacity_rank4.json` provide two executed synthetic capacity checks. Their aggregate is written to `reports/synthetic_capacity_summary/` when the commands are rerun. These are engineering checks only, not real-data ablation evidence.

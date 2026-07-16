@@ -199,8 +199,9 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 ### M9 (release audit)
 
 - Completed: added `scripts/release_audit.py`, which emits a machine-readable JSON audit for required release files, tracked files over 50 MB, pytest/ruff/mypy, dataset registry validation, and container-engine availability.
-- Actual verification: `PYTHONPATH=src python3 scripts/release_audit.py --output /tmp/release_audit.json` returned quality pass; the audit found no missing required files, no tracked file over 50 MB, all four quality checks passed, and all local container engines unavailable. `container_build_verified` therefore remains false.
+- Actual verification: `PYTHONPATH=src python3 scripts/release_audit.py` returned quality pass and wrote `reports/release_audit.json`; the audit found no missing required files, no tracked file over 50 MB, all four quality checks passed, and all local container engines unavailable. `container_build_verified` therefore remains false.
 - Boundary: the script intentionally does not claim a container build or GPU run without executing those operations.
+- Packaging verification: `python3 -m pip wheel --no-deps . -w /tmp/perturbshift_wheel` built `perturbshift_uq-0.1.0-py3-none-any.whl`; installing that wheel into a clean target directory and running `python3 -m perturbshift_uq.cli --help` passed. This validates package assembly only, not dependency installation or container reproducibility.
 
 ### M1/M7 data-ingress hardening
 
