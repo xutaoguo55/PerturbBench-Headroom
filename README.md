@@ -38,6 +38,9 @@ python3 -m perturbshift_uq.cli real-ood-smoke --protocol leave-cell-type-out --h
 PYTHONPATH=src python3 scripts/summarize_hierarchical_results.py \
   reports/all_registered_single_study_summary/benchmark_results.csv \
   reports/all_registered_single_study_summary  # frozen dataset-macro paired bootstrap
+PYTHONPATH=src python3 scripts/summarize_dataset_selection.py \
+  reports/all_registered_single_study_summary/benchmark_results.csv \
+  reports/all_registered_single_study_summary  # fixed full/leave-one-dataset-out sensitivity
 ```
 
 `split-audit` writes the deterministic synthetic OOD/context matrix, its machine-readable audit checks, and a revision/seed manifest.

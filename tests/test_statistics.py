@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 from perturbshift_uq.statistics import (
+    dataset_selection_sensitivity,
     failure_cases,
     hierarchical_paired_summary,
     paired_bootstrap,
@@ -38,3 +39,19 @@ def test_hierarchical_summary_collapses_seeds_before_pairing() -> None:
     assert residual["n_units"] == 2
     assert comparisons.loc[0, "point_difference_rmse"] == 0.5
     assert comparisons.loc[0, "n_units"] == 2
+
+
+def test_dataset_selection_sensitivity_uses_fixed_leave_one_out_subsets() -> None:
+    metrics = pd.DataFrame(
+        {
+            "dataset_id": ["d1", "d1", "d2", "d2"] * 2,
+            "unit_id": ["u1", "u2", "u1", "u2"] * 2,
+            "model": ["no_change"] * 4 + ["context_residual"] * 4,
+            "rmse": [1.0, 1.2, 2.0, 2.2, 1.5, 1.7, 2.5, 2.7],
+        }
+    )
+    result = dataset_selection_sensitivity(metrics)
+    assert set(result["subset_id"]) == {"all", "leave_one_out::d1", "leave_one_out::d2"}
+    all_residual = result.query("subset_id == 'all' and model == 'context_residual'").iloc[0]
+    assert all_residual["dataset_macro_rmse"] == 2.1
+    assert all_residual["paired_rmse_difference_vs_reference"] == 0.5

@@ -176,3 +176,75 @@ def hierarchical_paired_summary(
     )
     summary = summary.merge(overall, on="model", how="left")
     return summary, comparisons
+
+
+def dataset_selection_sensitivity(
+    metrics: pd.DataFrame,
+    reference: str = "no_change",
+) -> pd.DataFrame:
+    """Report fixed full and leave-one-dataset-out macro summaries.
+
+    The subsets are determined only by the registered dataset identifiers, never by
+    observed performance. Random-seed rows are collapsed within dataset/unit/model
+    before dataset means are calculated, so the output is a sensitivity diagnostic
+    rather than a model-selection procedure.
+    """
+    required = {"dataset_id", "unit_id", "model", "rmse"}
+    if not required.issubset(metrics.columns):
+        missing = sorted(required - set(metrics.columns))
+        raise ValueError(f"metrics missing required columns: {missing}")
+    collapsed = (
+        metrics[["dataset_id", "unit_id", "model", "rmse"]]
+        .dropna(subset=["rmse"])
+        .groupby(["dataset_id", "unit_id", "model"], sort=True, as_index=False)["rmse"]
+        .mean()
+    )
+    datasets = sorted(collapsed["dataset_id"].astype(str).unique())
+    if len(datasets) < 2:
+        raise ValueError("dataset selection sensitivity requires at least two datasets")
+    if reference not in set(collapsed["model"].astype(str)):
+        raise ValueError(f"reference model is absent: {reference}")
+    dataset_means = (
+        collapsed.assign(dataset_id=collapsed["dataset_id"].astype(str))
+        .groupby(["dataset_id", "model"], sort=True, as_index=False)["rmse"]
+        .mean()
+    )
+    subsets = [("all", None, datasets)] + [
+        (
+            f"leave_one_out::{dataset_id}",
+            dataset_id,
+            [item for item in datasets if item != dataset_id],
+        )
+        for dataset_id in datasets
+    ]
+    models = sorted(dataset_means["model"].astype(str).unique())
+    rows: list[dict[str, object]] = []
+    for subset_id, excluded_dataset, included in subsets:
+        subset = dataset_means[dataset_means["dataset_id"].isin(included)]
+        for model in models:
+            values = subset.loc[subset["model"] == model, "rmse"]
+            paired = subset.loc[
+                subset["model"].isin([model, reference]),
+                ["dataset_id", "model", "rmse"],
+            ]
+            paired = paired.pivot(index="dataset_id", columns="model", values="rmse").dropna()
+            difference = (
+                float((paired[model] - paired[reference]).mean())
+                if model != reference and len(paired)
+                else 0.0 if model == reference else np.nan
+            )
+            rows.append(
+                {
+                    "subset_id": subset_id,
+                    "excluded_dataset": excluded_dataset,
+                    "included_datasets": ";".join(included),
+                    "n_datasets": len(included),
+                    "model": model,
+                    "reference": reference,
+                    "dataset_macro_rmse": float(values.mean()) if len(values) else np.nan,
+                    "dataset_macro_sd": float(values.std(ddof=1)) if len(values) > 1 else np.nan,
+                    "paired_rmse_difference_vs_reference": difference,
+                    "n_paired_datasets": int(len(paired)) if model != reference else len(included),
+                }
+            )
+    return pd.DataFrame(rows)
