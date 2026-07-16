@@ -30,18 +30,19 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added a validation-only null guard and explicit unit metadata in metric tables. | The guard falls back to no-change unless calibration shows residual improvement at a supported OOD score; study/context/perturbation/replicate fields make macro aggregation auditable. A revision-recorded two-study rerun found no mean-RMSE improvement over no-change. |
 | 2026-07-16 | Re-ran the null-guard leave-study matrix after clean commit `d826d65`. | All four two-study summaries contain clean commit-pinned manifests and hierarchical macro/null-dominance tables. The guard exactly matched no-change and did not improve mean RMSE; results are retained as negative evidence. |
 | 2026-07-16 | Required a minimum 5% relative calibration gain in at least 50% of calibration units before null-guard residual use. | This fixed, validation-only guard rule reduces sensitivity to one favorable calibration unit; values are recorded in every run manifest and are not selected on test data. |
+| 2026-07-16 | Rechartered the method direction around null dominance and prediction headroom. | The current two-study matrix is largely no-change dominated, so the credible next contribution is headroom-aware selective prediction rather than claiming the residual model is already superior. |
 
 ## Milestones and Progress
 
 | Milestone | Status | Acceptance boundary |
 |---|---|---|
-| M0 Repository and environment audit | Complete | `pyproject.toml`, lock file, README, environment audit, and quality configuration exist. System-Python validation on 2026-07-16: 4 pytest tests passed; ruff passed. `mypy` remains unavailable and is recorded in `requirements.lock`. |
+| M0 Repository and environment audit | Complete | `pyproject.toml`, lock file, README, environment audit, and quality configuration exist. System-Python validation on 2026-07-16: pytest, ruff, and mypy are executable; the current full suite passes. |
 | M1 Data contract, fixture, registry | Complete | Synthetic fixture, canonical contract, directory registry validation, local and resumable HTTPS cache/checksum verification, and unmapped-gene reporting implemented. Latest validation on 2026-07-16: 32 total pytest tests passed; no network or real data used. |
 | M2 OOD splits and leakage audit | Complete | Seven required OOD protocols, both context modes, frozen partitions, and hard-fail leakage audits are implemented. Validation on 2026-07-16: 13 pytest tests passed; ruff passed. |
 | M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
-| M4 Evaluation and reporting | Complete | Unit-level delta metrics with explicit study/context/perturbation/replicate fields, macro summaries, hierarchical benchmark aggregation, and manifest-backed CSV/JSON artifacts are implemented. Latest validation on 2026-07-16: 49 pytest tests passed; ruff and mypy passed. |
+| M4 Evaluation and reporting | Complete | Unit-level delta metrics with explicit study/context/perturbation/replicate fields, macro summaries, hierarchical benchmark aggregation, null-dominance headroom tables, and manifest-backed CSV/JSON artifacts are implemented. Latest validation on 2026-07-16: 51 pytest tests passed; ruff and mypy passed. |
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, and optional audited GRN soft-prior smoothing pass CPU tests. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
-| M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, validation-only abstention threshold, and an optional validation-only null guard are implemented. Latest validation on 2026-07-16: 49 pytest tests passed; ruff and mypy passed. |
+| M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, validation-only abstention threshold, and an optional validation-only null guard are implemented. Latest validation on 2026-07-16: 51 pytest tests passed; ruff and mypy passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
 | M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, the revision-recorded null-guard leave-study matrix, and one synthetic GRN-prior engineering smoke are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
 | M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. GPU/backend and true external benchmark documentation remain pending. |
@@ -100,7 +101,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 ### M5
 
 - Completed: control-only context encoder, perturbation one-hot encoder, low-rank context-perturbation interaction residual, baseline residual connection, bootstrap ensemble epistemic standard deviation, residual standard deviation, and optional GRN soft-prior output smoothing from an audited edge list.
-- Actual verification: `python3 -m pytest -q` returned `42 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files.
+- Actual verification: `python3 -m pytest -q` returned `51 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files.
 - Limitation: the validated implementation is CPU/scikit-learn. A GPU PyTorch backend has not yet been implemented or claimed.
 - Next: M6 calibration and abstention.
 - Blocker: none.
@@ -108,7 +109,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 ### M6
 
 - Completed: split-conformal calibration, 80%/90%/95% interval outputs for synthetic and real smoke commands, coverage error, width, OOD score, validation-only abstention threshold utilities, and a no-change null guard whose threshold is derived only from calibration units.
-- Actual verification: `python3 -m pytest tests/test_cli.py tests/test_uncertainty.py -q` returned `4 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files. `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke` completed and wrote three calibration rows for nominal coverage 0.8, 0.9, and 0.95.
+- Actual verification: `python3 -m pytest -q` returned `51 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files. A fresh CPU synthetic and one real-data smoke both completed, and aggregate report generation wrote benchmark, calibration, and null-dominance artifacts.
 - Next: connect the frozen pipeline to the CLI and CPU smoke benchmark.
 - Blocker: none.
 
@@ -139,7 +140,9 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Completed: re-ran both held-out study directions in `context-available` and `context-unavailable` modes for seeds 0, 1, and 2 after clean commit `d826d65`. Each run includes the validation-only `null_guarded_residual` row and explicit unit metadata; four aggregate directories include `benchmark_macro_summary.csv` and `null_dominance_results.csv`.
 - Actual verification: all 12 seed manifests under `reports/null_guard_leave_study_*_seed*/benchmark_manifest.json` record clean revision `d826d65`.
 - Negative finding: with `SchraivogelSteinmetz2020` held out, null-guarded RMSE was 0.620360 in both context modes, exactly matching no-change at 0.620360. With `DatlingerBock2017` held out, null-guarded RMSE was 0.215933 in both modes, exactly matching no-change. The guard therefore avoided the failed residual but did not establish improvement or reliable risk reduction beyond a no-change fallback.
+- Null-dominance finding: no-change was oracle-best for 71.6049% of Schraivogel context-available units, 66.6667% of Schraivogel context-unavailable units, and 99.2908% of Datlinger units in both access modes. Mean oracle-best RMSE was only 0.000472 to 0.000650 below no-change for Schraivogel and 0.000018 below no-change for Datlinger. This indicates a null-dominated benchmark slice with very little prediction headroom.
 - Boundary: these are still two small same-catalog smoke files over 78 common genes, not confirmatory external generalization or a proof of calibrated rejection.
+- Recharter: see `docs/METHOD_RECHARTER.md`. The next credible methods claim is headroom-aware selective prediction under registered OOD splits, not a superior residual predictor on the current evidence.
 
 - Guard rule: residual use requires at least `0.05` relative RMSE gain over no-change and at least `0.50` of calibration units meeting that criterion. Otherwise the prediction is no-change. The increase from 0.25 to 0.50 is a conservative, pre-test revision recorded here; it is not tuned on held-out test units.
 
