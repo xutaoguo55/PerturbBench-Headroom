@@ -48,4 +48,13 @@ Mean oracle-best RMSE: 0.215915.
 Mean context-residual RMSE minus no-change RMSE: 0.063252.
 Mean null-guarded RMSE minus no-change RMSE: 0.000000.
 
+## Headroom Strata
+
+Headroom strata use oracle RMSE only as a diagnostic: `null_dominated` means no-change is oracle-best; `near_null` means a non-null model is oracle-best but improves no-change by less than 5% relative RMSE; `response_headroom` means the oracle relative improvement is at least 5%.
+
+| dataset_id             | headroom_stratum   |   n_units |   dataset_units |   unit_fraction |   mean_no_change_rmse |   mean_oracle_best_rmse |   mean_oracle_headroom_rmse |   mean_oracle_relative_headroom |   mean_context_residual_delta_vs_null |   mean_null_guarded_delta_vs_null |
+|:-----------------------|:-------------------|----------:|----------------:|----------------:|----------------------:|------------------------:|----------------------------:|--------------------------------:|--------------------------------------:|----------------------------------:|
+| multi_study_real_smoke | near_null          |         2 |             282 |        0.007092 |              0.551006 |                0.548532 |                    0.002474 |                        0.004490 |                              0.000523 |                          0.000000 |
+| multi_study_real_smoke | null_dominated     |       280 |             282 |        0.992908 |              0.213539 |                0.213539 |                    0.000000 |                        0.000000 |                              0.063700 |                          0.000000 |
+
 The report preserves failures and does not imply improvement over baselines.
