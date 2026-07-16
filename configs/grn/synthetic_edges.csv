@@ -1,0 +1,5 @@
+source,target,weight
+GENE1,GENE2,1.0
+GENE2,GENE3,0.5
+GENE4,GENE5,1.0
+GENE_missing,GENE1,1.0

@@ -15,12 +15,21 @@ class SyntheticSmokeConfig:
     held_out_study: str = "S2"
     context_mode: str = "context-available"
     nominal_coverage: float = 0.9
+    grn_prior_path: Optional[str] = None
+    grn_prior_source: str = ""
+    grn_strength: float = 0.0
 
     def validate(self) -> None:
         if self.context_mode not in {"context-available", "context-unavailable"}:
             raise ValueError("context_mode must be context-available or context-unavailable")
         if not 0 < self.nominal_coverage < 1:
             raise ValueError("nominal_coverage must be between zero and one")
+        if not 0 <= self.grn_strength <= 1:
+            raise ValueError("grn_strength must be between zero and one")
+        if self.grn_prior_path is None and self.grn_strength:
+            raise ValueError("grn_strength requires grn_prior_path")
+        if self.grn_prior_path is not None and not self.grn_prior_source:
+            raise ValueError("grn_prior_source is required when grn_prior_path is set")
 
 
 def load_synthetic_smoke_config(path: Path | None) -> SyntheticSmokeConfig:
@@ -50,6 +59,9 @@ class AnnDataSmokeConfig:
     replicate_with_perturbation: bool = True
     split_seed: int = 0
     nominal_coverage: float = 0.9
+    grn_prior_path: Optional[str] = None
+    grn_prior_source: str = ""
+    grn_strength: float = 0.0
 
     def validate(self) -> None:
         required_fields = {
@@ -76,6 +88,12 @@ class AnnDataSmokeConfig:
             raise ValueError("smoke subset limits must be positive")
         if not 0 < self.nominal_coverage < 1:
             raise ValueError("nominal_coverage must be between zero and one")
+        if not 0 <= self.grn_strength <= 1:
+            raise ValueError("grn_strength must be between zero and one")
+        if self.grn_prior_path is None and self.grn_strength:
+            raise ValueError("grn_strength requires grn_prior_path")
+        if self.grn_prior_path is not None and not self.grn_prior_source:
+            raise ValueError("grn_prior_source is required when grn_prior_path is set")
 
 
 def load_anndata_smoke_config(path: Path) -> AnnDataSmokeConfig:

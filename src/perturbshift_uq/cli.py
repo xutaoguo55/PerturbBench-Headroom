@@ -30,6 +30,7 @@ from perturbshift_uq.data import (
 )
 from perturbshift_uq.evaluation import evaluate_predictions, macro_summary
 from perturbshift_uq.fixtures import make_synthetic_dataset
+from perturbshift_uq.grn import GeneNetworkPrior, load_gene_network_prior
 from perturbshift_uq.leakage import audit_split
 from perturbshift_uq.models import ContextResidualModel
 from perturbshift_uq.pseudobulk import build_delta_table
@@ -88,6 +89,19 @@ def _non_control(indices: np.ndarray, dataset: PerturbationDataset) -> np.ndarra
 def _peak_memory_mb() -> float:
     maximum = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     return maximum / (1024.0**2 if sys.platform == "darwin" else 1024.0)
+
+
+def _optional_grn_prior(
+    prior_path: str | None,
+    prior_source: str,
+    strength: float,
+    genes: tuple[str, ...],
+) -> GeneNetworkPrior | None:
+    if prior_path is None:
+        if strength != 0:
+            raise typer.BadParameter("grn_strength requires grn_prior_path")
+        return None
+    return load_gene_network_prior(Path(prior_path), genes, prior_source)
 
 
 def _load_anndata_dataset(
@@ -196,7 +210,18 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
     test_table = build_delta_table(
         dataset, split.test_perturbed_indices, split.test_control_indices
     )
-    model = ContextResidualModel(rank=2, ensemble_size=3).fit(
+    grn_prior = _optional_grn_prior(
+        settings.grn_prior_path,
+        settings.grn_prior_source,
+        settings.grn_strength,
+        train_table.genes,
+    )
+    model = ContextResidualModel(
+        rank=2,
+        ensemble_size=3,
+        grn_prior=grn_prior,
+        grn_strength=settings.grn_strength,
+    ).fit(
         train_table, dataset, training_controls, seed=settings.split_seed
     )
     calibration = model.predict(calibration_table.metadata)
@@ -223,7 +248,12 @@ def smoke(output_dir: Path = Path("reports/smoke"), config: Optional[Path] = Non
         dataset_checksum=f"synthetic-deterministic-seed-{settings.dataset_seed}",
         split_id=split.split_id,
         seed=settings.split_seed,
-        configuration={"model": "context_residual", **settings.__dict__},
+        configuration={
+            "model": "context_residual",
+            **settings.__dict__,
+            "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
+            "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
+        },
         git_revision=current_git_revision(Path.cwd()),
         started_at_utc=started,
         duration_seconds=time.perf_counter() - start_time,
@@ -286,7 +316,18 @@ def real_smoke(
         baseline_metrics.insert(0, "model", name)
         metric_tables.append(baseline_metrics)
 
-    model = ContextResidualModel(rank=2, ensemble_size=3).fit(
+    grn_prior = _optional_grn_prior(
+        settings.grn_prior_path,
+        settings.grn_prior_source,
+        settings.grn_strength,
+        train_table.genes,
+    )
+    model = ContextResidualModel(
+        rank=2,
+        ensemble_size=3,
+        grn_prior=grn_prior,
+        grn_strength=settings.grn_strength,
+    ).fit(
         train_table, dataset, controls, seed=effective_seed
     )
     calibration_prediction = model.predict(calibration_table.metadata)
@@ -347,6 +388,8 @@ def real_smoke(
             "command": "real-smoke",
             **asdict(settings),
             "effective_seed": effective_seed,
+            "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
+            "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
         },
         git_revision=current_git_revision(Path.cwd()),
         started_at_utc=started,
@@ -449,7 +492,28 @@ def real_study_smoke(
         baseline_metrics.insert(0, "model", name)
         metric_tables.append(baseline_metrics)
 
-    model = ContextResidualModel(rank=2, ensemble_size=3).fit(
+    grn_path = settings[0].grn_prior_path
+    grn_source = settings[0].grn_prior_source
+    grn_strength = settings[0].grn_strength
+    for setting in settings[1:]:
+        if (
+            setting.grn_prior_path != grn_path
+            or setting.grn_prior_source != grn_source
+            or setting.grn_strength != grn_strength
+        ):
+            raise typer.BadParameter("real-study-smoke requires identical GRN settings")
+    grn_prior = _optional_grn_prior(
+        grn_path,
+        grn_source,
+        grn_strength,
+        train_table.genes,
+    )
+    model = ContextResidualModel(
+        rank=2,
+        ensemble_size=3,
+        grn_prior=grn_prior,
+        grn_strength=grn_strength,
+    ).fit(
         train_table,
         dataset,
         training_controls,
@@ -515,6 +579,8 @@ def real_study_smoke(
             "configs": [str(config) for config in configs],
             "held_out_study": held_out_study,
             "context_mode": requested_context_mode.value,
+            "grn_mapped_edges": 0 if grn_prior is None else grn_prior.mapped_edges,
+            "grn_unmapped_edges": 0 if grn_prior is None else grn_prior.unmapped_edges,
             "source_datasets": [manifest.name for manifest in manifests],
             "common_gene_count": len(common_genes),
             "selected_gene_count": len(selected_genes),

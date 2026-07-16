@@ -21,6 +21,7 @@ reports/*.json
 !reports/selective_risk_results.csv
 !reports/run_manifests.json
 reports/smoke/
+reports/smoke_grn/
 reports/smoke_config/
 reports/synthetic_*/
 reports/real_*/

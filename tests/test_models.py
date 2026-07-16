@@ -1,6 +1,7 @@
 import numpy as np
 
 from perturbshift_uq.fixtures import make_synthetic_dataset
+from perturbshift_uq.grn import GeneNetworkPrior
 from perturbshift_uq.models import ContextResidualModel, ControlContextEncoder
 from perturbshift_uq.pseudobulk import build_delta_table
 from perturbshift_uq.splits import ContextMode, Protocol, build_split
@@ -39,3 +40,28 @@ def test_context_encoder_handles_one_context_without_pca_warning() -> None:
     transformed = encoder.transform(pd.DataFrame({"context": [context, "unknown"]}))
     assert transformed.shape == (2, 1)
     assert np.all(transformed == 0)
+
+
+def test_context_residual_model_accepts_optional_grn_prior() -> None:
+    dataset = make_synthetic_dataset()
+    split = build_split(dataset, Protocol.LEAVE_STUDY_OUT, ("S2",), ContextMode.AVAILABLE)
+    train_controls = np.flatnonzero(
+        dataset.obs["is_control"].to_numpy() & (dataset.obs["study"] != "S2").to_numpy()
+    )
+    train_perturbed = split.train_indices[
+        ~dataset.obs.iloc[split.train_indices]["is_control"].to_numpy()
+    ]
+    train = build_delta_table(dataset, train_perturbed, train_controls)
+    prior = GeneNetworkPrior(
+        genes=train.genes,
+        smoothing_matrix=np.eye(len(train.genes)),
+        source="unit-test identity prior",
+        mapped_edges=1,
+        unmapped_edges=0,
+    )
+    output = (
+        ContextResidualModel(rank=2, ensemble_size=2, grn_prior=prior, grn_strength=0.5)
+        .fit(train, dataset, train_controls)
+        .predict(train.metadata)
+    )
+    assert output.mean.shape == train.delta.shape

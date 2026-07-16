@@ -12,6 +12,7 @@ from sklearn.preprocessing import OneHotEncoder
 
 from perturbshift_uq.baselines import Baseline, MeanBaseline
 from perturbshift_uq.contracts import PerturbationDataset
+from perturbshift_uq.grn import GeneNetworkPrior
 from perturbshift_uq.pseudobulk import DeltaTable
 
 
@@ -88,11 +89,20 @@ class ContextResidualModel:
     """Baseline plus low-rank context-by-perturbation residual ensemble."""
 
     def __init__(
-        self, baseline: Baseline | None = None, rank: int = 3, ensemble_size: int = 3
+        self,
+        baseline: Baseline | None = None,
+        rank: int = 3,
+        ensemble_size: int = 3,
+        grn_prior: GeneNetworkPrior | None = None,
+        grn_strength: float = 0.0,
     ) -> None:
         self.baseline = baseline or MeanBaseline("global")
         self.rank = rank
         self.ensemble_size = ensemble_size
+        if not 0.0 <= grn_strength <= 1.0:
+            raise ValueError("grn_strength must be between zero and one")
+        self.grn_prior = grn_prior
+        self.grn_strength = grn_strength
         self.context_encoder = ControlContextEncoder(rank)
         self.perturbation_encoder = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
         self.models: list[Ridge] = []
@@ -122,6 +132,8 @@ class ContextResidualModel:
         features = self._features(table.metadata, fit=True)
         residual = table.delta - self.baseline.predict(table.metadata)
         self.residual_std = residual.std(axis=0, ddof=1)
+        if self.grn_prior is not None and self.grn_prior.genes != table.genes:
+            raise ValueError("GRN prior gene order does not match the training table")
         rng = np.random.default_rng(seed)
         self.models = []
         for member in range(self.ensemble_size):
@@ -136,6 +148,10 @@ class ContextResidualModel:
             raise RuntimeError("model must be fit before prediction")
         features = self._features(metadata)
         members = np.stack([model.predict(features) for model in self.models])
+        if self.grn_prior is not None:
+            members = np.stack(
+                [self.grn_prior.smooth(member, self.grn_strength) for member in members]
+            )
         return PredictiveDistribution(
             mean=self.baseline.predict(metadata) + members.mean(axis=0),
             epistemic_std=members.std(axis=0, ddof=0),

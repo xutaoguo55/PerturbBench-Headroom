@@ -20,6 +20,15 @@ def test_synthetic_cpu_smoke_cli_writes_artifacts(tmp_path: Path) -> None:
     assert (tmp_path / "failure_cases.csv").exists()
 
 
+def test_synthetic_cpu_smoke_cli_accepts_grn_prior(tmp_path: Path) -> None:
+    config = Path(__file__).parents[1] / "configs" / "synthetic_grn_smoke.json"
+    result = CliRunner().invoke(
+        app, ["smoke", "--output-dir", str(tmp_path), "--config", str(config)]
+    )
+    assert result.exit_code == 0, result.stdout
+    assert (tmp_path / "benchmark_results.csv").exists()
+
+
 def test_dataset_validate_command(tmp_path: Path) -> None:
     registry = tmp_path / "registry"
     register_manifest(registry / "fixture.json", manifest_for(b"fixture"))

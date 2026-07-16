@@ -23,6 +23,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Ran leave-study-out smoke with `SchraivogelSteinmetz2020` held out and Datlinger/Bock used for fitting/calibration. | This is the first true study-level holdout smoke in the repository, but it is narrow: two datasets, one held-out study, 78 shared genes, all from the same scPerturb Zenodo catalogue. It remains exploratory and not confirmatory external-generalization evidence. |
 | 2026-07-16 | Preserved the leave-study-out negative result and abstention failure. | Across seeds 0, 1, and 2, context residual RMSE was worse than no-change and split-conformal 90% coverage was far below nominal; validation-selected abstention retained zero test units. No threshold was selected on the test set. |
 | 2026-07-16 | Added and ran `context-unavailable` leave-study smoke. | Offline test delta construction still uses held-out controls as labels, but the model/context encoder receives only training-study controls. This explicit separation prevents silently treating evaluation labels as test-time cellular context. |
+| 2026-07-16 | Added optional GRN soft-prior support behind explicit configuration. | GRN edge lists must declare source provenance, are aligned to the frozen model gene set, report mapped and unmapped edges, and are used only as optional output smoothing. A synthetic fixture smoke has run; no real GRN prior or biological GRN ablation has been evaluated. |
 
 ## Milestones and Progress
 
@@ -33,10 +34,10 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M2 OOD splits and leakage audit | Complete | Seven required OOD protocols, both context modes, frozen partitions, and hard-fail leakage audits are implemented. Validation on 2026-07-16: 13 pytest tests passed; ruff passed. |
 | M3 Strong baselines | Complete | Eight mandated baselines share a pseudobulk delta contract and passed unit tests. Validation on 2026-07-16: 21 pytest tests passed; ruff passed. |
 | M4 Evaluation and reporting | Complete | Unit-level delta metrics, macro summaries, and manifest-backed CSV/JSON artifacts are implemented. Validation on 2026-07-16: 22 pytest tests passed; ruff passed. |
-| M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, and two uncertainty sources pass CPU unit test. Validation on 2026-07-16: 23 pytest tests passed; ruff passed. |
+| M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, and optional audited GRN soft-prior smoothing pass CPU tests. Latest validation on 2026-07-16: 42 pytest tests passed; ruff and mypy passed. |
 | M6 Calibration and abstention | Complete | Split conformal intervals, coverage/width metrics, OOD scores, and validation-only abstention threshold are implemented. Validation on 2026-07-16: 24 pytest tests passed; ruff passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
-| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, and six leave-study-out smoke seed runs are complete. GRN/capacity ablations and broader hierarchical summaries remain pending. |
+| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, and one synthetic GRN-prior engineering smoke are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
 | M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration, type check, CPU smoke CLI, machine-readable public smoke reports, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. GPU/backend and true external benchmark documentation remain pending. |
 
 ## Non-negotiable Protocol
@@ -92,8 +93,8 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 
 ### M5
 
-- Completed: control-only context encoder, perturbation one-hot encoder, low-rank context-perturbation interaction residual, baseline residual connection, bootstrap ensemble epistemic standard deviation, and residual standard deviation.
-- Actual verification: `python3 -m pytest -q` returned `23 passed`; `python3 -m ruff check src tests` returned `All checks passed`.
+- Completed: control-only context encoder, perturbation one-hot encoder, low-rank context-perturbation interaction residual, baseline residual connection, bootstrap ensemble epistemic standard deviation, residual standard deviation, and optional GRN soft-prior output smoothing from an audited edge list.
+- Actual verification: `python3 -m pytest -q` returned `42 passed`; `python3 -m ruff check src tests` returned `All checks passed`; `python3 -m mypy src` reported no issues in 17 source files.
 - Limitation: the validated implementation is CPU/scikit-learn. A GPU PyTorch backend has not yet been implemented or claimed.
 - Next: M6 calibration and abstention.
 - Blocker: none.
@@ -154,6 +155,13 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Actual verification: aggregate files exist at `reports/benchmark_results.csv`, `reports/calibration_results.csv`, `reports/ablation_results.csv`, `reports/selective_risk_results.csv`, `reports/failure_cases.csv`, `reports/run_manifests.json`, and `reports/benchmark_report.md`.
 - Negative finding: validation-selected abstention retained all test units in every public-data seed, so selective RMSE equaled unselective residual RMSE and did not reduce risk.
 - Remaining: hierarchical summaries across independent studies, larger ablation matrix, GRN/no-GRN comparison, and multi-context performance heterogeneity.
+
+### M5/M8 (synthetic GRN-prior engineering smoke)
+
+- Completed: optional GRN prior loader, mapped/unmapped edge accounting, model gene-order alignment checks, explicit GRN source provenance, configuration validation, and synthetic fixture edge list.
+- Actual verification: `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_grn_smoke.json --output-dir reports/smoke_grn` completed with macro RMSE 0.1735. The manifest recorded `grn_mapped_edges = 3`, `grn_unmapped_edges = 1`, `grn_strength = 0.2`, and source `synthetic fixture GRN for unit and smoke testing only`.
+- Boundary: this is a synthetic engineering smoke only. It is not a real GRN prior, not a GRN/no-GRN biological ablation, and not evidence of improved generalization.
+- Remaining: register an external GRN source with license/provenance, run matched no-GRN versus GRN configurations on frozen real-data splits, and report any negative result.
 
 ### M7 (bounded leave-study-out smoke)
 

@@ -27,7 +27,7 @@ The first-phase target is a gene-level, control-subtracted pseudobulk delta for 
 
 - Canonical `PerturbationDataset` expression matrix and observation metadata.
 - Required metadata include control indicator, perturbation, context, replicate, study, donor, cell type, batch, dose, and time fields or audited constants.
-- Optional external priors are not used in the current validated smoke model.
+- Optional GRN edge-list priors may be supplied only with explicit source provenance. They are aligned to the frozen model gene set, report mapped and unmapped edges, and act as soft output smoothing rather than regulatory ground truth.
 
 ## Outputs
 
@@ -45,6 +45,8 @@ The model has passed CPU unit and smoke tests on synthetic fixtures and bounded 
 
 These are exploratory single-study leave-perturbation-out smoke runs. They are not confirmatory external-generalization evidence.
 
+An optional GRN-prior path has passed a synthetic fixture smoke run. No real external GRN source has been registered or evaluated, and no GRN/no-GRN biological ablation has been completed.
+
 ## Known Results
 
 The current public-data smoke results are negative for the main residual model versus the no-change baseline on RMSE. Validation-selected abstention retained all test units in the executed public-data smoke runs and did not reduce risk. See `reports/technical_report.md` and `reports/benchmark_report.md` for the machine-generated summaries.
@@ -52,7 +54,7 @@ The current public-data smoke results are negative for the main residual model v
 ## Limitations
 
 - CPU scikit-learn backend only; GPU training is not validated.
-- No GRN-prior model is implemented or evaluated.
+- GRN support is limited to optional soft output smoothing and synthetic engineering validation.
 - No true leave-study, leave-donor, leave-cell-type, drug, or combination benchmark has been completed.
 - The current context encoder is a compact control pseudobulk representation, not a full cellular distribution model.
 - Calibration has been smoke-tested, but broader domain-aware conformal validation remains pending.

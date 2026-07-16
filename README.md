@@ -16,6 +16,7 @@ python3 -m mypy src
 python3 -m perturbshift_uq.cli dataset validate --registry-dir configs/datasets
 python3 -m perturbshift_uq.cli dataset fetch configs/datasets/<dataset>.json
 python3 -m perturbshift_uq.cli smoke --config configs/synthetic_smoke.json --output-dir reports/smoke
+python3 -m perturbshift_uq.cli smoke --config configs/synthetic_grn_smoke.json --output-dir reports/smoke_grn
 python3 -m perturbshift_uq.cli real-smoke configs/schraivogel_chr11_smoke.json --seed 0 --output-dir reports/real_schraivogel_chr11_seed0
 python3 -m perturbshift_uq.cli real-smoke configs/datlinger_bock_2017_smoke.json --seed 0 --output-dir reports/real_datlinger_bock_2017_seed0
 python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/real_leave_study_schraivogel_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
@@ -23,6 +24,8 @@ python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/re
 ```
 
 The synthetic CPU smoke command and its three-seed wrapper were executed on 2026-07-16. They are engineering tests, not real-data benchmarks; see `reports/technical_report.md`.
+
+The synthetic GRN-prior smoke command was also executed on 2026-07-16. It validates optional edge-list loading, mapped/unmapped edge accounting, provenance recording, and model wiring only. It is not a real GRN ablation or biological result.
 
 The registered real-data smoke run was executed for seeds 0, 1, and 2 on 2026-07-16:
 

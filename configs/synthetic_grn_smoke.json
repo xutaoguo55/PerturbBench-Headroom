@@ -1,0 +1,10 @@
+{
+  "dataset_seed": 7,
+  "split_seed": 0,
+  "held_out_study": "S2",
+  "context_mode": "context-available",
+  "nominal_coverage": 0.9,
+  "grn_prior_path": "configs/grn/synthetic_edges.csv",
+  "grn_prior_source": "synthetic fixture GRN for unit and smoke testing only",
+  "grn_strength": 0.2
+}
