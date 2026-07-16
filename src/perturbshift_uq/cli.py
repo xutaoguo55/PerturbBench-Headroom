@@ -379,12 +379,19 @@ def real_study_smoke(
     output_dir: Path = Path("reports/real_study_smoke"),
     seed: int = 0,
     max_common_genes: int = 256,
+    context_mode: str = ContextMode.AVAILABLE.value,
 ) -> None:
     """Run a bounded multi-AnnData leave-study-out CPU smoke benchmark."""
     if len(configs) < 2:
         raise typer.BadParameter("real-study-smoke requires at least two AnnData configs")
     if max_common_genes <= 0:
         raise typer.BadParameter("max_common_genes must be positive")
+    try:
+        requested_context_mode = ContextMode(context_mode)
+    except ValueError as error:
+        raise typer.BadParameter(
+            f"context_mode must be one of: {', '.join(mode.value for mode in ContextMode)}"
+        ) from error
     started = datetime.now(timezone.utc).isoformat()
     start_time = time.perf_counter()
     common_genes = set.intersection(*[_read_var_names(config) for config in configs])
@@ -410,14 +417,21 @@ def real_study_smoke(
         dataset,
         Protocol.LEAVE_STUDY_OUT,
         (held_out_study,),
-        ContextMode.AVAILABLE,
+        requested_context_mode,
         seed=seed,
     )
     audit_split(dataset, split)
     is_control = dataset.obs["is_control"].astype(bool).to_numpy()
     held = (dataset.obs["study"].astype(str) == held_out_study).to_numpy()
     training_controls = np.flatnonzero(is_control & ~held)
-    context_controls = np.concatenate((training_controls, split.test_control_indices))
+    evaluation_controls = np.flatnonzero(is_control & held)
+    if not len(evaluation_controls):
+        raise typer.BadParameter("held-out study has no controls for offline evaluation")
+    context_controls = (
+        np.concatenate((training_controls, evaluation_controls))
+        if requested_context_mode == ContextMode.AVAILABLE
+        else training_controls
+    )
     train_table = build_delta_table(
         dataset, _non_control(split.train_indices, dataset), training_controls
     )
@@ -425,7 +439,7 @@ def real_study_smoke(
         dataset, _non_control(split.calibration_indices, dataset), training_controls
     )
     test_table = build_delta_table(
-        dataset, split.test_perturbed_indices, split.test_control_indices
+        dataset, split.test_perturbed_indices, evaluation_controls
     )
 
     metric_tables: list[pd.DataFrame] = []
@@ -500,6 +514,7 @@ def real_study_smoke(
             "command": "real-study-smoke",
             "configs": [str(config) for config in configs],
             "held_out_study": held_out_study,
+            "context_mode": requested_context_mode.value,
             "source_datasets": [manifest.name for manifest in manifests],
             "common_gene_count": len(common_genes),
             "selected_gene_count": len(selected_genes),

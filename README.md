@@ -4,7 +4,7 @@ PerturbShift-UQ is an auditable research platform for out-of-distribution single
 
 ## Status
 
-Implementation is in progress. Bounded public-data CPU smoke runs have been executed on two registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. A narrow two-dataset leave-study-out smoke has also been executed with `SchraivogelSteinmetz2020` held out over the 78 shared genes. These are exploratory engineering evidence only; they are not leave-donor, leave-cell-type, laboratory, platform, drug, combination, or confirmatory external-generalization results.
+Implementation is in progress. Bounded public-data CPU smoke runs have been executed on two registered scPerturb AnnData files and are recorded in `reports/technical_report.md` with run manifests. Narrow two-dataset leave-study-out smoke runs have also been executed with `SchraivogelSteinmetz2020` held out over the 78 shared genes under both `context-available` and `context-unavailable`. These are exploratory engineering evidence only; they are not leave-donor, leave-cell-type, laboratory, platform, drug, combination, or confirmatory external-generalization results.
 
 ## Development commands
 
@@ -45,7 +45,16 @@ python3 -m perturbshift_uq.cli real-study-smoke --seed 2 --output-dir reports/re
 python3 -m perturbshift_uq.cli report reports/real_leave_study_schraivogel_seed0 reports/real_leave_study_schraivogel_seed1 reports/real_leave_study_schraivogel_seed2 --output-dir reports/leave_study_smoke_summary
 ```
 
-That leave-study smoke is a negative exploratory result: the residual model was worse than all simple baselines and 90% conformal intervals under-covered. See `reports/leave_study_smoke_summary/benchmark_report.md`.
+The bounded context-unavailable leave-study-out smoke was executed for seeds 0, 1, and 2 on 2026-07-16:
+
+```bash
+python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --context-mode context-unavailable --output-dir reports/real_leave_study_schraivogel_unavailable_seed0 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
+python3 -m perturbshift_uq.cli real-study-smoke --seed 1 --context-mode context-unavailable --output-dir reports/real_leave_study_schraivogel_unavailable_seed1 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
+python3 -m perturbshift_uq.cli real-study-smoke --seed 2 --context-mode context-unavailable --output-dir reports/real_leave_study_schraivogel_unavailable_seed2 configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json SchraivogelSteinmetz2020
+python3 -m perturbshift_uq.cli report reports/real_leave_study_schraivogel_unavailable_seed0 reports/real_leave_study_schraivogel_unavailable_seed1 reports/real_leave_study_schraivogel_unavailable_seed2 --output-dir reports/leave_study_unavailable_smoke_summary
+```
+
+Both leave-study smoke modes are negative exploratory results. In context-available mode, the residual model was worse than all simple baselines and 90% conformal intervals under-covered. In context-unavailable mode, the residual model effectively tied global/context mean, remained worse than no-change, and abstention did not reduce risk. See `reports/leave_study_smoke_summary/benchmark_report.md` and `reports/leave_study_unavailable_smoke_summary/benchmark_report.md`.
 
 `Dockerfile` defines the release container. Docker is not installed on the audited host, so its build remains unverified.
 
