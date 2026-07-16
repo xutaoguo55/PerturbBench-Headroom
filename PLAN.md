@@ -339,3 +339,4 @@ The implementation must cover leave-study-out, leave-donor-out, leave-cell-type-
 - `reports/benchmark_results.*`, `reports/calibration_results.*`, `reports/ablation_results.*`, and `reports/failure_cases.*` are generated only by actual runs.
 - `reports/technical_report.md` distinguishes actual, exploratory, confirmatory, negative, and unrun work.
 - Run manifests record git revision, data checksums, split ID, seed, configuration, software, hardware, resource use, exceptions, and exclusions.
+- Current requirement-by-requirement evidence is maintained in `docs/COMPLETION_AUDIT.md`; it deliberately leaves container, GPU, and unavailable metadata strata open.

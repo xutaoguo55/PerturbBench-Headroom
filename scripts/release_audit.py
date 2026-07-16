@@ -17,6 +17,7 @@ REQUIRED_FILES = (
     "docs/MODEL_CARD.md",
     "docs/BENCHMARK_PROTOCOL.md",
     "docs/DATASETS.md",
+    "docs/COMPLETION_AUDIT.md",
     "Dockerfile",
     "requirements.lock",
     "pyproject.toml",

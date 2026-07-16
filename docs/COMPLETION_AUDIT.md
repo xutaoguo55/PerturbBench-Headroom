@@ -1,0 +1,22 @@
+# Completion Audit
+
+This is a current-state audit of the PerturbShift-UQ goal. A requirement is marked complete only when a repository artifact or actual command output supports it; unavailable hardware or unrun experiments remain open.
+
+| Requirement | Evidence | Status |
+|---|---|---|
+| Canonical data contract, registry, provenance, checksum cache, fixture | `src/perturbshift_uq/data`, `configs/datasets/`, `tests/test_data.py`, `reports/release_audit.json` | Complete |
+| Seven OOD protocols and both context policies | `src/perturbshift_uq/splits.py`, `src/perturbshift_uq/ood_audit.py`, `/tmp/perturbshift_split_audit_final` run | Complete |
+| Hard-fail leakage checks | `src/perturbshift_uq/leakage.py`, `tests/test_splits.py`, capability audit manifests | Complete |
+| Required strong baselines | `src/perturbshift_uq/baselines.py`, `tests/test_baselines.py`, aggregate benchmark CSVs | Complete |
+| Context-conditioned residual model with optional GRN | `src/perturbshift_uq/models.py`, `configs/grn/`, real TRRUST and synthetic artifacts | Complete, exploratory GRN only |
+| Epistemic/residual uncertainty, conformal intervals, abstention | `src/perturbshift_uq/uncertainty.py`, calibration/selective-risk CSVs | Complete, bounded validation |
+| Unified reports and manifests | `src/perturbshift_uq/reporting.py`, `reports/all_registered_single_study_summary/`, `reports/technical_report.md` | Complete |
+| Real public-data smoke and independent study checks | Four registered files, leave-study/cell-type/drug artifacts | Complete, exploratory only |
+| Three-seed real GRN and capacity ablations | `reports/real_papalexi_trrust_clean_summary/`, `reports/real_papalexi_capacity_summary/` | Complete, exploratory only |
+| Package, wheel, CLI, tests, lint, type checks | `pyproject.toml`, `requirements.lock`, wheel verification, `reports/release_audit.json` | Complete |
+| Container build/runtime | `Dockerfile` input audit; no local container engine | Pending external runtime |
+| GPU execution | Optional Torch backend and CPU test; no CUDA device | Pending GPU hardware |
+| Donor/laboratory/platform-wide external validation | Metadata/capability audit identifies unsupported strata | Pending data |
+| Cell-level distribution prediction | Explicit first-phase non-goal in `PLAN.md` | Deferred by scope |
+
+The project must not be declared scientifically successful merely because the infrastructure rows pass. Current real-data evidence is exploratory and includes repeated failures to beat no-change; those negative results are retained in the technical report.

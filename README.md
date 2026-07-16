@@ -107,6 +107,7 @@ Documentation entry points:
 - `docs/METHOD_RECHARTER.md`
 - `docs/MODEL_CARD.md`
 - `docs/RESPONSE_HEADROOM_DISCOVERY_PROTOCOL.md`
+- `docs/COMPLETION_AUDIT.md`
 - `LIMITATIONS.md`
 - `REPRODUCIBILITY_CHECKLIST.md`
 
