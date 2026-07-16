@@ -36,6 +36,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Connected backend selection to all smoke commands and executed `configs/synthetic_torch_cpu_smoke.json`. | The same configuration-driven pipeline now produces a Torch CPU manifest and uncertainty artifacts; the run is an engineering backend check, not a scientific comparison. |
 | 2026-07-16 | Added a response-headroom discovery protocol. | The protocol defines the nontriviality gate needed to prevent the rechartered decision score from being trivially won by always returning no-change. |
 | 2026-07-16 | Added the `split-audit` CLI and revision/seed manifest for the complete synthetic OOD/context matrix. | M2 leakage checks are now runnable as one auditable command covering all seven required protocols in both context modes; the command does not inspect held-out response values. |
+| 2026-07-16 | Added a CPU-only synthetic ablation matrix for rank 1/2/4 capacity and the optional GRN prior. | The matrix uses the same smoke and report commands, records paired comparisons and calibration artifacts, and is explicitly engineering validation; it does not substitute for real-data GRN or capacity ablations. |
 
 ## Milestones and Progress
 
@@ -49,7 +50,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | M5 Context-conditioned residual model | Complete | Control-only context encoder, low-rank interaction residual ensemble, mean output, two uncertainty sources, optional audited GRN soft-prior smoothing, and optional PyTorch heteroscedastic backend pass CPU tests. Latest validation on 2026-07-16: 54 pytest tests passed; ruff and mypy passed. |
 | M6 Calibration and abstention | Complete | Split conformal intervals at 80%, 90%, and 95%, coverage/width metrics, OOD scores, validation-only abstention threshold, and an optional validation-only null guard are implemented. Latest validation on 2026-07-16: 51 pytest tests passed; ruff and mypy passed. |
 | M7 Registered real-data external evaluation | Partial | Two licensed, checksum-verified public smoke datasets are registered, fetched, evaluated for leave-perturbation-out, and jointly evaluated in bounded leave-study-out smoke under both context-available and context-unavailable modes with 78 shared genes. Donor, cell-type, laboratory, platform, drug, and combination external evaluations remain pending. |
-| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, the revision-recorded null-guard leave-study matrix, and one synthetic GRN-prior engineering smoke are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
+| M8 Statistics, ablations, failures | Partial | Paired unit-level bootstrap, risk-coverage, failure-case tables, three synthetic seed runs, six single-study public-data smoke seed runs, six leave-study-out smoke seed runs, the revision-recorded null-guard leave-study matrix, and a reproducible synthetic rank/GRN ablation matrix are complete. Real GRN/capacity ablations and broader hierarchical summaries remain pending. |
 | M9 Reproducibility release | In progress | Documentation, dataset notes, model card, configuration-driven sklearn/Torch smoke CLI, type check, machine-readable public smoke reports, optional GPU backend, and Dockerfile exist; Docker/Apptainer/Singularity builds cannot be validated locally because those executables are unavailable. True external benchmark documentation remains pending. |
 
 ## Non-negotiable Protocol
@@ -139,6 +140,14 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Completed: exposed `model_rank` and `ensemble_size` in synthetic and AnnData smoke configurations, validated positive values, required consistent values across multi-study configs, and included them in synthetic run IDs. Synthetic runs now emit the standard `selective_risk.csv` artifact required by report aggregation. The report also preserves a `null_guarded_residual` model row.
 - Actual verification: `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank1.json --output-dir reports/synthetic_capacity_rank1` completed with context-residual RMSE 0.138178; `python3 -m perturbshift_uq.cli smoke --config configs/synthetic_capacity_rank4.json --output-dir reports/synthetic_capacity_rank4` completed with RMSE 0.198905; `python3 -m perturbshift_uq.cli report reports/synthetic_capacity_rank1 reports/synthetic_capacity_rank4 --output-dir reports/synthetic_capacity_summary` completed. Both runs retained all test units under the validation-selected threshold.
 - Boundary: these are synthetic engineering capacity checks, not real-data ablations or evidence that either capacity is scientifically preferable. No GPU implementation is implied.
+
+### M8 (synthetic ablation matrix)
+
+- Completed: added `scripts/run_synthetic_ablation_matrix.sh`, which runs the common CPU smoke pipeline for rank 1/ensemble 1, rank 2/ensemble 3, rank 4/ensemble 5, and rank 2 with the optional synthetic GRN prior, then aggregates all four runs with the standard report command.
+- Actual verification: the matrix completed on 2026-07-16. Macro RMSE values were 0.138178 (rank 1), 0.164900 (rank 2, no GRN), 0.198905 (rank 4), and 0.1735 (rank 2, GRN; values are from the generated benchmark artifacts). Each run emitted benchmark, calibration, selective-risk, failure-case, and paired-bootstrap artifacts.
+- Negative/result boundary: this is a deterministic synthetic engineering matrix. The runs are not biological evidence, do not establish a preferred capacity, and do not satisfy the pending real-data GRN/no-GRN ablation requirement. The first execution occurred before the script commit and therefore had dirty revision manifests; it must be rerun after the clean commit before any provenance-sensitive use.
+- Next: rerun the matrix from a clean commit, then design matched real-data GRN and capacity ablations only when an external GRN source and frozen real-data split are licensed and registered.
+- Blocker: real-data GRN source/license and broader external OOD strata remain unavailable.
 
 ### M8 (null-guard leave-study matrix)
 
