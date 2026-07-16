@@ -27,6 +27,7 @@ python3 -m perturbshift_uq.cli real-study-smoke --seed 0 --output-dir reports/re
 python3 -m perturbshift_uq.cli real-ood-smoke --protocol leave-cell-type-out --held-out-value 'T cells' --max-common-genes 78 --output-dir reports/real_ood_celltype_tcells configs/schraivogel_chr11_smoke.json configs/datlinger_bock_2017_smoke.json
 ./scripts/run_synthetic_seeds.sh
 ./scripts/run_synthetic_ablation_matrix.sh
+./scripts/run_real_celltype_ood_matrix.sh  # requires the registered files in data/cache
 ```
 
 `split-audit` writes the deterministic synthetic OOD/context matrix, its machine-readable audit checks, and a revision/seed manifest.
