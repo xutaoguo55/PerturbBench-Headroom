@@ -48,6 +48,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Registered the independent Aissa/Benevolenskaya PC9 drug AnnData file after verifying Zenodo provenance, CC-BY-4.0 licensing, size, and SHA-256. | The 45.9 MB file contains explicit control, two single drugs, and one combination. Empty cell-type/replicate metadata and 14,580 non-positive library sizes are recorded limitations; the adapter applies a predeclared `min_library_size=1` QC filter and reports the exclusion. |
 | 2026-07-16 | Preserved the Aissa combination smoke as a one-unit exploratory result and made single-row low-rank predictions obey the shared 2-D contract. | The held combination yields one GEO aggregate unit, so paired bootstrap CIs are not estimable and are recorded as missing (`n_units=1`). The three-seed result is not confirmatory and does not establish drug-combination generalization. |
 | 2026-07-16 | Added a second independent study, Papalexi/Satija 2021 ECCITE arrayed RNA, and ran a three-seed three-dataset leave-study-out matrix in both context modes. | The 52.3 MB CC-BY-4.0 file has explicit controls and `hto` sample labels, but no donor/time/dose/laboratory fields. The matrix uses 64 audited common genes and is exploratory external validation only. |
+| 2026-07-16 | Re-ran the real OOD capability audit on all three registered smoke datasets using 64 common genes. | The expanded audit has 186 protocol/access rows: 94 constructible and trainable, 90 constructible but prediction-unsupported under the control-access contract, and 2 donor rows split-unsupported. Capability remains distinct from predictive evidence. |
 
 ## Milestones and Progress
 
@@ -287,6 +288,12 @@ M7 has two bounded smoke datasets. The Schraivogel/Steinmetz chromosome 11 and D
 - Reproduction artifact: `scripts/run_real_papalexi_leave_study_matrix.sh` reruns both six-run access-policy matrices and aggregates them into `reports/leave_study_papalexi_summary/` and `reports/leave_study_papalexi_unavailable_summary/`.
 - Boundary: the held-out study is independent at the study/data-file level but all files originate from the same scPerturb Zenodo catalogue; this is not a broad confirmatory benchmark. No donor, laboratory, time, dose, or platform claim is supported, and the residual model remains below no-change in this matrix.
 - Next: complete predeclared real GRN/no-GRN and capacity ablations, then perform final statistical/failure-case synthesis without selecting datasets or thresholds on test outcomes.
+
+### M8 (three-dataset OOD capability audit)
+
+- Completed: `real-ood-audit --max-common-genes 64` was rerun on the Schraivogel, Datlinger/Bock, and Papalexi/Satija configurations. It emitted `reports/real_ood_audit_three_study/ood_capability.csv`, JSON, and a revision/seed manifest.
+- Actual verification: 186 rows covered all seven required protocol families. 94 rows were both split- and prediction-supported, 90 were constructible but prediction-unsupported because training/calibration delta labels would require evaluation-only controls, and 2 donor rows were split-unsupported due to non-informative donor metadata.
+- Boundary: this is a capability/leakage audit and does not claim predictive performance for unsupported rows. Real donor, combination, GRN, and broad platform generalization remain incomplete.
 
 ## Required Tasks
 
