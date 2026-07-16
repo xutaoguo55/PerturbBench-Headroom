@@ -169,6 +169,14 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Actual verification: `python3 -m pytest -q` returned `29 passed`; ruff passed; mypy reported `Success: no issues found in 16 source files`.
 - Finding: Docker, Apptainer, and Singularity are not installed on this host, so the container definition has not been built and this is not reported as verified.
 
+### M9 (container input audit)
+
+- Completed: corrected the Dockerfile model-card source path and added a regression test for all documented container inputs.
+- Actual verification: `python3 -m pytest -q` returned `58 passed`; the Dockerfile input audit and `git diff --check` passed. The Dockerfile now references the existing `docs/MODEL_CARD.md` source.
+- Boundary: no container image was built. `docker`, `podman`, `apptainer`, and `singularity` are unavailable on the current host, so build/runtime reproducibility remains unverified.
+- Next: perform a real container build and CPU smoke inside the image when an approved container engine becomes available.
+- Blocker: local container-engine availability.
+
 ### M1/M7 data-ingress hardening
 
 - Completed: version-keyed registry loading, duplicate detection, expanded experimental provenance fields, HTTPS-only source enforcement, safe cache filenames, resumable `.partial` downloads, exact expected-size checks, SHA-256 promotion, and `dataset validate` / `dataset fetch` CLI commands.
