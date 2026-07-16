@@ -1,17 +1,17 @@
 {
-  "collected_at_utc": "2026-07-16T13:42:48.200467+00:00",
+  "collected_at_utc": "2026-07-16T13:46:34.281337+00:00",
   "cpu": {
     "logical_count": 8
   },
   "disk": {
-    "free_bytes": 73779367936,
+    "free_bytes": 73769226240,
     "path": "/Users/guoxutao/PerturbShift-UQ",
     "total_bytes": 245107195904,
-    "used_bytes": 171327827968
+    "used_bytes": 171337969664
   },
   "git": {
     "dirty": false,
-    "revision": "6abd8f30631a1da9cb8e02c73b5f9c646281795a"
+    "revision": "ac2782a292b131dee835d061555f0e0c5ba78f62"
   },
   "memory": {
     "total_bytes": 8589934592
