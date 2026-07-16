@@ -115,10 +115,9 @@ def null_dominance_table(metrics: pd.DataFrame) -> pd.DataFrame:
     ]
 
 
-def headroom_strata_table(
-    null_dominance: pd.DataFrame, minimum_relative_headroom: float = 0.05
+def _headroom_labeled_units(
+    null_dominance: pd.DataFrame, minimum_relative_headroom: float
 ) -> pd.DataFrame:
-    """Summarize whether benchmark units have meaningful oracle headroom over no-change."""
     required = {
         "dataset_id",
         "no_change_rmse",
@@ -133,6 +132,10 @@ def headroom_strata_table(
         raise ReportingError("minimum_relative_headroom must be non-negative")
 
     rows = null_dominance.copy()
+    if "seed" not in rows.columns:
+        rows["seed"] = 0
+    if "unit_id" not in rows.columns:
+        rows["unit_id"] = range(len(rows))
     rows["oracle_headroom_rmse"] = rows["no_change_rmse"] - rows["oracle_best_rmse"]
     rows["oracle_relative_headroom"] = rows["oracle_headroom_rmse"].where(
         rows["no_change_rmse"] == 0, rows["oracle_headroom_rmse"] / rows["no_change_rmse"]
@@ -145,7 +148,97 @@ def headroom_strata_table(
         & (rows["oracle_relative_headroom"] < minimum_relative_headroom),
         "headroom_stratum",
     ] = "near_null"
+    return rows
 
+
+def headroom_decision_tables(
+    metrics: pd.DataFrame, minimum_relative_headroom: float = 0.05
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Score prediction-vs-null decisions under fixed diagnostic headroom strata.
+
+    The score is evaluation-only. Response-headroom units reward relative RMSE
+    improvement over no-change. Null-dominated and near-null units do not reward
+    tiny gains; they only penalize overreach when a model is worse than no-change.
+    """
+    required = {"dataset_id", "seed", "unit_id", "model", "rmse"}
+    if not required.issubset(metrics.columns):
+        raise ReportingError(
+            "headroom decision analysis requires dataset_id, seed, unit_id, model, rmse"
+        )
+    dominance = null_dominance_table(metrics)
+    labeled = _headroom_labeled_units(dominance, minimum_relative_headroom)
+    rows = metrics[["dataset_id", "seed", "unit_id", "model", "rmse"]].copy()
+    rows = rows.merge(
+        labeled[
+            [
+                "dataset_id",
+                "seed",
+                "unit_id",
+                "no_change_rmse",
+                "oracle_best_rmse",
+                "oracle_headroom_rmse",
+                "oracle_relative_headroom",
+                "headroom_stratum",
+            ]
+        ],
+        on=["dataset_id", "seed", "unit_id"],
+        how="left",
+        validate="many_to_one",
+    )
+    denominator = rows["no_change_rmse"].where(rows["no_change_rmse"] != 0, 1.0)
+    rows["relative_delta_vs_null"] = (rows["no_change_rmse"] - rows["rmse"]) / denominator
+    rows["overreach_penalty"] = ((rows["rmse"] - rows["no_change_rmse"]) / denominator).clip(
+        lower=0.0
+    )
+    rows["response_gain"] = rows["relative_delta_vs_null"].where(
+        rows["headroom_stratum"] == "response_headroom", 0.0
+    )
+    rows["headroom_aware_utility"] = rows["response_gain"].where(
+        rows["headroom_stratum"] == "response_headroom", -rows["overreach_penalty"]
+    )
+    summary = (
+        rows.groupby("model", sort=True)
+        .agg(
+            mean_headroom_aware_utility=("headroom_aware_utility", "mean"),
+            mean_response_gain=("response_gain", "mean"),
+            mean_overreach_penalty=("overreach_penalty", "mean"),
+            mean_relative_delta_vs_null=("relative_delta_vs_null", "mean"),
+            response_headroom_units=(
+                "headroom_stratum",
+                lambda values: int((values == "response_headroom").sum()),
+            ),
+            evaluated_units=("headroom_stratum", "size"),
+        )
+        .reset_index()
+    )
+    return (
+        rows[
+            [
+                "dataset_id",
+                "seed",
+                "unit_id",
+                "model",
+                "headroom_stratum",
+                "rmse",
+                "no_change_rmse",
+                "oracle_best_rmse",
+                "oracle_headroom_rmse",
+                "oracle_relative_headroom",
+                "relative_delta_vs_null",
+                "response_gain",
+                "overreach_penalty",
+                "headroom_aware_utility",
+            ]
+        ],
+        summary,
+    )
+
+
+def headroom_strata_table(
+    null_dominance: pd.DataFrame, minimum_relative_headroom: float = 0.05
+) -> pd.DataFrame:
+    """Summarize whether benchmark units have meaningful oracle headroom over no-change."""
+    rows = _headroom_labeled_units(null_dominance, minimum_relative_headroom)
     summary = (
         rows.groupby(["dataset_id", "headroom_stratum"], sort=True)
         .agg(
@@ -230,12 +323,20 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
     for section, table in combined.items():
         table.to_csv(output_directory / output_names[section], index=False)
     null_dominance: pd.DataFrame | None = None
+    headroom_decision_summary: pd.DataFrame | None = None
     dominance_columns = {"dataset_id", "seed", "unit_id", "model", "rmse"}
     if dominance_columns.issubset(combined["benchmark"].columns):
         null_dominance = null_dominance_table(combined["benchmark"])
         null_dominance.to_csv(output_directory / "null_dominance_results.csv", index=False)
         headroom_strata = headroom_strata_table(null_dominance)
         headroom_strata.to_csv(output_directory / "headroom_strata_summary.csv", index=False)
+        headroom_decisions, headroom_decision_summary = headroom_decision_tables(
+            combined["benchmark"]
+        )
+        headroom_decisions.to_csv(output_directory / "headroom_decision_results.csv", index=False)
+        headroom_decision_summary.to_csv(
+            output_directory / "headroom_decision_summary.csv", index=False
+        )
     macro_columns = {"dataset_id", "study", "context", "perturbation", "model", "rmse"}
     if macro_columns.issubset(combined["benchmark"].columns):
         macro = (
@@ -336,6 +437,19 @@ def aggregate_benchmark_runs(run_directories: list[Path], output_directory: Path
             ),
             "",
             headroom_strata.to_markdown(index=False, floatfmt=".6f"),
+            "",
+            "## Headroom-Aware Decision Score",
+            "",
+            (
+                "This evaluation-only score rewards relative RMSE improvement over no-change "
+                "only in `response_headroom` units. In `null_dominated` and `near_null` "
+                "units, it assigns no reward for tiny gains and penalizes models that are "
+                "worse than no-change."
+            ),
+            "",
+            headroom_decision_summary.to_markdown(index=False, floatfmt=".6f")
+            if headroom_decision_summary is not None
+            else "Headroom decision scores were not available for this fixture.",
             "",
         ]
     (output_directory / "benchmark_report.md").write_text(

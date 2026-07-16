@@ -2,9 +2,11 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from perturbshift_uq.reporting import (
     aggregate_benchmark_runs,
+    headroom_decision_tables,
     headroom_strata_table,
     null_dominance_table,
 )
@@ -41,6 +43,8 @@ def test_aggregate_benchmark_runs_writes_canonical_outputs(tmp_path: Path) -> No
     assert (output / "failure_cases.csv").exists()
     assert (output / "null_dominance_results.csv").exists()
     assert (output / "headroom_strata_summary.csv").exists()
+    assert (output / "headroom_decision_results.csv").exists()
+    assert (output / "headroom_decision_summary.csv").exists()
     assert "exploratory" in (output / "benchmark_report.md").read_text(encoding="utf-8")
 
 
@@ -152,3 +156,28 @@ def test_headroom_strata_table_separates_null_near_null_and_response() -> None:
     assert observed == {"near_null": 1, "null_dominated": 1, "response_headroom": 1}
     fractions = dict(zip(strata["headroom_stratum"], strata["unit_fraction"]))
     assert fractions["response_headroom"] == 1 / 3
+
+
+def test_headroom_decision_tables_penalize_null_overreach_and_reward_headroom() -> None:
+    metrics = pd.DataFrame(
+        {
+            "dataset_id": ["d"] * 6,
+            "seed": [0] * 6,
+            "unit_id": ["null", "null", "null", "response", "response", "response"],
+            "model": ["no_change", "context_residual", "null_guarded_residual"] * 2,
+            "rmse": [1.0, 1.5, 1.0, 1.0, 0.7, 1.0],
+        }
+    )
+
+    decisions, summary = headroom_decision_tables(metrics, minimum_relative_headroom=0.05)
+
+    assert set(summary["model"]) == {"context_residual", "no_change", "null_guarded_residual"}
+    context = summary.loc[summary["model"] == "context_residual"].iloc[0]
+    guarded = summary.loc[summary["model"] == "null_guarded_residual"].iloc[0]
+    assert context["response_headroom_units"] == 1
+    assert context["mean_response_gain"] == pytest.approx(0.15)
+    assert context["mean_overreach_penalty"] == 0.25
+    assert context["mean_headroom_aware_utility"] == pytest.approx(-0.1)
+    assert guarded["mean_headroom_aware_utility"] == 0.0
+    response_rows = decisions.loc[decisions["unit_id"] == "response"]
+    assert set(response_rows["headroom_stratum"]) == {"response_headroom"}
