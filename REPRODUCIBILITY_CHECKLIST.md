@@ -5,7 +5,10 @@
 - [x] Frozen OOD splits and hard leakage audit
 - [x] Machine-readable metric and manifest writers
 - [x] CPU synthetic smoke command actually executed
-- [ ] Type checking: mypy not installed in audited interpreter
+- [x] Type checking: `python3 -m mypy src` executed on 2026-07-16
+- [x] Registered public-data smoke run executed on the Schraivogel chromosome 11 scPerturb file
+- [x] Three-seed public-data aggregation, paired bootstrap comparisons, calibration table, selective-risk table, and failure-case table generated for the smoke configuration
 - [ ] Container build
-- [ ] Registered public-data run
-- [ ] Three-seed bootstrap and ablation report
+- [ ] Multi-study or multi-donor external-generalization run
+- [ ] GPU backend validation
+- [ ] GRN-prior ablation
