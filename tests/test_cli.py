@@ -60,3 +60,11 @@ def test_split_audit_cli_writes_protocol_matrix(tmp_path: Path) -> None:
     manifest = json.loads((tmp_path / "split_audit_manifest.json").read_text())
     assert manifest["n_rows"] == 14
     assert manifest["n_protocols"] == 7
+
+
+def test_container_inputs_exist() -> None:
+    root = Path(__file__).parents[1]
+    dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
+    for source in ("pyproject.toml", "README.md", "requirements.lock", "docs/MODEL_CARD.md"):
+        assert (root / source).exists()
+    assert "COPY docs/MODEL_CARD.md ./MODEL_CARD.md" in dockerfile

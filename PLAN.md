@@ -37,6 +37,7 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 | 2026-07-16 | Added a response-headroom discovery protocol. | The protocol defines the nontriviality gate needed to prevent the rechartered decision score from being trivially won by always returning no-change. |
 | 2026-07-16 | Added the `split-audit` CLI and revision/seed manifest for the complete synthetic OOD/context matrix. | M2 leakage checks are now runnable as one auditable command covering all seven required protocols in both context modes; the command does not inspect held-out response values. |
 | 2026-07-16 | Added a CPU-only synthetic ablation matrix for rank 1/2/4 capacity and the optional GRN prior. | The matrix uses the same smoke and report commands, records paired comparisons and calibration artifacts, and is explicitly engineering validation; it does not substitute for real-data GRN or capacity ablations. |
+| 2026-07-16 | Corrected the Dockerfile to copy the model card from its actual `docs/` location and added a container-input regression test. | The previous Dockerfile referenced a nonexistent root `MODEL_CARD.md`, which would have caused a build-time failure; Docker execution remains unverified because no container engine is installed locally. |
 
 ## Milestones and Progress
 
