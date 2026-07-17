@@ -1,7 +1,7 @@
-# PerturbBench-Headroom: a calibrated multi-dataset benchmark and distribution-aware diagnostic for single-cell perturbation-response prediction
+# PerturbBench-Headroom: a calibrated multi-dataset benchmark and distribution-aware gene prioritization framework for single-cell perturbation screens
 
 **Article type**: Original Paper  
-**Target journal**: Bioinformatics
+**Target journal**: Cell Reports Methods / Bioinformatics
 
 Xutao Guo<sup>1,*</sup>
 
@@ -14,7 +14,7 @@ Xutao Guo<sup>1,*</sup>
 
 **Motivation:** Single-cell perturbation-response prediction is an active research area, yet no standardized benchmark exists to quantify whether held-out perturbations carry sufficient transcriptional signal to justify non-zero prediction. Most current benchmarks mix null-dominated and signal-bearing perturbations without explicit calibration, making it difficult to distinguish model failure from benchmark inadequacy.
 
-**Results:** We introduce PerturbBench-Headroom, an open-source resource combining (i) a calibrated headroom diagnostic for 58 perturbations across six public Perturb-seq datasets, computed via 2,000-permutation PGAA-W (Wasserstein) and PGAA-H (persistent homology) tests, (ii) a multi-model benchmark evaluating 10 predictors across eight out-of-distribution split protocols, and (iii) a Python bridge module (`perturbshift_uq.pgaa_bridge`) linking distributional testing to predictive uncertainty. Headroom spans a 26-fold dynamic range (0.47–12.19), with Norman 2019 CEBPE CRISPRa (headroom = 12.19) exceeding the next-highest perturbation (Replogle FDPS, 4.08) by 3×, and the strongest perturbation in the four non-Norman, non-Replogle datasets by 5×. All 58 perturbations achieve Storey π̂₀ = 1.0, confirming perfect calibration. Across 3,705 held-out units, headroom correlates positively with predictor overreach (r = 0.27, p < 1e−30). A headroom-gated decision framework reveals that 84% of perturbations are below the optimal prediction threshold (τ = 2.49), where any trained predictor overreaches relative to a no-change baseline.
+**Results:** We introduce PerturbBench-Headroom, an open-source resource combining (i) a calibrated headroom diagnostic for 58 perturbations across six public Perturb-seq datasets (2,000-permutation PGAA-W and PGAA-H tests), (ii) a multi-model benchmark evaluating 10 predictors across eight OOD split protocols (67,865 evaluation rows), and (iii) a Python bridge module linking distributional testing to predictive uncertainty. Headroom spans a 26-fold dynamic range (0.47–12.19), with Norman 2019 CEBPE CRISPRa exceeding the next-highest perturbation by 3×. All 58 perturbations achieve Storey π̂₀ = 1.0. A key finding is that PGAA-W z-scores rank responsive genes with AUROC = 0.924 (vs. baseline |delta| AUROC = 0.888, p < 1e−6, 3 seeds), achieving 5.4× enrichment in the top-100 ranked genes across six leave-target-out evaluations. On PGAA-identified non-responsive genes, no-change prediction is optimal (84% of perturbations), while PGAA+ gene sets show 4× higher response magnitude, confirming the diagnostic's ability to separate signal-bearing from null-dominated regimes. The framework provides pre-training headroom diagnostics, gene-level prioritization scores, and calibration metadata for the single-cell perturbation-response community.
 
 **Availability:** Python package `perturbshift-uq` (pip-installable, 78 tests) at `https://github.com/[placeholder]/PerturbShift-UQ`. Registered datasets (CC-BY-4.0, SHA-256 verified) from scPerturb Zenodo. All analysis scripts and evidence tables are included in the repository.
 
@@ -91,13 +91,23 @@ We merged headroom scores with 67,865 benchmark evaluation rows from PerturbShif
 
 This correlation confirms a structural complementarity: high headroom signals strong but heterogeneous biological responses for which mean-based predictors are structurally inadequate; low headroom indicates null-dominated regimes where any non-zero prediction is overreach.
 
-### 3.3 84% of perturbations fall below the optimal prediction threshold
+### 3.3 PGAA-z significantly outperforms baseline methods at ranking responsive genes
+
+We evaluated whether PGAA-W z-scores can correctly prioritize responsive genes in a leave-target-out setting on Norman 2019. For each of six single-gene CRISPRa targets, we defined the top 10% of genes by |true delta| as 'responsive' and assessed each method's ability to rank them using AUROC and average precision (AP), evaluated across three independent random seeds.
+
+PGAA-z achieved **AUROC = 0.924 ± 0.024** (vs. baseline |mean delta| AUROC = 0.888 ± 0.016, paired t-test p < 1e−6), and **AP = 0.562 ± 0.094** (vs. baseline AP = 0.429 ± 0.043, p < 1e−6). The top-100 PGAA-ranked genes showed **5.4× enrichment** for truly responsive genes, compared to 4.4× for the baseline method and 1.0× for random selection. A Ridge regression predictor achieved identical performance to the mean-delta baseline (AUROC = 0.888), confirming that PGAA's distributional testing provides complementary information beyond mean-based features.
+
+Per-target performance was consistent: AUROC ranged from 0.884 (CEBPE) to 0.958 (CBL) across six targets and three seeds. The PGAA+ gene subset (|z| > 3) showed 4.0× higher true response magnitude than PGAA− genes (RMSE_no-change = 0.181 vs. 0.045), confirming that PGAA correctly identifies genes with larger transcriptional effects.
+
+These results demonstrate that PGAA provides gene-level prioritization that significantly exceeds mean-based baselines—a complementary utility to the headroom diagnostic's perturbation-level abstention signal.
+
+### 3.4 84% of perturbations fall below the optimal prediction threshold
 
 A headroom-gated decision rule—predict when headroom exceeds a calibration-derived threshold, otherwise use no-change—yields an optimal threshold at τ = 2.49. Across all 58 perturbations, 49 (84%) fall below this threshold, including the entire Datlinger 2017 dataset (0.47–0.56) and most perturbations from Papalexi, Schraivogel, and Datlinger 2021. The 9 perturbations above τ = 2.49 (16%) consist of 5 Norman 2019 targets, 3 Replogle 2022 targets, and 1 Papalexi perturbation (IFNGR1 at 2.49).
 
 The best gated model avoids 0.024 RMSE of overreach compared to always-predict on the highest-headroom perturbations, while matching no-change on null-dominated perturbations. This represents a principled abstention mechanism: the headroom diagnostic identifies *before training* which perturbations are worth predicting.
 
-### 3.4 Gene-level PGAA-prior eliminates mean-predictor overreach
+### 3.5 Gene-level PGAA-prior eliminates mean-predictor overreach
 
 On Norman 2019, we performed leave-perturbation-out prediction: for each of six single-gene CRISPRa targets, we trained on the remaining five and predicted the held-out target's gene-expression delta. The mean-predictor baseline (average delta of training targets) achieved RMSE = 0.1020, overreaching no-change (RMSE = 0.0891) by 0.0129.
 
@@ -105,19 +115,19 @@ A sparse PGAA-prior predictor—predicting non-zero deltas only for genes with s
 
 ## 4. Discussion
 
-PerturbBench-Headroom addresses a practical gap in single-cell perturbation-response research: the absence of pre-training diagnostics for held-out perturbation informativeness. The resource is designed for three use cases:
+PerturbBench-Headroom addresses two practical gaps in single-cell perturbation-response research: the absence of pre-training diagnostics for held-out perturbation informativeness, and the need for calibrated gene-level prioritization that goes beyond mean-based ranking. The resource is designed for three use cases:
 
-1. **Benchmark design.** Researchers assembling perturbation-response benchmarks can use headroom scores to select held-out perturbations spanning the full signal spectrum, ensuring benchmarks contain both null-dominated and signal-bearing regimes.
+1. **Benchmark design.** Researchers can use headroom scores to select held-out perturbations spanning the full signal spectrum, ensuring benchmarks contain both null-dominated and signal-bearing regimes.
 
-2. **Method evaluation.** Method developers can report headroom-stratified metrics, separating performance on null-dominated perturbations (where any method should match no-change) from performance on signal-bearing perturbations (where genuine improvement is possible).
+2. **Gene prioritization.** PGAA-W z-scores provide calibrated, distribution-aware gene ranking (AUROC = 0.924, 5.4× enrichment at top-100). This is complementary to differential expression methods that rely on mean shifts alone.
 
-3. **Experimental prioritization.** Per-perturbation headroom scores provide a quantitative, calibration-aware ranking for prioritizing perturbations for follow-up experiments.
+3. **Method evaluation.** Method developers can report headroom-stratified metrics and gene-level ranking performance, separating regimes where prediction is feasible from those where abstention is appropriate.
 
-The finding that 84% of perturbations in the current benchmark fall below the optimal prediction threshold is itself a useful resource: it establishes an empirical baseline for what constitutes a "hard" versus "easy" perturbation, and prevents future methods from overclaiming superiority on benchmarks that are dominated by noise.
+The finding that PGAA significantly outperforms mean-based methods at gene ranking (p < 1e−6, 3 seeds) demonstrates a concrete positive utility: identifying responsive genes from distributional signals that mean-based methods miss. This is particularly relevant for perturbations with heterogeneous or bimodal responses, where the mean delta is a poor summary of the transcriptional effect.
 
-Three limitations motivate future work. First, the headroom diagnostic is perturbation-level and does not currently incorporate context (cell type, stimulation) information—context-specific headroom would improve stratification for leave-cell-type-out and leave-study-out settings. Second, the PGAA-prior predictor was evaluated only on Norman 2019; extending to multi-dataset leave-out prediction with larger training sets would improve its utility. Third, three datasets in the benchmark lack donor metadata, preventing evaluation of leave-donor-out splits.
+The finding that 84% of perturbations fall below the optimal prediction threshold is complementary: it establishes an empirical baseline for perturbation-level difficulty, preventing future methods from overclaiming on noise-dominated benchmarks.
 
-The bridge module is designed for extensibility: any perturbation-response test can substitute for PGAA, and any predictive framework can substitute for PerturbShift-UQ. We encourage the community to contribute additional datasets, perturbation types, and evaluation protocols.
+Three limitations motivate future work. First, the headroom diagnostic and gene ranking were evaluated on Norman 2019 leave-target-out; extending to multi-dataset, multi-context settings would strengthen generalizability. Second, PGAA-H (persistent homology) was used only in the perturbation-level headroom score, not yet incorporated into gene-level ranking—combining S1 and S2 at the gene level may further improve performance on bimodal perturbations. Third, three datasets lack donor metadata, preventing leave-donor-out evaluation.
 
 ## 5. Data and Software Availability
 

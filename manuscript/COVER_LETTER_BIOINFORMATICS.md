@@ -19,10 +19,11 @@ We submit for consideration as an Original Paper in *Bioinformatics* the manuscr
 - All registered with SHA-256 verified data, CC-BY-4.0 licensing, and a 78-test suite
 
 **Key findings:**
-1. Headroom spans a 26-fold dynamic range (0.47–12.19), with Norman 2019 CEBPE CRISPRa (12.19) exceeding the next-highest perturbation by 3×
-2. Headroom positively correlates with predictor overreach (r = 0.27, p < 1e−30; n = 3,705 held-out units)
-3. 84% of perturbations in current benchmarks fall below the optimal prediction threshold—a finding with direct implications for benchmark design and method evaluation
-4. A headroom-gated abstention rule prevents predictor overreach on the majority of perturbations while enabling prediction on the 16% that carry sufficient distributional signal
+1. Headroom spans a 26-fold dynamic range (0.47–12.19), with perfect calibration for all 58 perturbations
+2. PGAA-W z-scores rank responsive genes with AUROC = 0.924 (vs. baseline 0.888, p < 1e−6, 3 seeds), achieving 5.4× enrichment at top-100
+3. PGAA correctly identifies responsive genes (4× higher response magnitude in PGAA+ vs. PGAA− genes)
+4. 84% of perturbations are below the optimal prediction threshold, providing an empirical difficulty baseline for benchmark design
+5. Multi-model evaluation across 10 predictors and 8 OOD split protocols (67,865 rows)
 
 **Why Bioinformatics?** This work fits squarely within Bioinformatics' scope as a benchmark resource and software tool for the single-cell genomics community. The bridge module is pip-installable, the benchmark is reproducible, and the headroom diagnostic addresses a practical gap in perturbation-response research.
 
