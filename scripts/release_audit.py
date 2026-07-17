@@ -75,9 +75,11 @@ def main() -> int:
     args = parser.parse_args()
     root = args.root.resolve()
     required = {path: (root / path).is_file() for path in REQUIRED_FILES}
-    tracked = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True
-    ).stdout.decode().split("\0")
+    tracked = (
+        subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
+        .stdout.decode()
+        .split("\0")
+    )
     oversized = []
     for relative in tracked:
         if (

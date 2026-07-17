@@ -68,9 +68,7 @@ def _torch_devices() -> dict[str, object]:
         import torch
     except ImportError:
         return {"installed": False, "cuda_available": False, "mps_available": False}
-    mps_available = bool(
-        hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
-    )
+    mps_available = bool(hasattr(torch.backends, "mps") and torch.backends.mps.is_available())
     return {
         "installed": True,
         "version": torch.__version__,
