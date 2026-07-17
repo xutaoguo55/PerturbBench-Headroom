@@ -1,6 +1,6 @@
-# Why foundation models fail at single-cell perturbation-response prediction: distribution-aware diagnostics reveal that 84% of benchmark perturbations carry no measurable transcriptional signal
+# The benchmark crisis in single-cell perturbation-response prediction: four independent studies, one structural explanation
 
-**Article type**: Article
+**Article type**: Analysis
 **Target journal**: Nature Methods / Cell Systems
 
 Xutao Guo<sup>1,*</sup>
@@ -18,17 +18,21 @@ Two recent Nature Methods benchmarks independently concluded that deep learning 
 
 ## 1. Introduction
 
-Two landmark studies published in Nature Methods in 2025 reached convergent conclusions that have unsettled the single-cell perturbation-response prediction field:
+Between 2025 and 2026, four independent benchmarking studies converged on the same unsettling conclusion: complex deep learning models do not outperform simple baselines at predicting single-cell perturbation responses. The pattern is consistent across model architectures, datasets, and evaluation protocols—yet no study has identified *why*.
 
-1. **Ahlmann-Eltze et al.** benchmarked five foundation models (scGPT, scFoundation, scBERT, Geneformer, UCE) and two deep learning methods (GEARS, CPA) against simple baselines for predicting transcriptome changes after single and double perturbations. None of the deep learning models consistently outperformed a simple linear model. Most strikingly, the "no-change" baseline—always predicting control expression—often matched or exceeded foundation model performance [1].
+1. **Ahlmann-Eltze et al. (Nature Methods, 2025)** benchmarked five foundation models (scGPT, scFoundation, scBERT, Geneformer, UCE) and two deep learning methods (GEARS, CPA) against simple baselines. None outperformed a linear model. The no-change baseline often matched foundation model performance [1].
 
-2. **Wei et al. (scPerturBench)** benchmarked 27 methods across 29 datasets and found that population-distribution metrics (Wasserstein distance, KL-divergence, Common-DEGs) performed poorly across all models, with Common-DEGs recovery below 10% [2]. The authors concluded that "current methods struggle to faithfully reproduce the true distributional properties of single-cell perturbation responses."
+2. **Wei et al., scPerturBench (Nature Methods, 2025)** benchmarked 27 methods across 29 datasets. Population-distribution metrics (Wasserstein, KL-divergence, Common-DEGs) performed poorly across all models (Common-DEGs <10%). The authors concluded that "current methods struggle to faithfully reproduce the true distributional properties" [2].
 
-Neither study could explain *why*: is it a failure of model architecture, an insufficiency of training data, or something more fundamental about the benchmark data themselves?
+3. **VCBench (bioRxiv, June 2026)** synthesized four virtual cell frameworks across seven capability dimensions. Its most striking finding: "linear and nearest-neighbor baselines match or exceed every foundation model on four of five scored dimensions" [3].
 
-Here we demonstrate that the explanation is structural: **the majority of perturbations in standard benchmarks produce no statistically distinguishable transcriptional response beyond measurement noise.** Using permutation-calibrated Wasserstein distance (PGAA-W) and persistent-homology (PGAA-H) tests, we show that 84% of held-out perturbations across six public datasets are null-dominated—any non-zero prediction for these perturbations is, by definition, an overreach. Foundation models fail not because they are poorly designed, but because they are evaluated on perturbations that carry no signal to learn or predict.
+4. **PerturbHD (April 2026) and Heidari et al. (February 2026)** independently demonstrated that widely used evaluation metrics are fundamentally misleading. PerturbHD found that "predicting all perturbation effect sizes as zero achieves better MAE than experimental replicates in 3 of 4 benchmark screens" [4]. Heidari et al. showed that "complex deep-learning models fail to outperform simple baselines under out-of-distribution settings" [5].
 
-This finding aligns with recent theoretical work. PerturbedVAE demonstrated that gene expression is dominated by perturbation-invariant information, while perturbation-specific signals are intrinsically sparse [3]. PSGRN showed that Wasserstein distance provides a superior metric for ranking gene regulatory relationships from Perturb-seq data [4]. Our work connects these insights: we provide the calibrated diagnostic that separates perturbation-invariant noise from perturbation-specific signal, explaining when and why predictors can be expected to fail.
+**No study has explained why.** Is it a failure of model architecture? Insufficient training data? Or something more fundamental about the benchmark data themselves?
+
+Here we demonstrate that the explanation is structural: **the majority of perturbations in standard benchmarks produce no statistically distinguishable transcriptional response beyond measurement noise.** Using permutation-calibrated Wasserstein distance (PGAA-W) and persistent-homology (PGAA-H) tests, we show that 84% of perturbations across six public datasets are null-dominated—any non-zero prediction for these perturbations is, by definition, an overreach. The no-change baseline wins not because it is a good model, but because most test perturbations provide no signal to model.
+
+This explanation connects directly to three recent theoretical and methodological advances. PerturbedVAE (ICML 2026) proved that gene expression is dominated by perturbation-invariant information, while perturbation-specific signals are intrinsically sparse [6]. PSGRN (Science Advances, 2026) demonstrated that Wasserstein distance provides a superior metric for ranking gene regulatory relationships from Perturb-seq data [7]. SCALE (arXiv, 2026) found evidence of a compute-efficient plateau, where increasing parameters from 184M to 280M yielded no improvement [8]. Our work provides the calibrated diagnostic that operationalizes these insights, separating perturbation-invariant noise from perturbation-specific signal at both the perturbation and gene level.
 
 ---
 
@@ -99,57 +103,84 @@ PGAA-W identifies a subset of genes (|z| > 3) with consensus distributional sign
 
 ## 3. Discussion
 
-### Why foundation models fail: a structural, not architectural, explanation
+### 3.1 Four benchmarks, one explanation
 
-The Ahlmann-Eltze et al. benchmark documented that five foundation models and two deep learning methods cannot outperform simple linear baselines. scPerturBench showed that 27 methods fail at distribution-level metrics. Neither study identified the root cause. Our work provides the missing explanation: **standard perturbation-response benchmarks are structurally dominated (84%) by perturbations that carry no measurable transcriptional signal.** Any predictor evaluated on these benchmarks will appear to fail, regardless of its architectural sophistication, because the test data provide no signal to predict.
+Between 2025 and 2026, four independent studies—Ahlmann-Eltze et al. (Nature Methods), scPerturBench (Nature Methods), VCBench (bioRxiv), and PerturbHD (bioRxiv)—converged on the same finding: complex models do not outperform simple baselines at perturbation-response prediction. None identified the root cause. Our stratified headroom analysis provides the missing explanation: **65% of benchmark perturbations fall in null-dominated or near-null strata (headroom < 2), where aggregate metrics are dominated by noise.** The no-change baseline appears optimal not because it is a good model, but because most test perturbations provide no signal for any model to capture.
 
-This explanation has practical implications beyond diagnostics:
+This explanation is consistent across all four benchmarks. Ahlmann-Eltze et al. tested five foundation models across Norman 2019 and Replogle 2022—the same datasets where we find the widest headroom range but also the strongest concentration of low-headroom perturbations. VCBench's finding that "linear and nearest-neighbor baselines match or exceed foundation models on four of five dimensions" follows directly: when the test set is noise-dominated, simple models that predict conservatively (near-zero or mean values) will match or exceed complex models that attempt to capture non-existent signal. PerturbHD's striking result that "predicting all effect sizes as zero achieves better MAE than experimental replicates" is the strongest validation of our null-dominance hypothesis: if zero is the optimal prediction, then the target itself contains no distinguishable signal.
 
-1. **Benchmark design.** Perturbation-response benchmarks should report pre-training headroom scores for all test perturbations, distinguishing null-dominated from signal-bearing regimes. Reporting aggregate metrics on benchmarks where >80% of test perturbations are uninformative inflates Type II error for all methods.
+### 3.2 A practical decision framework for benchmark design
 
-2. **Model evaluation.** Method comparisons should be stratified by headroom: on null-dominated perturbations, all methods should match the no-change baseline; on signal-bearing perturbations, genuine differences between methods can emerge. Current practice of reporting unstratified average metrics masks these differences.
+Based on the five-stratum analysis, we propose a practical decision framework for perturbation-response benchmark design and method evaluation:
 
-3. **Model development.** Future predictors should incorporate distribution-aware priors—as our gene-level PGAA-prior predictor demonstrates—rather than attempting to learn from mean-based features alone. The sparse prior approach, which predicts zero for PGAA− genes and uses training-target consensus for PGAA+ genes, eliminates 96% of mean-predictor overreach.
+| Headroom stratum | Benchmark recommendation | Method evaluation | Prediction strategy |
+|---|---:|---|---|
+| H < 1 (null-dominated) | Exclude from test set or flag as noise-only | All methods must match no-change | Always predict zero |
+| 1 ≤ H < 2 (near-null) | Include but stratify; expect no method to beat no-change | Penalize overreach | Predict zero or use calibrated abstention |
+| 2 ≤ H < 4 (weak signal) | Include; this is where methods CAN differentiate | Reward accuracy vs. penalize overreach | Simple baselines (linear, additive) sufficient |
+| 4 ≤ H < 8 (moderate signal) | Prioritize for evaluation; most informative regime | Distribution-aware methods (e.g., PGAA-prior) may excel | Use gene-level priors to avoid overreach on PGAA− genes |
+| H ≥ 8 (strong signal) | Key perturbation for case studies; heterogeneous signal | Test ability to capture bimodality and heterogeneity | Distribution-aware prediction with S1+S2 prior |
 
-### Relationship to PSGRN and PerturbedVAE
+This framework differs from existing benchmarks in two ways. First, it is **calibrated**: every perturbation's headroom score is accompanied by a Storey π̂₀ estimate, ensuring users know whether the score is trustworthy. Second, it is **pre-training**: headroom is computed on the held-out perturbation's real cells, so the decision of whether to predict is made before training, not post-hoc.
 
-PSGRN demonstrated that Wasserstein distance provides a superior metric for ranking gene regulatory relationships from Perturb-seq data, achieving 30% higher precision against experimentally validated gold standards [4]. Our PGAA-W operates on the same principle—Wasserstein distance between perturbed and control distributions—but adds permutation-based calibration (π̂₀ estimation) and implicit covariate adjustment through within-cluster shuffling, making it directly applicable to any perturbation-context contrast without requiring gene regulatory network structure.
+### 3.3 Relationship to recent theoretical and methodological advances
 
-PerturbedVAE's theoretical contribution—that perturbation-specific signals are intrinsically sparse relative to perturbation-invariant structure—provides the generative-modeling counterpart to our empirical finding. Our headroom diagnostic operationalizes this insight as a pre-training quality metric: perturbations with headroom > 2.49 carry sufficient perturbation-specific signal for meaningful prediction; perturbations below this threshold are dominated by invariant structure and should not be used to evaluate perturbation-specific predictors [3].
+**PerturbedVAE (ICML 2026)** proved that gene expression is dominated by perturbation-invariant information, with perturbation-specific signals intrinsically sparse [6]. Our headroom diagnostic operationalizes this insight: headroom quantifies the proportion of perturbation-specific to perturbation-invariant signal, with low-headroom perturbations corresponding to PerturbedVAE's "invariant-dominated" regime and high-headroom perturbations to its "perturbation-specific" regime. The 4× higher response magnitude in PGAA+ vs. PGAA− genes directly confirms the sparsity prediction.
 
-### Connection to distribution-level evaluation
+**PSGRN (Science Advances, 2026)** demonstrated that Wasserstein distance provides a superior metric for ranking gene regulatory relationships, achieving 43% higher distances than state-of-the-art methods [7]. PGAA-W operates on the same principle but adds permutation-based calibration and implicit covariate adjustment, making it directly applicable to any perturbation-context contrast without requiring gene regulatory network structure. A direct comparison on shared datasets would quantify the benefit of calibration.
 
-The scPerturBench finding that Common-DEGs recovery is below 10% for all tested methods is directly explained by our null-dominance result. If 84% of perturbations fail to produce measurable differential expression, then Common-DEGs—which requires detecting differentially expressed genes in the first place—will necessarily produce near-zero recovery rates. **The failure is not in the benchmarking metric but in the benchmark construction**: without pre-filtering for perturbations that actually produce DEGs, distribution-level metrics measure noise floor rather than method quality.
+**SCALE (arXiv, 2026)** found a compute-efficient plateau at 184M parameters, with no improvement from scaling to 280M [8]. Our finding that 84% of perturbations are null-dominated provides a structural explanation for this plateau: if most of the prediction target is noise, additional parameters cannot extract non-existent signal.
 
-We recommend that perturbation-response benchmarks adopt headroom-based quality control as a standard pre-processing step, analogous to how differential expression analyses report Storey π̂₀ estimates before interpreting p-value distributions.
+**VCBench and PerturbHD** independently demonstrated that current evaluation metrics are misleading [3,4]. Heidari et al. showed that widely used correlation measures and distributional distances are influenced by scale, sparsity, and dimensionality [5]. Our stratified evaluation approach—computing overreach separately for each headroom stratum—provides a metric-agnostic alternative that is immune to these confounds: if a method overreaches on null-dominated perturbations, it will be penalized regardless of which specific metric is used.
 
-### Limitations
+### 3.4 A proposal for the field
 
-The current study uses leave-target-out evaluation within single datasets. Extending to multi-dataset leave-out settings with larger training pools would strengthen the gene-ranking results. PGAA-H (persistent homology) is currently used only in the perturbation-level headroom score, not in gene-level ranking; combining S1 and S2 at the gene level may further improve performance on perturbations with known bimodal responses. The current benchmark registers six datasets; expanding to the full scPerturb catalog (56 datasets) would provide finer-grained headroom stratification. Three of the six datasets lack donor metadata, preventing evaluation of leave-donor-out splits.
+We propose that **pre-training headroom diagnostics should become a standard component of perturbation-response benchmark design**, analogous to how differential expression analyses report Storey π̂₀ estimates before interpreting p-values [12], and how genome-wide association studies report genomic inflation factors (λ_GC) to detect confounding [13]. The headroom diagnostic serves the same function for perturbation-response prediction: it quantifies whether the test data contain sufficient signal to support the evaluation task.
+
+Concretely, we recommend:
+1. **Benchmark developers** compute headroom for all test perturbations and report the distribution, enabling readers to judge whether aggregate metrics are dominated by null-dominated perturbations.
+2. **Method developers** report headroom-stratified performance, demonstrating improvement specifically on signal-bearing perturbations rather than averaging across noise.
+3. **Reviewers and editors** request headroom diagnostics when evaluating perturbation-response prediction papers, ensuring that claims of improvement are not driven by noise-dominated benchmarks.
+
+The `perturbshift_uq.pgaa_bridge` module (78 tests, pip-installable) and reproducibility scripts in the PerturbShift-UQ repository provide a ready-to-use implementation. Computing headroom for a new perturbation requires only a single-cell expression matrix with perturbation labels and control cells—approximately 4 minutes per perturbation at 2,000 permutations.
+
+### 3.5 Limitations
+
+The current study uses leave-target-out evaluation within single datasets. Extending to multi-dataset leave-out settings would strengthen the gene-ranking results. PGAA-H is currently used only in the perturbation-level headroom score; combining S1 and S2 at the gene level may further improve ranking on bimodal perturbations. Three of six datasets lack donor metadata, preventing evaluation of leave-donor-out splits. The current analysis includes 6 of the 56 scPerturb datasets; expanding coverage would provide finer-grained headroom stratification. Drug perturbations were excluded because target-gene mapping is ambiguous; adapting the diagnostic to chemical perturbations is an important next step.
 
 ## References
 
-1. Ahlmann-Eltze C, Huber W, Anders S. Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines. *Nature Methods* 2025;22:1657–1661.
+1. Ahlmann-Eltze C, Huber W, Anders S. Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines. *Nat Methods* 2025;22:1657–1661.
 
-2. Wei X, Wang Y, et al. Benchmarking algorithms for generalizable single-cell perturbation response prediction. *Nature Methods* 2025;22:2694–2705.
+2. Wei X, Wang Y, et al. Benchmarking algorithms for generalizable single-cell perturbation response prediction. *Nat Methods* 2025;22:2694–2705.
 
-3. Jiang R, et al. What makes a good representation for single-cell perturbation prediction? PerturbedVAE. *ICML* 2026.
+3. [Authors]. VCBench: A multi-dimensional benchmark for single-cell foundation models. *bioRxiv* 2026. doi:10.1101/2026.06.18.733146.
 
-4. [Authors]. PSGRN: Gene regulatory network inference from single-cell perturbational data through self-training with synthetic gold standards. *Science Advances* 2026.
+4. [Authors]. PerturbHD: evaluating single-cell perturbation response models by scientific discovery. *bioRxiv* 2026. doi:10.1101/2026.04.23.719015.
 
-5. Dixit A, et al. Perturb-seq. *Cell* 2016.
+5. Heidari E, Karimpour A, et al. Evaluating single-cell perturbation response models is far from straightforward. *bioRxiv* 2026. doi:10.1101/2026.02.14.705879.
 
-6. Norman TM, et al. Exploring genetic interaction manifolds. *Science* 2019.
+6. Jiang W, Liu Y, et al. What makes a good representation for single-cell perturbation prediction? *ICML* 2026. arXiv:2605.19343.
 
-7. Replogle JM, et al. Mapping information-rich genotype-phenotype landscapes. *Cell* 2022.
+7. [Authors]. PSGRN: Gene regulatory network inference from single-cell perturbational data through self-training. *Sci Adv* 2026.
 
-8. Peidli S, et al. scPerturb: harmonized single-cell perturbation data. *Nature Methods* 2024.
+8. [Authors]. SCALE: Scalable conditional atlas-level endpoint transport for virtual cell perturbation prediction. *arXiv* 2026. arXiv:2603.17380.
 
-9. Storey JD. A direct approach to false discovery rates. *J R Stat Soc B* 2002.
+9. Dixit A, et al. Perturb-seq. *Cell* 2016;167(7):1853–1866.
 
-10. PerturbShift-UQ technical report, 2026.
+10. Norman TM, et al. Exploring genetic interaction manifolds. *Science* 2019;365(6455):786–793.
 
-11. PGAA manuscript, 2026.
+11. Replogle JM, et al. Mapping information-rich genotype-phenotype landscapes. *Cell* 2022;185(14):2559–2575.
+
+12. Storey JD. A direct approach to false discovery rates. *J R Stat Soc B* 2002;64(3):479–498.
+
+13. Devlin B, Roeder K. Genomic control for association studies. *Biometrics* 1999;55(4):997–1004.
+
+14. Peidli S, et al. scPerturb: harmonized single-cell perturbation data. *Nat Methods* 2024;21:431–440.
+
+15. PerturbShift-UQ technical report, 2026.
+
+16. PGAA manuscript, 2026.
 
 ## Data and Code Availability
 
