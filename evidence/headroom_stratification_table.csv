@@ -1,0 +1,6 @@
+stratum,n_evaluations,n_perturbations,n_models,mean_overreach,pct_beat_nc,best_model,best_overreach,headroom_min,headroom_max
+Null-dominated (H < 1),11844,9,9,0.06004711649923416,17.375886524822697,null_guarded_residual,4.7665350221368806e-18,0,1
+Near-null (1 <= H < 2),7758,22,11,0.016146389470581682,28.40938386182006,null_guarded_residual,0.0001420695659170224,1,2
+Weak signal (2 <= H < 4),2412,12,9,0.010601349866053024,41.66666666666667,null_guarded_residual,-7.870984129805214e-18,2,4
+Moderate signal (4 <= H < 8),54,3,3,0.007087811637107396,22.22222222222222,pgaa_prior,3.2156661115055452e-06,4,8
+Strong signal (H >= 8),36,2,3,0.010679809570475398,11.11111111111111,pgaa_prior,0.0034525358160728916,8,100
