@@ -10,8 +10,12 @@ from pathlib import Path
 
 
 def load_data():
-    headroom = pd.read_csv("evidence/combined_headroom_five_datasets.tsv", sep="\t")
-    merged = pd.read_csv("/tmp/merged_all_benchmarks.csv")
+    headroom = pd.read_csv("evidence/combined_headroom_six_datasets_final.tsv", sep="\t")
+    # merged benchmark data no longer kept in /tmp; skip Fig 1/3 if unavailable
+    merged = None
+    merged_path = Path("/tmp/merged_all_benchmarks.csv")
+    if merged_path.exists():
+        merged = pd.read_csv(merged_path)
     return headroom, merged
 
 
@@ -22,6 +26,7 @@ def _dataset_label(ds: str) -> str:
         "SchraivogelSteinmetz2020_TAP_SCREEN_chr11": "Schraivogel 2020",
         "DatlingerBock2017_TCR_CRISPR": "Datlinger 2017",
         "DatlingerBock2021_TCR_CRISPR": "Datlinger 2021",
+        "ReplogleWeissman2022_K562_essential": "Replogle 2022",
     }
     return mapping.get(ds, ds)
 
@@ -74,6 +79,7 @@ def fig2_headroom_distribution(headroom, outdir: Path):
     """Boxplot of headroom scores by dataset."""
     fig, ax = plt.subplots(figsize=(6, 3.5))
     datasets = ["NormanWeissman2019_K562_CRISPRa",
+                "ReplogleWeissman2022_K562_essential",
                 "PapalexiSatija2021_eccite_arrayed_RNA",
                 "SchraivogelSteinmetz2020_TAP_SCREEN_chr11",
                 "DatlingerBock2021_TCR_CRISPR",
@@ -82,7 +88,7 @@ def fig2_headroom_distribution(headroom, outdir: Path):
             for ds in datasets]
     labels = [_dataset_label(ds) for ds in datasets]
     bp = ax.boxplot(data, labels=labels, patch_artist=True, showfliers=True)
-    colors = ["#d62728", "#1f77b4", "#2ca02c", "#9467bd", "#ff7f0e"]
+    colors = ["#d62728", "#ff7f0e", "#1f77b4", "#2ca02c", "#9467bd", "#8c564b"]
     for patch, c in zip(bp["boxes"], colors):
         patch.set_facecolor(c)
         patch.set_alpha(0.6)
@@ -164,10 +170,13 @@ def main():
     print("Loading data...")
     headroom, merged = load_data()
     print(f"  headroom: {len(headroom)} perturbations")
-    print(f"  merged: {len(merged)} rows")
-    fig1_headroom_vs_overreach(headroom, merged, outdir)
+    if merged is not None:
+        print(f"  merged: {len(merged)} rows")
+        fig1_headroom_vs_overreach(headroom, merged, outdir)
+        fig3_decision_utility(merged, outdir)
+    else:
+        print("  merged benchmark data not available, skipping Fig 1 and Fig 3")
     fig2_headroom_distribution(headroom, outdir)
-    fig3_decision_utility(merged, outdir)
     fig4_calibration(headroom, outdir)
     print(f"\nAll figures saved to {outdir}/")
 

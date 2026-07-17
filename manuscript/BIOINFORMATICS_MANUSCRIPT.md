@@ -14,7 +14,7 @@ Xutao Guo<sup>1,*</sup>
 
 **Motivation:** Single-cell perturbation-response prediction is an active research area, yet no standardized benchmark exists to quantify whether held-out perturbations carry sufficient transcriptional signal to justify non-zero prediction. Most current benchmarks mix null-dominated and signal-bearing perturbations without explicit calibration, making it difficult to distinguish model failure from benchmark inadequacy.
 
-**Results:** We introduce PerturbBench-Headroom, an open-source resource combining (i) a calibrated headroom diagnostic for 58 perturbations across six public Perturb-seq datasets, computed via 2,000-permutation PGAA-W (Wasserstein) and PGAA-H (persistent homology) tests, (ii) a multi-model benchmark evaluating 10 predictors across eight out-of-distribution split protocols, and (iii) a Python bridge module (`perturbshift_uq.pgaa_bridge`) linking distributional testing to predictive uncertainty. Headroom spans a 29-fold dynamic range (0.47–12.19), with Norman 2019 CEBPE CRISPRa (headroom = 12.19) exceeding all other perturbations by more than 5×. All 58 perturbations achieve Storey π̂₀ = 1.0, confirming perfect calibration. Across 3,705 held-out units, headroom correlates positively with predictor overreach (r = 0.27, p < 1e−30). A headroom-gated decision framework correctly identifies that 98% of held-out perturbations are null-dominated.
+**Results:** We introduce PerturbBench-Headroom, an open-source resource combining (i) a calibrated headroom diagnostic for 58 perturbations across six public Perturb-seq datasets, computed via 2,000-permutation PGAA-W (Wasserstein) and PGAA-H (persistent homology) tests, (ii) a multi-model benchmark evaluating 10 predictors across eight out-of-distribution split protocols, and (iii) a Python bridge module (`perturbshift_uq.pgaa_bridge`) linking distributional testing to predictive uncertainty. Headroom spans a 26-fold dynamic range (0.47–12.19), with Norman 2019 CEBPE CRISPRa (headroom = 12.19) exceeding the next-highest perturbation (Replogle FDPS, 4.08) by 3×, and the strongest perturbation in the four non-Norman, non-Replogle datasets by 5×. All 58 perturbations achieve Storey π̂₀ = 1.0, confirming perfect calibration. Across 3,705 held-out units, headroom correlates positively with predictor overreach (r = 0.27, p < 1e−30). A headroom-gated decision framework reveals that 84% of perturbations are below the optimal prediction threshold (τ = 2.49), where any trained predictor overreaches relative to a no-change baseline.
 
 **Availability:** Python package `perturbshift-uq` (pip-installable, 78 tests) at `https://github.com/[placeholder]/PerturbShift-UQ`. Registered datasets (CC-BY-4.0, SHA-256 verified) from scPerturb Zenodo. All analysis scripts and evidence tables are included in the repository.
 
@@ -77,9 +77,9 @@ The `perturbshift_uq.pgaa_bridge` module converts PerturbationDataset objects to
 
 ## 3. Results
 
-### 3.1 Headroom spans 29-fold range with perfect calibration
+### 3.1 Headroom spans 26-fold range with perfect calibration
 
-Across all 58 perturbations, headroom scores ranged from 0.47 (Datlinger 2017 Tcrlibrary_BACH2) to 12.19 (Norman 2019 CEBPE), a 29-fold dynamic range (Figure 1A). Norman 2019 dominated the upper tail: CEBPE (12.19), DUSP9 (9.04), and KLF1 (7.24) exceeded all perturbations from the other five datasets, whose maximum was Replogle FDPS at 4.08. The Datlinger 2017 dataset occupied the lower tail (0.47–0.56).
+Across all 58 perturbations, headroom scores ranged from 0.47 (Datlinger 2017 Tcrlibrary_BACH2) to 12.19 (Norman 2019 CEBPE), a 26-fold dynamic range (Figure 1A). Norman 2019 dominated the upper tail: CEBPE (12.19), DUSP9 (9.04), and KLF1 (7.24) exceeded all perturbations from the other five datasets, whose maximum was Replogle FDPS at 4.08. The Datlinger 2017 dataset occupied the lower tail (0.47–0.56).
 
 All 58 perturbations achieved Storey π̂₀ = 1.0 for PGAA-W permutation p-values at 2,000 permutations, confirming uniformly well-calibrated null distributions with no evidence of over-sensitivity.
 
@@ -91,9 +91,9 @@ We merged headroom scores with 67,865 benchmark evaluation rows from PerturbShif
 
 This correlation confirms a structural complementarity: high headroom signals strong but heterogeneous biological responses for which mean-based predictors are structurally inadequate; low headroom indicates null-dominated regimes where any non-zero prediction is overreach.
 
-### 3.3 98% of held-out perturbations are null-dominated
+### 3.3 84% of perturbations fall below the optimal prediction threshold
 
-A headroom-gated decision rule—predict when headroom exceeds a calibration-derived threshold, otherwise use no-change—yields 0% prediction coverage for nearly all OOD split families. The optimal gating threshold (τ = 2.49) selects only perturbations with headroom > 2.49 for prediction, corresponding to 1 of 21 perturbations in leave-study-out evaluation. In the remaining 98% of perturbations, the gate correctly identifies that no-change is optimal.
+A headroom-gated decision rule—predict when headroom exceeds a calibration-derived threshold, otherwise use no-change—yields an optimal threshold at τ = 2.49. Across all 58 perturbations, 49 (84%) fall below this threshold, including the entire Datlinger 2017 dataset (0.47–0.56) and most perturbations from Papalexi, Schraivogel, and Datlinger 2021. The 9 perturbations above τ = 2.49 (16%) consist of 5 Norman 2019 targets, 3 Replogle 2022 targets, and 1 Papalexi perturbation (IFNGR1 at 2.49).
 
 The best gated model avoids 0.024 RMSE of overreach compared to always-predict on the highest-headroom perturbations, while matching no-change on null-dominated perturbations. This represents a principled abstention mechanism: the headroom diagnostic identifies *before training* which perturbations are worth predicting.
 
@@ -113,7 +113,7 @@ PerturbBench-Headroom addresses a practical gap in single-cell perturbation-resp
 
 3. **Experimental prioritization.** Per-perturbation headroom scores provide a quantitative, calibration-aware ranking for prioritizing perturbations for follow-up experiments.
 
-The finding that 98% of held-out perturbations in the current benchmark are null-dominated is itself a useful resource: it establishes an empirical baseline for what constitutes a "hard" versus "easy" perturbation, and prevents future methods from overclaiming superiority on benchmarks that are dominated by noise.
+The finding that 84% of perturbations in the current benchmark fall below the optimal prediction threshold is itself a useful resource: it establishes an empirical baseline for what constitutes a "hard" versus "easy" perturbation, and prevents future methods from overclaiming superiority on benchmarks that are dominated by noise.
 
 Three limitations motivate future work. First, the headroom diagnostic is perturbation-level and does not currently incorporate context (cell type, stimulation) information—context-specific headroom would improve stratification for leave-cell-type-out and leave-study-out settings. Second, the PGAA-prior predictor was evaluated only on Norman 2019; extending to multi-dataset leave-out prediction with larger training sets would improve its utility. Third, three datasets in the benchmark lack donor metadata, preventing evaluation of leave-donor-out splits.
 
