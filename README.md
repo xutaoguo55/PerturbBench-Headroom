@@ -11,7 +11,7 @@ Implementation is in progress. Bounded public-data CPU smoke runs have been exec
 ```bash
 python3 -m pip install -e '.[dev]'
 python3 -m pytest -q
-python3 -m ruff check src tests
+python3 -m ruff check src tests scripts
 python3 -m mypy src
 python3 scripts/release_audit.py
 python3 scripts/environment_audit.py --output reports/environment_audit.json
@@ -104,7 +104,7 @@ The optional `src/perturbshift_uq/pgaa_bridge.py` adapter converts a validated p
 
 The five-file Datlinger/Bock 2021 leave-study matrix can be reproduced for both access policies with `scripts/run_real_datlinger2021_leave_study_matrix.sh`. In the executed context-unavailable matrix (three seeds, 64 common genes, 96 units per seed), context residual RMSE was 0.094193 versus 0.058897 for no-change; the validation-only null guard fell back exactly to no-change. This is retained as negative exploratory evidence in `reports/leave_study_datlinger2021_unavailable_summary/`.
 
-`scripts/release_audit.py` writes a machine-readable release audit. It verifies required files, tracked-file size policy, local quality checks, dataset manifests, a no-dependency wheel build, temporary target installation, and CLI help. When Docker or Podman is available, it additionally builds the image and runs the synthetic smoke inside it; otherwise container status remains explicitly pending.
+`scripts/release_audit.py` writes a machine-readable release audit. It verifies required files, tracked-file size policy, local quality checks for `src`, `tests`, and `scripts`, dataset manifests, a no-dependency wheel build, temporary target installation, and CLI help. When Docker or Podman is available, it additionally builds the image and runs the synthetic smoke inside it; otherwise container status remains explicitly pending.
 
 The package assembly was checked by building a no-dependency wheel and importing the CLI from a temporary installation target. The wheel check does not replace a full dependency or container build.
 

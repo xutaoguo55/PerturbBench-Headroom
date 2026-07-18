@@ -21,11 +21,11 @@
       "command": "python3 -m pytest -q",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "ificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nSKIPPED [1] tests/test_pgaa_bridge.py:64: PGAA not installed\nSKIPPED [1] tests/test_pgaa_bridge.py:77: PGAA not installed\nSKIPPED [1] tests/test_pgaa_bridge.py:95: PGAA not installed\n76 passed, 3 skipped, 1 warning in 4.73s\n",
+      "stdout_tail": "ificationWarning: Transforming to str index.\n    warnings.warn(\"Transforming to str index.\", ImplicitModificationWarning)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nSKIPPED [1] tests/test_pgaa_bridge.py:64: PGAA not installed\nSKIPPED [1] tests/test_pgaa_bridge.py:77: PGAA not installed\nSKIPPED [1] tests/test_pgaa_bridge.py:95: PGAA not installed\n77 passed, 3 skipped, 1 warning in 8.51s\n",
       "stderr_tail": ""
     },
     {
-      "command": "python3 -m ruff check src tests",
+      "command": "python3 -m ruff check src tests scripts",
       "returncode": 0,
       "passed": true,
       "stdout_tail": "All checks passed!\n",
@@ -46,17 +46,17 @@
       "stderr_tail": ""
     },
     {
-      "command": "python3 -m pip wheel . --no-deps --wheel-dir /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_w7ea9yum",
+      "command": "python3 -m pip wheel . --no-deps --wheel-dir /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_1ph5o67i",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "packages: perturbshift-uq\n  Building wheel for perturbshift-uq (pyproject.toml): started\n  Building wheel for perturbshift-uq (pyproject.toml): finished with status 'done'\n  Created wheel for perturbshift-uq: filename=perturbshift_uq-0.1.0-py3-none-any.whl size=53261 sha256=a6cfd9f32e298109407fcad679b796a23ec9c9128e4bd2c28a92db959a1e7040\n  Stored in directory: /Users/guoxutao/Library/Caches/pip/wheels/1c/29/90/dba72e8bb2668f51d82cfe5be9dd5db625f59fe6d02af59cf2\nSuccessfully built perturbshift-uq\n",
+      "stdout_tail": "packages: perturbshift-uq\n  Building wheel for perturbshift-uq (pyproject.toml): started\n  Building wheel for perturbshift-uq (pyproject.toml): finished with status 'done'\n  Created wheel for perturbshift-uq: filename=perturbshift_uq-0.1.0-py3-none-any.whl size=53277 sha256=2c13181c37e6d6d157bda798b74ede21263bb653d61a950ff1280cc78a6f9d81\n  Stored in directory: /Users/guoxutao/Library/Caches/pip/wheels/1c/29/90/dba72e8bb2668f51d82cfe5be9dd5db625f59fe6d02af59cf2\nSuccessfully built perturbshift-uq\n",
       "stderr_tail": ""
     },
     {
-      "command": "python3 -m pip install --no-deps --target /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_target_9ybvrd0q /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_w7ea9yum/perturbshift_uq-0.1.0-py3-none-any.whl",
+      "command": "python3 -m pip install --no-deps --target /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_target_dzzuq4c9 /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_1ph5o67i/perturbshift_uq-0.1.0-py3-none-any.whl",
       "returncode": 0,
       "passed": true,
-      "stdout_tail": "Processing /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_w7ea9yum/perturbshift_uq-0.1.0-py3-none-any.whl\nInstalling collected packages: perturbshift-uq\nSuccessfully installed perturbshift-uq-0.1.0\n",
+      "stdout_tail": "Processing /var/folders/gv/vtvt7j454pv30ltv1bns3llr0000gp/T/perturbshift_uq_wheel_1ph5o67i/perturbshift_uq-0.1.0-py3-none-any.whl\nInstalling collected packages: perturbshift-uq\nSuccessfully installed perturbshift-uq-0.1.0\n",
       "stderr_tail": ""
     },
     {

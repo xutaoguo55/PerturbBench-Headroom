@@ -3,6 +3,11 @@ from pathlib import Path
 from scripts import release_audit
 
 
+def test_release_quality_scope_includes_scripts() -> None:
+    source = Path(release_audit.__file__).read_text(encoding="utf-8")
+    assert '"ruff", "check", "src", "tests", "scripts"' in source
+
+
 def test_container_audit_is_pending_without_engine(tmp_path: Path) -> None:
     checks, verified = release_audit.container_audit(
         tmp_path,

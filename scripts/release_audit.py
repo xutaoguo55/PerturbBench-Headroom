@@ -95,7 +95,9 @@ def main() -> int:
         build_preexisting = build_dir.is_dir()
         checks = [
             command_status(root, ["python3", "-m", "pytest", "-q"]),
-            command_status(root, ["python3", "-m", "ruff", "check", "src", "tests"]),
+            command_status(
+                root, ["python3", "-m", "ruff", "check", "src", "tests", "scripts"]
+            ),
             command_status(root, ["python3", "-m", "mypy", "src"]),
             command_status(
                 root,
