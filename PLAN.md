@@ -225,6 +225,13 @@ The first release is an auditable pseudobulk/perturbation-context platform. It d
 - Boundary: the script intentionally does not claim a container build or GPU run without executing those operations.
 - Packaging verification: `python3 -m pip wheel --no-deps . -w /tmp/perturbshift_wheel` built `perturbshift_uq-0.1.0-py3-none-any.whl`; installing that wheel into a clean target directory and running `python3 -m perturbshift_uq.cli --help` passed. This validates package assembly only, not dependency installation or container reproducibility.
 
+### M9 (release-audit scope refresh, 2026-07-19)
+
+- Completed: extended the release audit's Ruff check to `src`, `tests`, and `scripts`, matching the declared CI scope; added a regression test for that command contract and refreshed `reports/release_audit.json`.
+- Actual verification: `python3 -m pytest -q` returned `77 passed, 3 skipped`; `python3 -m ruff check src tests scripts` returned `All checks passed`; `python3 -m mypy src` returned success for 20 source files; `python3 scripts/release_audit.py` returned `quality=pass`.
+- Skip/boundary: three PGAA-dependent runtime tests remain skipped because the optional PGAA package is not installed. Container build verification remains false because no compatible engine is available. No biological result or external generalization claim is added by this maintenance change.
+- Next: run the same release audit in an approved container/GPU environment and complete donor/laboratory/platform and broad combination evaluations when licensed data and resources are available.
+
 ### M1/M7 data-ingress hardening
 
 - Completed: version-keyed registry loading, duplicate detection, expanded experimental provenance fields, HTTPS-only source enforcement, safe cache filenames, resumable `.partial` downloads, exact expected-size checks, SHA-256 promotion, and `dataset validate` / `dataset fetch` CLI commands.
