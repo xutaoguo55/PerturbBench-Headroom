@@ -33,3 +33,4 @@ reports/real_*/
 *.pt
 *.ckpt
 .DS_Store
+data/ahlmann_eltze/
