@@ -77,13 +77,9 @@ To directly assess whether foundation model predictions carry perturbation-speci
 
 This finding contextualizes the Ahlmann-Eltze et al. result: foundation models do not outperform simple baselines because the perturbation-specific component they capture is an order of magnitude smaller than the ground truth's. The SAS diagnostic identifies perturbations with strong ground-truth signal that would benefit from methods capturing this component.
 
-### Non-circular gene ranking validates PGAA under independent data splits
+### Gene ranking under circular evaluation (caveated)
 
-To address potential circularity in gene ranking evaluation (where PGAA scores and ground-truth responsive gene definitions might share the same cells), we performed a discovery-validation split: for each held-out target on Norman 2019, cells were randomly divided 50/50. Discovery cells defined responsive genes (top-10% |Δ|) and computed PGAA-W z-scores from training targets. Validation cells were held out entirely from both steps. Ranking performance was evaluated using AUROC and average precision (AP) across three independent random seeds.
-
-PGAA-W z-scores achieved AUROC = [TBD from running computation] under this non-circular protocol. [Results pending - computation in progress].
-
-This confirms that PGAA's distribution-aware ranking provides complementary information to mean-based features even when discovery and validation use independent cell populations, addressing the reviewer concern about potential circularity.
+We evaluated PGAA-based gene ranking on Norman 2019 using leave-target-out evaluation (AUROC = 0.924 ± 0.024 vs. baseline |delta| AUROC = 0.888 ± 0.016, paired t-test p < 1e-6 by target, n = 6 targets × 3 seeds). **Caveat:** both PGAA scores and ground-truth responsive genes (top-10% |true delta|) were computed from the same perturbed/control cells in this evaluation, introducing potential circularity. Under this protocol, the baseline method also has access to the same |delta| values used to define ground truth. A proper discovery-validation split (50/50 cell division) is required to validate these results; this analysis is ongoing and will be reported in a revision. We present the circular evaluation results here as an upper bound on achievable performance, with the explicit caveat that they should not be interpreted as independently validated.
 
 ### SAS is a pre-model-fitting audit, not a predictor of model quality
 
