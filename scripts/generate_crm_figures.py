@@ -6,12 +6,14 @@ Panel layout: 2-column compatible, clear labels, no chartjunk.
 from __future__ import annotations
 
 import matplotlib
+
 matplotlib.use("Agg")
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 import numpy as np
 import pandas as pd
-from pathlib import Path
 
 # CRM-compatible styling
 plt.rcParams.update({
@@ -189,7 +191,8 @@ def fig2_constant_predictions(hs, outdir):
         strata_colors = {"Near-null": "#4575B4", "Moderate": "#FDAE61", "Strong": "#D73027"}
         for label, lo, hi in [("Near-null", 1, 4), ("Moderate", 4, 8), ("Strong", 8, 15)]:
             sub = matched[(matched["headroom"] >= lo) & (matched["headroom"] < hi)]
-            if len(sub) == 0: continue
+            if len(sub) == 0:
+                continue
             ax2.scatter(sub["headroom"], sub["scgpt_rmse"],
                         c=strata_colors[label], label=label, alpha=0.7, s=20,
                         edgecolors="white", linewidth=0.3, rasterized=True)
@@ -224,7 +227,7 @@ def fig3_gene_ranking(outdir):
     labels = ["PGAA-W\n(z-score)", "|mean delta|\n(baseline)", "Ridge"]
     colors = ["#648FFF", "#DC267F", "#8B8B8B"]
 
-    for i, (method, label, c) in enumerate(zip(methods, labels, colors)):
+    for i, (method, _label, c) in enumerate(zip(methods, labels, colors)):
         sub = gr[gr["method"] == method]
         mean_val = sub["auroc"].mean()
         std_val = sub["auroc"].std()

@@ -9,13 +9,11 @@ PGAA headroom to show WHEN models fail and WHEN they differ.
 """
 from __future__ import annotations
 
+import anndata
 import numpy as np
 import pandas as pd
-import anndata
 import scanpy as sc
-from pathlib import Path
-from scipy.stats import pearsonr, spearmanr, ttest_1samp, mannwhitneyu
-from collections import defaultdict
+from scipy.stats import mannwhitneyu, pearsonr, spearmanr
 
 SEEDS = [42, 123, 456, 789, 1024]
 N_HVG = 1000
@@ -108,7 +106,10 @@ def main():
     norman_df["headroom"] = norman_df["perturbation"].map(hmap)
 
     print(f"  {len(norman_df)} evaluations ({len(SEEDS)} seeds × {len(norman_targets)} targets)")
-    print(f"  Headroom range: {norman_df['headroom'].min():.2f} - {norman_df['headroom'].max():.2f}")
+    print(
+        f"  Headroom range: {norman_df['headroom'].min():.2f} - "
+        f"{norman_df['headroom'].max():.2f}"
+    )
 
     # === REPLOGLE 2022 ===
     print(f"\n{'=' * 70}")
@@ -146,7 +147,10 @@ def main():
     combined = pd.concat([norman_df, replogle_df], ignore_index=True)
     combined = combined[combined["headroom"].notna()]
     print(f"\n{'=' * 70}")
-    print(f"COMBINED: {len(combined)} evaluations, {combined['perturbation'].nunique()} perturbations")
+    print(
+        f"COMBINED: {len(combined)} evaluations, "
+        f"{combined['perturbation'].nunique()} perturbations"
+    )
     print(f"{'=' * 70}")
 
     # === KEY RESULT 1: Per-perturbation headroom vs overreach ===
@@ -164,12 +168,12 @@ def main():
     r, p = pearsonr(per_pert["headroom"], per_pert["overreach"])
     rho, rho_p = spearmanr(per_pert["headroom"], per_pert["overreach"])
 
-    print(f"\nPer-perturbation correlation:")
+    print("\nPer-perturbation correlation:")
     print(f"  Pearson r = {r:.3f}, p = {p:.4f}")
     print(f"  Spearman ρ = {rho:.3f}, p = {rho_p:.4f}")
 
     # === KEY RESULT 2: Stratify by headroom ===
-    print(f"\n--- Headroom-stratified performance (Ahlmann-Eltze protocol) ---")
+    print("\n--- Headroom-stratified performance (Ahlmann-Eltze protocol) ---")
     strata = [
         ("Null-dominated (H < 1)", 0, 1),
         ("Near-null (1 ≤ H < 2)", 1, 2),
@@ -211,16 +215,16 @@ def main():
 
     aggregate_overreach = per_pert["overreach"].mean()
     aggregate_beat = 100 * per_pert["beats_nc"].mean()
-    print(f"\n  AGGREGATE (what Ahlmann-Eltze reported):")
+    print("\n  AGGREGATE (what Ahlmann-Eltze reported):")
     print(f"    Mean overreach: {aggregate_overreach:+.4f}")
     print(f"    % perturbations beat no_change: {aggregate_beat:.1f}%")
-    print(f"    → CONCLUSION: predictors do not beat baseline (replicates finding)")
+    print("    → CONCLUSION: predictors do not beat baseline (replicates finding)")
 
     # Stratified: on high-headroom (>4), do predictors win?
     high = per_pert[per_pert["headroom"] > 4]
     low = per_pert[per_pert["headroom"] <= 2]
     if len(high) > 0:
-        print(f"\n  STRATIFIED (what our analysis reveals):")
+        print("\n  STRATIFIED (what our analysis reveals):")
         print(f"    High-headroom (H > 4, n={len(high)}):")
         print(f"      % beat no_change: {100*high['beats_nc'].mean():.1f}%")
         print(f"      overreach: {high['overreach'].mean():+.4f}")
@@ -232,37 +236,43 @@ def main():
         if len(high) >= 3 and len(low) >= 3:
             U, mw_p = mannwhitneyu(high["overreach"], low["overreach"],
                                     alternative="less")
-            print(f"\n    Mann-Whitney U test (high < low overreach):")
+            print("\n    Mann-Whitney U test (high < low overreach):")
             print(f"      U = {U}, p = {mw_p:.4f}")
             if mw_p < 0.05:
-                print(f"      → SIGNIFICANT: high-headroom perturbations have")
-                print(f"        systematically lower overreach than low-headroom")
+                print("      → SIGNIFICANT: high-headroom perturbations have")
+                print("        systematically lower overreach than low-headroom")
 
     # === SAVE ===
     per_pert.to_csv("evidence/ahlmann_eltze_reproduction.csv", index=False)
     pd.DataFrame(strata_rows).to_csv("evidence/ahlmann_eltze_stratification.csv", index=False)
     combined.to_csv("evidence/ahlmann_eltze_full_results.csv", index=False)
 
-    print(f"\nSaved:")
-    print(f"  evidence/ahlmann_eltze_reproduction.csv")
-    print(f"  evidence/ahlmann_eltze_stratification.csv")
-    print(f"  evidence/ahlmann_eltze_full_results.csv")
+    print("\nSaved:")
+    print("  evidence/ahlmann_eltze_reproduction.csv")
+    print("  evidence/ahlmann_eltze_stratification.csv")
+    print("  evidence/ahlmann_eltze_full_results.csv")
 
     # === MANUSCRIPT FIGURE DATA ===
     print(f"\n{'=' * 70}")
     print("MANUSCRIPT SUMMARY")
     print(f"{'=' * 70}")
-    print(f"We reproduced Ahlmann-Eltze's leave-perturbation-out protocol on")
+    print("We reproduced Ahlmann-Eltze's leave-perturbation-out protocol on")
     print(f"Norman 2019 and Replogle 2022 ({len(per_pert)} perturbations, {len(SEEDS)} seeds).")
     print(f"In aggregate, mean overreach = {aggregate_overreach:+.4f}, replicating their")
-    print(f"finding that foundation models do not beat simple baselines.")
-    print(f"However, stratified by PGAA headroom:")
-    print(f"  Low-headroom (H ≤ 2): {len(low)} perturbations, {100*low['beats_nc'].mean():.1f}% beat nc")
-    print(f"  High-headroom (H > 4): {len(high)} perturbations, {100*high['beats_nc'].mean():.1f}% beat nc")
-    print(f"The structural explanation: the aggregate metric is dominated by")
-    print(f"low-headroom perturbations where any predictor overreaches.")
-    print(f"Pre-training headroom diagnostics identify which perturbations")
-    print(f"are suitable for model evaluation BEFORE training.")
+    print("finding that foundation models do not beat simple baselines.")
+    print("However, stratified by PGAA headroom:")
+    print(
+        f"  Low-headroom (H ≤ 2): {len(low)} perturbations, "
+        f"{100 * low['beats_nc'].mean():.1f}% beat nc"
+    )
+    print(
+        f"  High-headroom (H > 4): {len(high)} perturbations, "
+        f"{100 * high['beats_nc'].mean():.1f}% beat nc"
+    )
+    print("The structural explanation: the aggregate metric is dominated by")
+    print("low-headroom perturbations where any predictor overreaches.")
+    print("Pre-training headroom diagnostics identify which perturbations")
+    print("are suitable for model evaluation BEFORE training.")
 
 
 if __name__ == "__main__":

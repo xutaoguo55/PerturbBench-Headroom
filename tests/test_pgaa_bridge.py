@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from perturbshift_uq.fixtures import make_synthetic_dataset
@@ -17,11 +18,11 @@ from perturbshift_uq.pgaa_bridge import (
 )
 
 
-@pytest.mark.skipif(not PGAA_AVAILABLE, reason="PGAA not installed")
 def test_extract_pgaa_inputs_basic() -> None:
     dataset = make_synthetic_dataset(seed=7, cells_per_unit=4)
     inputs = extract_pgaa_inputs(dataset, "P1", target_gene="GENE1")
     assert inputs.target_gene == "GENE1"
+    assert inputs.perturbation == "P1"
     assert len(inputs.perturbed_idx) == 24  # 3 contexts * 2 replicates * 4 cells
     assert len(inputs.control_idx) == 24
     assert inputs.expression.shape[1] == 6
@@ -36,11 +37,28 @@ def test_default_perturbation_to_target() -> None:
     assert default_perturbation_to_target("non-targeting") is None
 
 
-@pytest.mark.skipif(not PGAA_AVAILABLE, reason="PGAA not installed")
 def test_extract_pgaa_inputs_missing_target() -> None:
     dataset = make_synthetic_dataset(seed=7, cells_per_unit=4)
     with pytest.raises(PGAABridgeError, match="not in dataset genes"):
         extract_pgaa_inputs(dataset, "P1", target_gene="NOT_A_GENE")
+
+
+def test_headroom_metadata_is_stable_without_pgaa() -> None:
+    """Labels must remain textual and reproducible across Python processes."""
+    dataset = make_synthetic_dataset(seed=7, cells_per_unit=4)
+    inputs = extract_pgaa_inputs(dataset, "P1", target_gene="GENE1")
+    from perturbshift_uq.pgaa_bridge import PGAAResult, aggregate_unit_headroom
+
+    result = PGAAResult(
+        target_gene=inputs.target_gene,
+        perturbation=inputs.perturbation,
+        s1=pd.DataFrame(
+            {"gene": ["GENE1"], "W_std_observed": [1.0], "z_score": [1.0], "p_value_perm": [0.5]}
+        ),
+        s2=None,
+    )
+    summary = aggregate_unit_headroom(result)
+    assert summary["target_gene"] == "GENE1"
 
 
 @pytest.mark.skipif(not PGAA_AVAILABLE, reason="PGAA not installed")

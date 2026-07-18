@@ -5,25 +5,34 @@ This proves the Ahlmann-Eltze explanation: low-headroom -> models fail,
 high-headroom -> models are DIFFERENT from each other and some beat baselines.
 """
 from __future__ import annotations
-import numpy as np, pandas as pd
+
 from pathlib import Path
+
+import pandas as pd
 from scipy.stats import pearsonr
+
 
 def load_perturbshift_benchmarks(reports_dir="reports"):
     rows = []
     for bench in sorted(Path(reports_dir).glob("**/benchmark_results.csv")):
         parent = bench.parent.name
-        if "seed" in parent and "summary" not in parent: continue
+        if "seed" in parent and "summary" not in parent:
+            continue
         try:
             df = pd.read_csv(bench)
             if "perturbation" not in df.columns and "unit_id" in df.columns:
                 df["perturbation"] = df["unit_id"].apply(
-                    lambda x: str(x).split("|")[3] if "|" in str(x) and len(str(x).split("|")) >= 4 else None
+                    lambda x: (
+                        str(x).split("|")[3]
+                        if "|" in str(x) and len(str(x).split("|")) >= 4
+                        else None
+                    )
                 )
             df["source"] = "PerturbShift-UQ"
             df["eval_type"] = "multi-model OOD"
             rows.append(df)
-        except: pass
+        except (OSError, ValueError, KeyError):
+            continue
     return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame()
 
 def load_norman_results():
@@ -71,7 +80,11 @@ def main():
     norman_valid = norman[norman["headroom"].notna() & (norman["model"] != "no_change")].copy()
 
     # For Norman, compute overreach relative to no_change
-    nc_norman = norman[norman["model"] == "no_change"].groupby(["perturbation", "seed", "subset"])["rmse"].mean()
+    nc_norman = (
+        norman[norman["model"] == "no_change"]
+        .groupby(["perturbation", "seed", "subset"])["rmse"]
+        .mean()
+    )
     norman_valid = norman_valid.merge(
         nc_norman.reset_index().rename(columns={"rmse": "no_change_rmse"}),
         on=["perturbation", "seed", "subset"], how="left"
@@ -144,11 +157,18 @@ def main():
     print(f"\n{'='*70}")
     print("KEY TABLE: Model performance vs headroom (for manuscript)")
     print(f"{'='*70}")
-    print(f"{'Stratum':<30} {'headroom':>8} {'n_eval':>6} {'overreach':>10} {'%beat_nc':>8} {'best_model':<15}")
+    print(
+        f"{'Stratum':<30} {'headroom':>8} {'n_eval':>6} "
+        f"{'overreach':>10} {'%beat_nc':>8} {'best_model':<15}"
+    )
     print("-"*80)
     for r in strata_rows:
         if r["n_evaluations"] > 0:
-            print(f"{r['stratum']:<30} {r['headroom_min']:.0f}-{r['headroom_max']:.0f} {r['n_evaluations']:>6} {r['mean_overreach']:>+10.4f} {r['pct_beat_nc']:>7.1f}% {r['best_model']:<15}")
+            print(
+                f"{r['stratum']:<30} {r['headroom_min']:.0f}-{r['headroom_max']:.0f} "
+                f"{r['n_evaluations']:>6} {r['mean_overreach']:>+10.4f} "
+                f"{r['pct_beat_nc']:>7.1f}% {r['best_model']:<15}"
+            )
 
     # === Overall correlation across combined data ===
     r_all, p_all = pearsonr(combined["headroom"], combined["overreach"])
@@ -158,7 +178,7 @@ def main():
     norman_high = norman_valid[norman_valid["headroom"] >= 4]
     if len(norman_high) > 0:
         print(f"\n{'='*70}")
-        print(f"NORMAN 2019 HIGH-HEADROOM (H>=4): MODEL COMPARISON")
+        print("NORMAN 2019 HIGH-HEADROOM (H>=4): MODEL COMPARISON")
         print(f"{'='*70}")
         for model in sorted(norman_high["model"].unique()):
             sub = norman_high[norman_high["model"] == model]
@@ -169,8 +189,8 @@ def main():
     # Save
     pd.DataFrame(strata_rows).to_csv("evidence/headroom_stratification_table.csv", index=False)
     combined.to_csv("evidence/combined_stratification_data.csv", index=False)
-    print(f"\nWrote evidence/headroom_stratification_table.csv")
-    print(f"Wrote evidence/combined_stratification_data.csv")
+    print("\nWrote evidence/headroom_stratification_table.csv")
+    print("Wrote evidence/combined_stratification_data.csv")
 
 if __name__ == "__main__":
     main()

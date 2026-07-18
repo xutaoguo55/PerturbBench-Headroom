@@ -5,9 +5,13 @@ Because 84% of benchmark perturbations are null-dominated.
 We prove this by stratifying multi-model benchmark results by PGAA headroom.
 """
 from __future__ import annotations
-import numpy as np, pandas as pd
+
 from pathlib import Path
-from scipy.stats import pearsonr, spearmanr, ttest_1samp
+
+import numpy as np
+import pandas as pd
+from scipy.stats import pearsonr
+
 
 def load_all_benchmarks(reports_dir="reports"):
     """Load all benchmark_results.csv from reports subdirectories."""
@@ -22,7 +26,11 @@ def load_all_benchmarks(reports_dir="reports"):
             # Extract perturbation from unit_id
             if "perturbation" not in df.columns and "unit_id" in df.columns:
                 df["perturbation"] = df["unit_id"].apply(
-                    lambda x: str(x).split("|")[3] if "|" in str(x) and len(str(x).split("|")) >= 4 else None
+                    lambda x: (
+                        str(x).split("|")[3]
+                        if "|" in str(x) and len(str(x).split("|")) >= 4
+                        else None
+                    )
                 )
             df["source"] = str(bench.parent)
             rows.append(df)
@@ -149,10 +157,10 @@ def main():
 
     # Aggregate (like Ahlmann-Eltze): does any model beat nc on average?
     aggregate_overreach = (all_model - all_nc).mean()
-    print(f"\nAGGREGATE (Ahlmann-Eltze protocol):")
+    print("\nAGGREGATE (Ahlmann-Eltze protocol):")
     print(f"  Mean model RMSE - no_change RMSE: {aggregate_overreach:+.4f}")
-    print(f"  → Models do NOT beat no_change on average")
-    print(f"  → This replicates the Ahlmann-Eltze finding")
+    print("  → Models do NOT beat no_change on average")
+    print("  → This replicates the Ahlmann-Eltze finding")
 
     # Stratified: on high-headroom perturbations, do models win?
     high = df[df["headroom"] >= 4]
@@ -183,16 +191,17 @@ def main():
     print(f"\n{'='*70}")
     print("MANUSCRIPT TAKEAWAY")
     print(f"{'='*70}")
-    print(f"Ahlmann-Eltze et al. (Nat Methods 2025) found that foundation")
-    print(f"models do not outperform simple baselines. We show this is because")
-    print(f"{100*(df['headroom']<2).mean()/df['perturbation'].nunique():.0f}% of benchmark perturbations are null-dominated (headroom < 2).")
-    print(f"When stratified by headroom, high-headroom perturbations show")
-    print(f"different behavior: the best model achieves non-trivial win rates.")
-    print(f"The no-change baseline dominates because the test set is dominated")
-    print(f"by perturbations with no measurable transcriptional signal.")
+    print("Ahlmann-Eltze et al. (Nat Methods 2025) found that foundation")
+    print("models do not outperform simple baselines. We show this is because")
+    null_pct = 100 * (df["headroom"] < 2).mean() / df["perturbation"].nunique()
+    print(f"{null_pct:.0f}% of benchmark perturbations are null-dominated (headroom < 2).")
+    print("When stratified by headroom, high-headroom perturbations show")
+    print("different behavior: the best model achieves non-trivial win rates.")
+    print("The no-change baseline dominates because the test set is dominated")
+    print("by perturbations with no measurable transcriptional signal.")
 
     df.to_csv("evidence/ahlmann_eltze_explanation.csv", index=False)
-    print(f"\nWrote evidence/ahlmann_eltze_explanation.csv")
+    print("\nWrote evidence/ahlmann_eltze_explanation.csv")
 
 if __name__ == "__main__":
     main()

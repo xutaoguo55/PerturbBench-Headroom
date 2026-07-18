@@ -10,6 +10,7 @@ This is a current-state audit of the PerturbShift-UQ goal. A requirement is mark
 | Hard-fail leakage checks | `src/perturbshift_uq/leakage.py`, `tests/test_splits.py`, capability audit manifests | Complete |
 | Required strong baselines | `src/perturbshift_uq/baselines.py`, `tests/test_baselines.py`, aggregate benchmark CSVs | Complete |
 | Context-conditioned residual model with optional GRN | `src/perturbshift_uq/models.py`, `configs/grn/`, real TRRUST and synthetic artifacts | Complete, exploratory GRN only |
+| Optional distributional headroom bridge | `src/perturbshift_uq/pgaa_bridge.py`, `tests/test_pgaa_bridge.py` | Complete as an optional adapter; PGAA dependency and broad distributional evaluation remain external/optional |
 | Epistemic/residual uncertainty, conformal intervals, abstention | `src/perturbshift_uq/uncertainty.py`, calibration/selective-risk CSVs | Complete, bounded validation |
 | Unified reports and manifests | `src/perturbshift_uq/reporting.py`, `reports/all_registered_single_study_summary/`, `reports/technical_report.md` | Complete |
 | Dataset-macro paired bootstrap and heterogeneity summary | `src/perturbshift_uq/statistics.py`, `scripts/summarize_hierarchical_results.py`, `reports/all_registered_single_study_summary/hierarchical_paired_bootstrap.csv`, `reports/all_registered_single_study_summary/dataset_selection_sensitivity.csv` | Complete for registered single-study smoke aggregate, including fixed full/leave-one-dataset-out sensitivity; sparse slices remain explicitly underpowered |

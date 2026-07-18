@@ -5,10 +5,13 @@ osimertinib → EGFR, crizotinib → MET, others → ACTB (placeholder).
 """
 from __future__ import annotations
 
-import numpy as np, pandas as pd, anndata, scanpy as sc
-from pathlib import Path
+import anndata
+import numpy as np
+import pandas as pd
+import scanpy as sc
 from pgaa.core.prt import prt_s1_test
 from pgaa.core.prt_s2 import s2_test
+
 from perturbshift_uq.pgaa_bridge import PGAAResult, aggregate_unit_headroom
 
 SEED = 42
@@ -61,7 +64,10 @@ def main():
     datasets = [
         {
             "name": "AissaBenevolenskaya2021_PC9_drug",
-            "path": "data/cache/AissaBenevolenskaya2021_PC9_drug/scPerturb-1.3-zenodo-10044268/AissaBenevolenskaya2021.h5ad",
+            "path": (
+                "data/cache/AissaBenevolenskaya2021_PC9_drug/"
+                "scPerturb-1.3-zenodo-10044268/AissaBenevolenskaya2021.h5ad"
+            ),
             "perturbations": ["osimertinib", "crizotinib", "osimertinib+crizotinib"],
         },
         {

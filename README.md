@@ -98,6 +98,8 @@ All bounded leave-study smoke results are negative exploratory results. With `Sc
 
 `Dockerfile` defines the release container. Docker is not installed on the audited host, so its build remains unverified.
 
+The optional `src/perturbshift_uq/pgaa_bridge.py` adapter converts a validated perturbation dataset into PGAA-W/PGAA-H inputs and preserves textual perturbation/target labels in headroom summaries. PGAA is not a core dependency; bridge-contract tests run without it, while PGAA statistical runs require an explicitly installed external PGAA package.
+
 `DatlingerBock2021_TCR_CRISPR` is an independently registered 33.6 MB Jurkat CRISPR file with explicit sample and stimulation-context labels. Its donor and laboratory fields are constant/unreported, so it is used only for bounded perturbation and study smoke checks.
 
 The five-file Datlinger/Bock 2021 leave-study matrix can be reproduced for both access policies with `scripts/run_real_datlinger2021_leave_study_matrix.sh`. In the executed context-unavailable matrix (three seeds, 64 common genes, 96 units per seed), context residual RMSE was 0.094193 versus 0.058897 for no-change; the validation-only null guard fell back exactly to no-change. This is retained as negative exploratory evidence in `reports/leave_study_datlinger2021_unavailable_summary/`.

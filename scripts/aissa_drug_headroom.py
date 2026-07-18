@@ -1,18 +1,26 @@
 """Quick Aissa drug headroom: 3 perturbations only."""
-import numpy as np, pandas as pd, anndata, scanpy as sc
+import anndata
+import numpy as np
+import pandas as pd
+import scanpy as sc
 from pgaa.core.prt import prt_s1_test
 from pgaa.core.prt_s2 import s2_test
+
 from perturbshift_uq.pgaa_bridge import PGAAResult, aggregate_unit_headroom
 
 SEED = 42
-p = "data/cache/AissaBenevolenskaya2021_PC9_drug/scPerturb-1.3-zenodo-10044268/AissaBenevolenskaya2021.h5ad"
+p = (
+    "data/cache/AissaBenevolenskaya2021_PC9_drug/"
+    "scPerturb-1.3-zenodo-10044268/AissaBenevolenskaya2021.h5ad"
+)
 print("Loading Aissa...")
 a = anndata.read_h5ad(p)
 sc.pp.normalize_total(a, target_sum=1e4)
 sc.pp.log1p(a)
 sc.pp.highly_variable_genes(a, n_top_genes=1000)
-for g in ["EGFR","MET","ACTB","GAPDH"]:
-    if g in a.var_names: a.var.loc[g, "highly_variable"] = True
+for g in ["EGFR", "MET", "ACTB", "GAPDH"]:
+    if g in a.var_names:
+        a.var.loc[g, "highly_variable"] = True
 a = a[:, a.var["highly_variable"]].copy()
 print(f"  shape: {a.shape}")
 
@@ -32,7 +40,8 @@ for pert, target in drug_target.items():
 
     all_idx = np.concatenate([pert_idx, ctrl_idx])
     X = a.X[all_idx]
-    if hasattr(X, "toarray"): X = X.toarray()
+    if hasattr(X, "toarray"):
+        X = X.toarray()
     X = np.asarray(X, dtype=float)
     genes = list(a.var_names)
 
@@ -53,5 +62,5 @@ for pert, target in drug_target.items():
 
 df = pd.DataFrame(rows)
 df.to_csv("evidence/aissa_drug_headroom.tsv", sep="\t", index=False)
-print(f"\nWrote evidence/aissa_drug_headroom.tsv")
+print("\nWrote evidence/aissa_drug_headroom.tsv")
 print(df[["perturbation","headroom_score","pi0_s1","dataset_id"]].to_string(index=False))

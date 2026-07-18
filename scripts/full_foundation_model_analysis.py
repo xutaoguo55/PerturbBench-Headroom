@@ -9,12 +9,11 @@ Requires: R executable at /usr/local/bin/Rscript
 from __future__ import annotations
 
 import subprocess
-import tempfile
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import pearsonr, spearmanr
+from scipy.stats import pearsonr
 
 
 def extract_all_predictions(rds_path: Path, output_dir: Path) -> Path:
@@ -127,7 +126,10 @@ def analyze_foundation_models(csv_path: Path, headroom_path: Path, output_dir: P
     print(f"\n{'='*70}")
     print("KEY RESULT 1: How constant is each model's prediction across perturbations?")
     print(f"{'='*70}")
-    print(f"{'Model':<30} {'n_pert':>7} {'RMSE mean':>10} {'RMSE sd':>9} {'CV%':>7} {'r(H,RMSE)':>9} {'p':>7}")
+    print(
+        f"{'Model':<30} {'n_pert':>7} {'RMSE mean':>10} {'RMSE sd':>9} "
+        f"{'CV%':>7} {'r(H,RMSE)':>9} {'p':>7}"
+    )
     print("-" * 80)
 
     constancy_rows = []
@@ -223,10 +225,10 @@ def analyze_foundation_models(csv_path: Path, headroom_path: Path, output_dir: P
     n_constant = sum(r["is_constant"] for r in constancy_rows)
     n_total = len(constancy_rows)
     print(f"{n_constant}/{n_total} models produce CONSTANT predictions (CV < 5%, p > 0.01)")
-    print(f"These models cannot differentiate perturbations with headroom 0.5 vs 12.2.")
-    print(f"Their predictions are dominated by a perturbation-independent global mean.")
-    print(f"This is the mechanistic explanation for Ahlmann-Eltze et al.'s finding.")
-    print(f"Foundation models don't beat simple baselines because they ARE simple baselines.")
+    print("These models cannot differentiate perturbations with headroom 0.5 vs 12.2.")
+    print("Their predictions are dominated by a perturbation-independent global mean.")
+    print("This is the mechanistic explanation for Ahlmann-Eltze et al.'s finding.")
+    print("Foundation models don't beat simple baselines because they ARE simple baselines.")
 
 
 def main():

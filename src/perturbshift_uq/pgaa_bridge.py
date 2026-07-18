@@ -39,6 +39,7 @@ class PGAAInputs:
 
     expression: pd.DataFrame
     metadata: pd.DataFrame
+    perturbation: str
     target_gene: str
     perturbed_idx: np.ndarray
     control_idx: np.ndarray
@@ -127,10 +128,12 @@ def extract_pgaa_inputs(
     """
     dataset.validate()
     obs = dataset.obs.reset_index(drop=True)
-    perturbed = obs["perturbation"].astype(str) == perturbation
+    perturbed = (obs["perturbation"].astype(str) == perturbation) & ~obs["is_control"].astype(bool)
     control = obs["is_control"].astype(bool)
     if not perturbed.any():
-        raise PGAABridgeError(f"perturbation '{perturbation}' not found in dataset")
+        raise PGAABridgeError(
+            f"perturbation '{perturbation}' has no non-control cells in dataset"
+        )
     if not control.any():
         raise PGAABridgeError("dataset contains no control cells")
 
@@ -164,6 +167,7 @@ def extract_pgaa_inputs(
     return PGAAInputs(
         expression=expression,
         metadata=metadata,
+        perturbation=perturbation,
         target_gene=resolved_target,
         perturbed_idx=np.flatnonzero(perturbed.to_numpy()),
         control_idx=np.flatnonzero(control.to_numpy()),
@@ -241,7 +245,7 @@ def run_pgaa(
 
     return PGAAResult(
         target_gene=inputs.target_gene,
-        perturbation=metadata.loc[inputs.perturbed_idx[0], "group"],
+        perturbation=inputs.perturbation,
         s1=s1_df,
         s2=s2_df,
     )
@@ -284,7 +288,7 @@ def aggregate_unit_headroom(
     s1_pvalue_threshold: float = 0.05,
     s2_pvalue_threshold: float = 0.05,
     pi0_lambda: float = 0.5,
-) -> dict[str, float]:
+) -> dict[str, float | str]:
     """Aggregate per-gene PGAA scores into a single unit-level headroom diagnostic.
 
     Returns Storey pi0-hat for S1 p-values as a calibration diagnostic. When
@@ -298,8 +302,8 @@ def aggregate_unit_headroom(
     - ``pi0_s1``: Storey pi0-hat for PGAA-W permutation p-values.
     - ``headroom_score``: composite heuristic combining S1 and S2 signal strength.
     """
-    rows: dict[str, float] = {
-        "target_gene": float("nan"),
+    rows: dict[str, float | str] = {
+        "target_gene": result.target_gene,
         "n_tested_genes": float("nan"),
         "mean_s1_score": float("nan"),
         "top_k_mean_s1": float("nan"),
@@ -313,8 +317,6 @@ def aggregate_unit_headroom(
         "frac_sig_s2": float("nan"),
         "headroom_score": float("nan"),
     }
-
-    rows["target_gene"] = float(hash(result.target_gene) % 1_000_000)  # placeholder numeric
 
     def _col_or_nan(df: pd.DataFrame | None, col: str) -> pd.Series | None:
         if df is None or col not in df.columns:
@@ -364,8 +366,10 @@ def aggregate_unit_headroom(
     # Composite headroom score: combine standardized Wasserstein (S1) and
     # persistent-homology (S2) top-k signals. Both are on their own scales, so
     # this is a heuristic diagnostic, not a calibrated probability.
-    s1_component = rows["top_k_mean_s1"] if not np.isnan(rows["top_k_mean_s1"]) else 0.0
-    s2_component = rows["top_k_mean_s2"] if not np.isnan(rows["top_k_mean_s2"]) else 0.0
+    s1_value = float(rows["top_k_mean_s1"])
+    s2_value = float(rows["top_k_mean_s2"])
+    s1_component = s1_value if not np.isnan(s1_value) else 0.0
+    s2_component = s2_value if not np.isnan(s2_value) else 0.0
     rows["headroom_score"] = s1_component + 0.5 * s2_component
 
     return rows
