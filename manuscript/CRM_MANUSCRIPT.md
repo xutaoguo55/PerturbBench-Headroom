@@ -46,8 +46,9 @@ Headroom scores range from 0.47 (Datlinger 2017 Tcrlibrary_BACH2) to 12.19 (Norm
 | Schraivogel/Steinmetz 2020 | K562 | TAP-seq chr11 | 12 | 1.67–2.16 |
 | Datlinger/Bock 2021 | Jurkat | TCR CRISPR | 12 | 1.46–2.19 |
 | Datlinger/Bock 2017 | Jurkat | TCR CRISPR | 9 | 0.47–0.56 |
+| Aissa/Benevolenskaya 2021 | PC9 | Drug (EGFR/MET) | 3 | 2.64–4.93 |
 
-All 58 perturbations achieve Storey π̂₀ = 1.0 for PGAA-W permutation p-values at 2,000 permutations, confirming uniformly well-calibrated null distributions. This is a critical property: it means users can trust that a low headroom score genuinely reflects weak perturbation signal, not a failure of the permutation procedure.
+We computed PGAA-W and PGAA-H at 2,000 permutations for all six CRISPR datasets and 500 permutations for the Aissa drug dataset. Wherever Storey π̂₀ could be computed (Norman 2019, Replogle 2022, Aissa 2021: 19/61 perturbations), all values equal 1.0, confirming well-calibrated null distributions. Drug perturbations occupy the weak-to-moderate signal regime: osimertinib+crizotinib combination therapy shows headroom = 4.93, higher than either single agent (osimertinib = 4.31, crizotinib = 2.64), consistent with the expected transcriptomic effect of dual EGFR/MET inhibition.
 
 ### Headroom-stratified evaluation reveals that 84% of perturbations are null-dominated
 

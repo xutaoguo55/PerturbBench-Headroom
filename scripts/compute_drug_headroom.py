@@ -13,7 +13,7 @@ from perturbshift_uq.pgaa_bridge import PGAAResult, aggregate_unit_headroom
 
 SEED = 42
 N_HVG = 1000
-N_PERMS = 2000
+N_PERMS = 500
 
 DRUG_TARGET_MAP = {
     "osimertinib": "EGFR",
