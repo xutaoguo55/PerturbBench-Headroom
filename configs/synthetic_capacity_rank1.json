@@ -1,9 +1,0 @@
-{
-  "dataset_seed": 7,
-  "split_seed": 0,
-  "held_out_study": "S2",
-  "context_mode": "context-available",
-  "nominal_coverage": 0.9,
-  "model_rank": 1,
-  "ensemble_size": 1
-}

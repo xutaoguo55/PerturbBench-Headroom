@@ -1,3 +1,0 @@
-dataset_id,headroom_stratum,n_units,dataset_units,unit_fraction,mean_no_change_rmse,mean_oracle_best_rmse,mean_oracle_headroom_rmse,mean_oracle_relative_headroom,mean_context_residual_delta_vs_null,mean_null_guarded_delta_vs_null
-multi_study_real_smoke,near_null,10,288,0.034722222222222224,0.08770625831384207,0.08588015456075396,0.0018261037530881111,0.021764244098855516,0.017060206359326764,0.0
-multi_study_real_smoke,null_dominated,278,288,0.9652777777777778,0.05786058201183628,0.05786058201183628,0.0,0.0,0.02746852521544166,0.0

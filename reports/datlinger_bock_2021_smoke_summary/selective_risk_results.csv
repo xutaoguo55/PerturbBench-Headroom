@@ -1,4 +1,0 @@
-dataset_id,run_id,seed,threshold,coverage,selective_risk
-DatlingerBock2021_TCR_CRISPR,DatlingerBock2021_TCR_CRISPR-real-cpu-smoke,0,0.0401028358929593,1.0,0.0447761309417214
-DatlingerBock2021_TCR_CRISPR,DatlingerBock2021_TCR_CRISPR-real-cpu-smoke,1,0.0404807119900192,1.0,0.0447852666925937
-DatlingerBock2021_TCR_CRISPR,DatlingerBock2021_TCR_CRISPR-real-cpu-smoke,2,0.0407232476028213,1.0,0.0435251587135496

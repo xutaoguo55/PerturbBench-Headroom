@@ -1,4 +1,0 @@
-dataset_id,run_id,seed,threshold,coverage,selective_risk
-multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-DatlingerBock2017,0,0.7331386124529964,1.0,0.2686557657829893
-multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-DatlingerBock2017,1,0.7800443481600033,1.0,0.3110812177995346
-multi_study_real_smoke,multi-study-real-cpu-smoke__held-out-DatlingerBock2017,2,0.76563313909029,1.0,0.2578157368729469

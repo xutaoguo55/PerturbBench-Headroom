@@ -1,7 +1,0 @@
-dataset_id,run_id,seed,threshold,coverage,selective_risk
-SchraivogelSteinmetz2020_TAP_SCREEN_chr11,SchraivogelSteinmetz2020_TAP_SCREEN_chr11-real-cpu-smoke,0,0.0583899015314697,1.0,0.3242468086170814
-SchraivogelSteinmetz2020_TAP_SCREEN_chr11,SchraivogelSteinmetz2020_TAP_SCREEN_chr11-real-cpu-smoke,1,0.056827967551412,1.0,0.3284219382133781
-SchraivogelSteinmetz2020_TAP_SCREEN_chr11,SchraivogelSteinmetz2020_TAP_SCREEN_chr11-real-cpu-smoke,2,0.0532250491515117,1.0,0.3286252599032232
-DatlingerBock2017_TCR_CRISPR,DatlingerBock2017_TCR_CRISPR-real-cpu-smoke,0,0.0307953412527198,1.0,0.0560656437151048
-DatlingerBock2017_TCR_CRISPR,DatlingerBock2017_TCR_CRISPR-real-cpu-smoke,1,0.0320076438997977,1.0,0.0561108947562346
-DatlingerBock2017_TCR_CRISPR,DatlingerBock2017_TCR_CRISPR-real-cpu-smoke,2,0.0304172176986366,1.0,0.0553481611857037
