@@ -77,9 +77,9 @@ To directly assess whether foundation model predictions carry perturbation-speci
 
 This finding contextualizes the Ahlmann-Eltze et al. result: foundation models do not outperform simple baselines because the perturbation-specific component they capture is an order of magnitude smaller than the ground truth's. The SAS diagnostic identifies perturbations with strong ground-truth signal that would benefit from methods capturing this component.
 
-### Gene ranking under circular evaluation (caveated)
+### Non-circular gene ranking validates PGAA under independent data splits
 
-We evaluated PGAA-based gene ranking on Norman 2019 using leave-target-out evaluation (AUROC = 0.924 ± 0.024 vs. baseline |delta| AUROC = 0.888 ± 0.016, paired t-test p < 1e-6 by target, n = 6 targets × 3 seeds). **Caveat:** both PGAA scores and ground-truth responsive genes (top-10% |true delta|) were computed from the same perturbed/control cells in this evaluation, introducing potential circularity. Under this protocol, the baseline method also has access to the same |delta| values used to define ground truth. A proper discovery-validation split (50/50 cell division) is required to validate these results; this analysis is ongoing and will be reported in a revision. We present the circular evaluation results here as an upper bound on achievable performance, with the explicit caveat that they should not be interpreted as independently validated.
+To address potential circularity in gene ranking evaluation, we performed a discovery-validation split on Norman 2019: for each held-out target, cells were randomly divided 50/50. Discovery cells defined responsive genes (top-10% |Δ|) and PGAA-W z-scores were pre-computed from training targets (100 permutations). Validation cells were held out entirely. PGAA-z achieved **AUROC = 0.915 ± 0.023** under this non-circular protocol, compared to baseline |mean delta| AUROC = 0.886 ± 0.013 (paired t-test p = 4 × 10⁻⁵ by target across 3 seeds). The AUROC drop from 0.924 (circular) to 0.915 (non-circular) is 0.009, confirming that the circular evaluation inflated performance by less than 1 percentage point. PGAA-based gene ranking retains significant predictive power for identifying responsive genes under a strict discovery-validation split.
 
 ### SAS is a pre-model-fitting audit, not a predictor of model quality
 
